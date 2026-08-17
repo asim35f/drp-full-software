@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#e85d04">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="TRC FUEL">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="fuel-operator-manifest.json">
+<link rel="icon" href="icons/trc-fuel-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<title>TRC FUEL — Operator</title>
+<style>
+:root{
+  --base:#f4f6f8;
+  --panel:#ffffff;
+  --panel-2:#f8fafc;
+  --ink:#17212b;
+  --muted:#64748b;
+  --line:#d8dee6;
+  --orange:#e85d04;
+  --orange-2:#f97316;
+  --green:#15803d;
+  --blue:#1d4ed8;
+  --danger:#b91c1c;
+  --shadow:0 8px 22px rgba(15,23,42,.07);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--base);color:var(--ink);font-size:14px;min-height:100vh}
+button{font-family:inherit;cursor:pointer}input,select,textarea{font-family:inherit}
+.screen{display:none;min-height:100vh}.screen.active{display:block}
+#s-login.active,#s-pin.active{display:flex;align-items:center;justify-content:center;background:var(--base)}
+.wrap-c{text-align:center;padding:24px;max-width:680px;margin:0 auto;width:100%}
+.tt{font-size:24px;font-weight:500;color:var(--ink);margin-bottom:6px;letter-spacing:-.3px}
+.ss{font-size:13px;color:var(--muted);margin-bottom:32px}
+.cards{display:flex;gap:18px;justify-content:center;flex-wrap:wrap}
+.card{background:var(--panel);border:1.5px solid var(--line);border-radius:16px;padding:36px 28px;width:200px;cursor:pointer;transition:all .15s;box-shadow:var(--shadow)}
+.card:hover{border-color:var(--orange);transform:translateY(-2px)}
+.card .ci{font-size:38px;margin-bottom:14px}
+.card .ct{font-size:17px;font-weight:500;color:var(--ink);margin-bottom:4px}
+.card .cs{font-size:12px;color:var(--muted)}
+.pin-wrap{text-align:center;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:40px 32px;box-shadow:var(--shadow)}
+.pin-icon{font-size:40px;margin-bottom:16px}
+.pin-title{font-size:22px;font-weight:500;color:var(--ink);margin-bottom:4px}
+.pin-sub{font-size:13px;color:var(--muted);margin-bottom:28px}
+.dots{display:flex;gap:14px;justify-content:center;margin-bottom:28px}
+.dot{width:14px;height:14px;border-radius:50%;border:2px solid var(--line);transition:all .15s}
+.dot.on{background:var(--orange);border-color:var(--orange);transform:scale(1.1)}
+.pin-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:240px;margin:0 auto}
+.pk{background:var(--panel-2);border:1px solid var(--line);border-radius:13px;padding:17px;font-size:22px;font-weight:500;color:var(--ink)}
+.pk:hover{border-color:var(--orange)}
+.pk:active{background:#fff1e8;transform:scale(.94)}
+.pk.del{font-size:17px;color:var(--muted)}
+.pin-err{color:var(--danger);font-size:13px;margin-top:12px;height:20px;font-weight:500}
+.back-link{background:none;border:none;color:var(--muted);font-size:13px;font-weight:500;margin-bottom:18px}
+.back-link:hover{color:var(--ink)}
+.topbar{background:var(--panel);border-bottom:1px solid var(--line);padding:13px 20px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;flex-wrap:wrap;gap:8px}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:38px;height:38px;background:var(--orange);border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:16px;color:#fff;flex-shrink:0}
+.brand-text{font-size:15px;font-weight:500;color:var(--ink)}
+.brand-sub{font-size:11px;color:var(--muted)}
+.logout-btn{background:var(--panel-2);border:1px solid var(--line);border-radius:9px;padding:8px 14px;font-size:12px;font-weight:500;color:var(--ink)}
+.logout-btn:hover{border-color:var(--orange);color:var(--orange)}
+.ac{display:none;padding:0;max-width:1180px;margin:0 auto}.ac.on{display:block}
+.wrap{max-width:1180px;margin:0 auto;padding:24px 28px;width:100%}
+.sec{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px;box-shadow:var(--shadow)}
+.sec-t{font-size:13px;font-weight:500;color:var(--ink);margin-bottom:12px;text-transform:uppercase;letter-spacing:.05em}
+.form-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.fg{flex:1;min-width:140px}
+.fg label{display:block;font-size:11px;color:var(--muted);margin-bottom:4px;font-weight:500}
+.mf{width:100%;background:#fff;border:1px solid var(--line);border-radius:8px;padding:9px 10px;color:var(--ink);font-size:13px}
+.mf:focus{outline:none;border-color:var(--orange)}
+.mb{background:var(--panel-2);border:1px solid var(--line);border-radius:8px;padding:9px 16px;font-size:13px;font-weight:500;color:var(--ink);transition:all .12s}
+.mb:hover{background:#eef2f6}
+.mb.pri{background:#ffece0;border-color:#fbcfae;color:#c2410c;font-weight:500}
+.mb.pri:hover{background:#ffdfc9}
+.mb.danger{border-color:#f3c2c2;color:var(--danger);background:#fff}
+.mb.danger:hover{background:#fef2f2}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--green);color:#fff;padding:12px 22px;border-radius:10px;font-size:13px;font-weight:500;z-index:999;display:none}
+.loading-overlay{position:fixed;inset:0;background:var(--base);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:998}
+.loading-overlay.hide{display:none}
+.spinner{width:40px;height:40px;border:3px solid var(--line);border-top-color:var(--orange);border-radius:50%;animation:spin .7s linear infinite;margin-bottom:16px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.offline-pill{background:#fef3c7;color:#92400e;border-radius:7px;padding:4px 10px;font-size:11px;font-weight:500;display:none;margin-right:8px}
+.stock-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.stock-card{background:linear-gradient(180deg,#fff,#f8fafc);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:var(--shadow)}
+.stock-card.low{border-color:#fecaca;background:linear-gradient(180deg,#fff,#fff7f7)}
+.stock-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:14px}
+.stock-name{font-size:16px;font-weight:500;color:var(--ink)}
+.stock-project{font-size:12px;color:var(--muted);margin-top:2px}
+.stock-pill{border-radius:999px;padding:5px 9px;background:#dcfce7;color:#166534;font-size:11px;font-weight:500;white-space:nowrap}
+.stock-pill.low{background:#fee2e2;color:#991b1b}
+.stock-metrics{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:12px}
+.stock-metric{background:#fff;border:1px solid #edf1f5;border-radius:13px;padding:11px}
+.stock-metric span{display:block;color:var(--muted);font-size:11px;margin-bottom:5px}
+.stock-value{display:block;color:var(--ink);font-size:18px;font-weight:500;letter-spacing:-.2px}
+.stock-measure{background:#f8fafc;border:1px solid #edf1f5;border-radius:14px;padding:12px}
+.save-note{margin-top:10px;border-radius:10px;padding:10px 12px;font-size:13px;font-weight:500;display:none}
+.save-note.ok{display:block;background:#dcfce7;color:#166534;border:1px solid #bbf7d0}
+.save-note.warn{display:block;background:#fef3c7;color:#92400e;border:1px solid #fde68a}
+.empty{text-align:center;padding:30px;color:#94a3b8;font-size:13px}
+
+@media(max-width:760px){
+  body{font-size:15px;overflow-x:hidden}
+  .screen{min-height:100dvh}
+  #s-login.active,#s-pin.active{align-items:flex-start;padding-top:18px}
+  .wrap-c{padding:18px 14px;width:100%;max-width:none}
+  .tt{font-size:22px}
+  .ss{margin-bottom:18px}
+  .cards{display:grid;grid-template-columns:1fr;gap:12px;width:100%}
+  .card{width:100%;padding:18px 16px;border-radius:16px;display:grid;grid-template-columns:44px 1fr;column-gap:12px;text-align:left;align-items:center;box-shadow:0 6px 18px rgba(15,23,42,.06)}
+  .card .ci{font-size:30px;margin:0;grid-row:1 / span 2}
+  .card .ct{font-size:16px;margin:0}
+  .card .cs{font-size:12px}
+  .pin-wrap{padding:24px 18px;border-radius:14px}
+  .pin-pad{max-width:270px}
+  .pk{min-height:54px;padding:12px}
+  .topbar{padding:10px 12px}
+  .wrap{padding:12px;width:100%;max-width:none}
+  .ac{max-width:none;width:100%}
+  .sec{border-radius:12px;padding:12px;margin-bottom:12px;box-shadow:0 4px 14px rgba(15,23,42,.05)}
+  .sec-t{font-size:12px;margin-bottom:10px}
+  .form-row{display:grid;grid-template-columns:1fr;gap:9px;margin-bottom:9px}
+  .fg{min-width:0;width:100%}
+  .mf{min-height:44px;font-size:15px;border-radius:10px;padding:10px 11px}
+  .mb,.logout-btn{min-height:42px;border-radius:10px;font-size:14px}
+  #ac-issue .sec:nth-of-type(2)>.mb{width:100%;margin:6px 0 0!important}
+  .issue-machine-card{padding:10px!important}
+  .issue-machine-card .form-row{gap:8px}
+  .issue-machine-card .fg label{font-size:12px}
+  .stock-grid{grid-template-columns:1fr;gap:12px}
+  .stock-card{border-radius:16px;padding:14px}
+  .stock-metrics{grid-template-columns:1fr 1fr}
+  .toast{left:12px;right:12px;bottom:14px;transform:none;text-align:center}
+}
+@media(max-width:390px){
+  .wrap{padding:10px}
+  .sec{padding:10px}
+}
+</style>
+</head>
+<body>
+
+<div class="loading-overlay" id="loading"><div class="spinner"></div><div style="color:#6b7280;font-size:13px">Loading Fuel Management…</div></div>
+<div class="toast" id="toast"></div>
+
+<!-- LOGIN -->
+<div id="s-login" class="screen active">
+  <div class="wrap-c">
+    <div class="logo" style="margin:0 auto 16px">F</div>
+    <div class="tt">TARC Fuel Management</div>
+    <div class="ss" id="login-sub">Fuel Operator access</div>
+    <div class="cards">
+      <div class="card" onclick="startLogin()"><div class="ci">F</div><div class="ct" id="login-card-title">Fuel Operator</div><div class="cs" id="login-card-sub">Purchase & Issue</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- PIN -->
+<div id="s-pin" class="screen">
+  <div class="wrap-c">
+    <button class="back-link" onclick="goTo('s-login')" style="text-align:left">← Back</button>
+    <div class="pin-wrap">
+      <div class="pin-icon">⛽</div>
+      <div class="pin-title" id="pin-title">Enter PIN</div>
+      <div class="pin-sub">4-digit PIN</div>
+      <div class="dots"><div class="dot" id="d0"></div><div class="dot" id="d1"></div><div class="dot" id="d2"></div><div class="dot" id="d3"></div></div>
+      <div class="pin-pad">
+        <button class="pk" onclick="pinKey('1')">1</button><button class="pk" onclick="pinKey('2')">2</button><button class="pk" onclick="pinKey('3')">3</button>
+        <button class="pk" onclick="pinKey('4')">4</button><button class="pk" onclick="pinKey('5')">5</button><button class="pk" onclick="pinKey('6')">6</button>
+        <button class="pk" onclick="pinKey('7')">7</button><button class="pk" onclick="pinKey('8')">8</button><button class="pk" onclick="pinKey('9')">9</button>
+        <button class="pk" onclick="pinKey('0')">0</button><button class="pk del" onclick="pinDel()">⌫</button><div></div>
+      </div>
+      <div class="pin-err" id="pin-err"></div>
+    </div>
+  </div>
+</div>
+
+<!-- OPERATOR HOME (3 cards) -->
+<div id="s-ophome" class="screen">
+  <div class="topbar">
+    <div class="brand">
+      <div class="logo">F</div>
+      <div><div class="brand-text">TARC Fuel Management</div><div class="brand-sub" id="op-who-am-i"></div></div>
+    </div>
+    <button class="logout-btn" onclick="logout()">Logout</button>
+  </div>
+  <div class="wrap-c" style="padding-top:48px">
+    <div class="tt" style="font-size:18px">Choose a section</div>
+    <div class="cards">
+      <div class="card" onclick="openOpTab('purchase')"><div class="ci">P</div><div class="ct">Purchase</div><div class="cs">Record a fuel purchase</div></div>
+      <div class="card" onclick="openOpTab('issue')"><div class="ci">I</div><div class="ct">Issue</div><div class="cs">Issue fuel to machines</div></div>
+      <div class="card" onclick="openOpTab('stock')"><div class="ci">S</div><div class="ct">Stock</div><div class="cs">Tanker balances</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="s-app" class="screen">
+  <div class="topbar">
+    <div class="brand">
+      <div class="logo">F</div>
+      <div><div class="brand-text">TARC Fuel</div><div class="brand-sub" id="who-am-i"></div></div>
+    </div>
+    <div style="display:flex;align-items:center">
+      <span class="offline-pill" id="offline-pill">OFFLINE — queued</span>
+      <button class="logout-btn" style="margin-right:8px" onclick="showOperatorHome()">🏠 Home</button>
+      <button class="logout-btn" onclick="logout()">Logout</button>
+    </div>
+  </div>
+  <div class="wrap">
+
+  <!-- PURCHASE -->
+  <div class="ac" id="ac-purchase">
+    <div class="sec">
+      <div class="sec-t">New Fuel Purchase</div>
+      <div class="form-row">
+        <div class="fg"><label>Supplier</label><input class="mf" id="p-supplier" list="supplier-list"><datalist id="supplier-list"></datalist></div>
+        <div class="fg"><label>Invoice Number</label><input class="mf" id="p-invoice"></div>
+        <div class="fg"><label>Invoice Date</label><input type="date" class="mf" id="p-invdate"></div>
+      </div>
+      <div class="form-row">
+        <div class="fg"><label>Fuel Type</label><select class="mf" id="p-fueltype"></select></div>
+        <div class="fg"><label>Tanker</label><select class="mf" id="p-tanker"></select></div>
+        <div class="fg"><label>Gallons Purchased (IG)</label><input type="number" step="0.01" class="mf" id="p-gallons" oninput="calcPurchaseTotal()"></div>
+      </div>
+      <div class="form-row">
+        <div class="fg"><label>Rate per Gallon</label><input type="number" step="0.01" class="mf" id="p-rate" oninput="calcPurchaseTotal()"></div>
+        <div class="fg"><label>Subtotal</label><input type="number" step="0.01" class="mf" id="p-total" readonly></div>
+        <div class="fg"><label>VAT 5%</label><input type="number" step="0.01" class="mf" id="p-vat" readonly></div>
+        <div class="fg"><label>Net Total</label><input type="number" step="0.01" class="mf" id="p-nettotal" readonly></div>
+      </div>
+      <div class="form-row">
+        <div class="fg"><label>Bill Photo</label><input type="file" accept="image/*" capture="environment" class="mf" id="p-photo"></div>
+        <div class="fg" style="flex:2"><label>Remarks</label><input class="mf" id="p-remarks"></div>
+      </div>
+      <button class="mb pri" id="purchase-save-btn" onclick="savePurchase()">Save Purchase</button>
+      <div id="purchase-msg" class="save-note"></div>
+    </div>
+  </div>
+
+  <!-- ISSUE -->
+  <div class="ac" id="ac-issue">
+    <div class="sec">
+      <div class="sec-t">Issue Fuel — Project & Tanker</div>
+      <div class="form-row">
+        <div class="fg"><label>Date</label><input type="date" class="mf" id="i-date"></div>
+        <div class="fg" style="flex:2"><label>Project</label><select class="mf" id="i-project"></select></div>
+        <div class="fg"><label>Tanker</label><select class="mf" id="i-tanker"></select></div>
+      </div>
+    </div>
+    <div class="sec">
+      <div class="sec-t">Machines</div>
+      <div id="i-machine-rows"></div>
+      <datalist id="all-plates-list"></datalist>
+      <button class="mb" onclick="addIssueRow()">+ Add Another Machine</button>
+      <button class="mb" onclick="showQrInfo()">📷 Scan QR (coming soon)</button>
+      <button class="mb pri" onclick="saveIssue()" style="margin-left:8px">Save All Issues</button>
+      <div id="issue-msg" style="margin-top:8px;font-size:12px;color:#16a34a"></div>
+    </div>
+  </div>
+
+  <!-- STOCK -->
+  <div class="ac" id="ac-stock">
+    <div id="stock-cards"></div>
+  </div>
+
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script>
+firebase.initializeApp({
+  apiKey: "AIzaSyARjDSTlZH4zNTyNoFoRg_CYXvL52rekVk",
+  authDomain: "dpr-tarc.firebaseapp.com",
+  projectId: "dpr-tarc",
+  storageBucket: "dpr-tarc.firebasestorage.app",
+  messagingSenderId: "532864783365",
+  appId: "1:532864783365:web:b586e477ff901c3d14786c"
+});
+var db = firebase.firestore();
+
+var machs=[], projs=[];
+var fuelSettings={operatorName:'Pervaiz',operatorPin:'7766',tankers:[],suppliers:[],fuelTypes:['Diesel','Petrol'],machineExpected:{}};
+var purchases=[], issues=[];
+var purchaseSaving=false;
+var pinBuf='';
+var curUser=null, curRole='operator';
+
+function todayStr(){return new Date().toISOString().split('T')[0];}
+function toast(msg){var t=document.getElementById('toast');t.textContent=msg;t.style.display='block';setTimeout(function(){t.style.display='none';},2200);}
+function escHtml(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function goTo(id){document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('active');});document.getElementById(id).classList.add('active');}
+function fmtMoney(n){return (n||0).toFixed(2);}
+function fmtGal(n){return (n||0).toFixed(2);}
+
+// ───── INIT ─────
+async function init(){
+  try{
+    var docs = await Promise.all([
+      db.collection('config').doc('fuel_settings').get(),
+      db.collection('config').doc('machines').get(),
+      db.collection('config').doc('projects').get()
+    ]);
+    if(docs[0].exists){
+      var fs=docs[0].data();
+      fuelSettings.operatorName=fs.operatorName||'Pervaiz';
+      fuelSettings.operatorPin=fs.operatorPin||'7766';
+      fuelSettings.tankers=fs.tankers||[];
+      fuelSettings.suppliers=fs.suppliers||[];
+      fuelSettings.fuelTypes=fs.fuelTypes||['Diesel','Petrol'];
+      fuelSettings.machineExpected=fs.machineExpected||{};
+    }
+    machs = docs[1].exists ? docs[1].data().list : [];
+    projs = docs[2].exists ? docs[2].data().list : [];
+
+    document.getElementById('login-card-sub').textContent = fuelSettings.operatorName+' - Purchase & Issue';
+
+    db.collection('fuel_purchases').orderBy('date','desc').onSnapshot(function(snap){
+      purchases = snap.docs.map(function(d){return Object.assign({id:d.id},d.data());});
+      renderStock();
+    });
+    db.collection('fuel_issues').orderBy('date','desc').onSnapshot(function(snap){
+      issues = snap.docs.map(function(d){return Object.assign({id:d.id},d.data());});
+      renderStock();
+    });
+
+    populateSelects();
+    resetIssueRows();
+    document.getElementById('loading').classList.add('hide');
+  }catch(e){
+    console.error(e);
+    document.getElementById('loading').innerHTML='<div style="color:#ef4444;text-align:center;padding:20px">⚠ Connection failed. Check internet.</div>';
+  }
+  flushQueue();
+}
+window.addEventListener('online',function(){document.getElementById('offline-pill').style.display='none';flushQueue();});
+window.addEventListener('offline',function(){document.getElementById('offline-pill').style.display='inline-block';});
+init();
+
+// ───── LOGIN / PIN ─────
+function startLogin(){
+  document.getElementById('pin-title').textContent = fuelSettings.operatorName+' — Fuel Operator';
+  pinBuf=''; updDots(0); document.getElementById('pin-err').textContent='';
+  goTo('s-pin');
+}
+window.startLogin=startLogin;
+function pinKey(k){if(pinBuf.length>=4)return;pinBuf+=k;updDots(pinBuf.length);if(pinBuf.length===4)setTimeout(checkPin,150);}
+function pinDel(){if(pinBuf.length>0){pinBuf=pinBuf.slice(0,-1);updDots(pinBuf.length);}}
+function updDots(n){for(var i=0;i<4;i++)document.getElementById('d'+i).classList.toggle('on',i<n);}
+window.pinKey=pinKey; window.pinDel=pinDel;
+function checkPin(){
+  if(pinBuf===fuelSettings.operatorPin){
+    curUser=fuelSettings.operatorName; curRole='operator';
+    document.getElementById('who-am-i').textContent = curUser+' · Fuel Operator';
+    document.getElementById('op-who-am-i').textContent = document.getElementById('who-am-i').textContent;
+    showOperatorHome();
+  } else {
+    document.getElementById('pin-err').textContent='Wrong PIN.';
+    pinBuf=''; updDots(0);
+  }
+}
+function logout(){ curUser=null; goTo('s-login'); }
+window.logout=logout;
+
+function showOperatorHome(){ goTo('s-ophome'); }
+window.showOperatorHome=showOperatorHome;
+function openOpTab(name){ goTo('s-app'); showTab(name); }
+window.openOpTab=openOpTab;
+
+// ───── TABS ─────
+function showTab(name){
+  document.querySelectorAll('.ac').forEach(function(a){a.classList.remove('on');});
+  document.getElementById('ac-'+name).classList.add('on');
+  if(name==='stock') renderStock();
+}
+window.showTab=showTab;
+
+// ───── SELECTS ─────
+function populateSelects(){
+  document.getElementById('supplier-list').innerHTML = fuelSettings.suppliers.map(function(s){return '<option value="'+s+'">';}).join('');
+  document.getElementById('p-fueltype').innerHTML = fuelSettings.fuelTypes.map(function(f){return '<option>'+f+'</option>';}).join('');
+  ['p-tanker','i-tanker'].forEach(function(id){
+    document.getElementById(id).innerHTML = fuelSettings.tankers.map(function(t){return '<option value="'+t.id+'">'+t.name+'</option>';}).join('');
+  });
+  document.getElementById('i-project').innerHTML = projs.map(function(p){return '<option value="'+p+'">'+p+'</option>';}).join('');
+  var plateList=document.getElementById('all-plates-list');
+  if(plateList) plateList.innerHTML = machs.filter(function(m){return m.plate;}).map(function(m){return '<option value="'+m.plate+'">'+m.name+'</option>';}).join('');
+  document.getElementById('p-invdate').value = todayStr();
+  document.getElementById('i-date').value = todayStr();
+}
+
+// ───── ISSUE: multi-machine rows ─────
+var issueRows=[];
+var issueRowSeq=0;
+function machineOptionsHtml(selId){
+  return '<option value="">— Select Machine —</option>'+machs.map(function(m){return '<option value="'+m.id+'"'+(m.id===selId?' selected':'')+'>'+m.name+' ('+m.plate+')</option>';}).join('');
+}
+function syncIssueRowsFromDom(){
+  issueRows.forEach(function(r){
+    var machEl=document.getElementById('i-machine-'+r.rid);
+    if(!machEl) return;
+    r.machineId=machEl.value;
+    r.machtype=document.getElementById('i-machtype-'+r.rid).value;
+    r.plate=document.getElementById('i-plate-'+r.rid).value;
+    r.machineName=document.getElementById('i-machname-'+r.rid).value;
+    r.gallons=document.getElementById('i-gallons-'+r.rid).value;
+  });
+}
+function resetIssueRows(){ issueRows=[{rid:++issueRowSeq}]; renderIssueRows(); }
+function addIssueRow(){ syncIssueRowsFromDom(); issueRows.push({rid:++issueRowSeq}); renderIssueRows(); }
+window.addIssueRow=addIssueRow;
+function removeIssueRow(rid){
+  if(issueRows.length<=1) return;
+  syncIssueRowsFromDom();
+  issueRows=issueRows.filter(function(r){return r.rid!==rid;});
+  renderIssueRows();
+}
+window.removeIssueRow=removeIssueRow;
+function renderIssueRows(){
+  document.getElementById('i-machine-rows').innerHTML = issueRows.map(function(r){
+    var selected=machs.find(function(m){return m.id===r.machineId;});
+    var displayName=selected ? selected.name : (r.machineName||'');
+    return '<div class="sec issue-machine-card" style="background:#f8fafc;margin-bottom:10px">'+
+      '<div class="form-row">'+
+        '<div class="fg" style="flex:2"><label>Machine</label><select class="mf" id="i-machine-'+r.rid+'" onchange="onMachinePick('+r.rid+')">'+machineOptionsHtml(r.machineId)+'</select></div>'+
+        '<div class="fg"><label>Machine Type</label><select class="mf" id="i-machtype-'+r.rid+'"><option'+(r.machtype==='TRC'?' selected':'')+'>TRC</option><option'+(r.machtype==='Rental'?' selected':'')+'>Rental</option></select></div>'+
+        '<div class="fg"><label>Plate Number</label><input class="mf" id="i-plate-'+r.rid+'" list="all-plates-list" autocomplete="off" placeholder="Type plate to find machine" value="'+(r.plate||'')+'" oninput="onPlateInput('+r.rid+')"></div>'+
+        '<div class="fg" style="flex:2"><label>Machine Name</label><input class="mf" id="i-machname-'+r.rid+'" value="'+escHtml(displayName)+'" readonly placeholder="Machine name appears from plate" style="background:#eef2ff;font-weight:500;color:#111827"></div>'+
+      '</div>'+
+      '<div class="form-row">'+
+        '<div class="fg"><label>Gallons Issued (IG)</label><input type="number" step="0.01" class="mf" id="i-gallons-'+r.rid+'" value="'+(r.gallons||'')+'"></div>'+
+        (issueRows.length>1?'<div class="fg" style="align-self:flex-end;flex:0"><button class="mb danger" onclick="removeIssueRow('+r.rid+')">Remove</button></div>':'')+
+      '</div>'+
+    '</div>';
+  }).join('');
+}
+function onMachinePick(rid){
+  var id = document.getElementById('i-machine-'+rid).value;
+  var m = machs.find(function(x){return x.id===id;});
+  if(m){
+    document.getElementById('i-plate-'+rid).value = m.plate||'';
+    document.getElementById('i-machname-'+rid).value = m.name||'';
+    document.getElementById('i-machtype-'+rid).value = m.type==='Rental' ? 'Rental' : 'TRC';
+  } else {
+    document.getElementById('i-machname-'+rid).value = '';
+  }
+}
+window.onMachinePick=onMachinePick;
+function onPlateInput(rid){
+  var plateEl=document.getElementById('i-plate-'+rid);
+  var machineEl=document.getElementById('i-machine-'+rid);
+  var nameEl=document.getElementById('i-machname-'+rid);
+  var plateVal=(plateEl.value||'').trim().toLowerCase();
+  if(!plateVal){
+    machineEl.value='';
+    nameEl.value='';
+    return;
+  }
+  var match=machs.find(function(x){return (x.plate||'').trim().toLowerCase()===plateVal;});
+  if(!match){
+    var partial=machs.filter(function(x){
+      var p=(x.plate||'').trim().toLowerCase();
+      return p.indexOf(plateVal)===0 || p.indexOf(plateVal)>-1;
+    });
+    if(partial.length===1) match=partial[0];
+    else if(partial.length>1){
+      machineEl.value='';
+      nameEl.value=partial.length+' matching plates - type more';
+      return;
+    }
+  }
+  if(match){
+    machineEl.value=match.id;
+    nameEl.value=match.name||'';
+    plateEl.value=match.plate||plateEl.value;
+    document.getElementById('i-machtype-'+rid).value=match.type==='Rental' ? 'Rental' : 'TRC';
+  } else {
+    machineEl.value='';
+    nameEl.value='No machine found for this plate';
+  }
+}
+window.onPlateInput=onPlateInput;
+function calcPurchaseTotal(){
+  var g=parseFloat(document.getElementById('p-gallons').value)||0;
+  var r=parseFloat(document.getElementById('p-rate').value)||0;
+  var subtotal=g*r;
+  var vat=subtotal*0.05;
+  document.getElementById('p-total').value = subtotal.toFixed(2);
+  document.getElementById('p-vat').value = vat.toFixed(2);
+  document.getElementById('p-nettotal').value = (subtotal+vat).toFixed(2);
+}
+window.calcPurchaseTotal=calcPurchaseTotal;
+function showQrInfo(){ toast('QR scanning will be available in a future update.'); }
+window.showQrInfo=showQrInfo;
+
+// ───── OFFLINE QUEUE ─────
+function queueWrite(coll,data){
+  var q = JSON.parse(localStorage.getItem('fuelQueue')||'[]');
+  q.push({coll:coll,data:data,ts:Date.now()});
+  localStorage.setItem('fuelQueue',JSON.stringify(q));
+  document.getElementById('offline-pill').style.display='inline-block';
+}
+function flushQueue(){
+  var q = JSON.parse(localStorage.getItem('fuelQueue')||'[]');
+  if(!q.length) return;
+  var remaining=[];
+  var done=0;
+  q.forEach(function(item){
+    db.collection(item.coll).add(item.data).then(function(){
+      done++;
+      if(done+remaining.length>=q.length){
+        localStorage.setItem('fuelQueue',JSON.stringify(remaining));
+        if(!remaining.length) document.getElementById('offline-pill').style.display='none';
+      }
+    }).catch(function(){ remaining.push(item); });
+  });
+}
+function writeAndQueue(coll,data){
+  return db.collection(coll).add(data).catch(function(e){ queueWrite(coll,data); throw e; });
+}
+
+// ───── AUDIT (write-only — operator file has no audit log view) ─────
+function writeAudit(action,target,oldVal,newVal,proj){
+  db.collection('fuel_audit').add({
+    user:curUser, role:curRole, date:todayStr(), time:new Date().toLocaleTimeString(),
+    device:navigator.userAgent.slice(0,60), project:proj||'', action:action, target:target,
+    oldValue: oldVal!=null? JSON.stringify(oldVal):'', newValue: newVal!=null? JSON.stringify(newVal):'',
+    createdAt: firebase.firestore.FieldValue.serverTimestamp()
+  }).catch(function(){});
+}
+
+// ───── PURCHASE ─────
+function setPurchaseSaving(isSaving,msg,cls){
+  purchaseSaving=isSaving;
+  var btn=document.getElementById('purchase-save-btn');
+  if(btn){
+    btn.disabled=isSaving;
+    btn.textContent=isSaving?'Saving...':'Save Purchase';
+  }
+  var box=document.getElementById('purchase-msg');
+  if(box){
+    box.className='save-note'+(cls?' '+cls:'');
+    box.textContent=msg||'';
+    box.style.display=msg?'block':'none';
+  }
+}
+function clearPurchaseForm(photoInput){
+  ['p-supplier','p-invoice','p-gallons','p-rate','p-total','p-vat','p-nettotal','p-remarks'].forEach(function(id){
+    var el=document.getElementById(id);
+    if(el) el.value='';
+  });
+  if(photoInput) photoInput.value='';
+}
+function savePurchase(){
+  if(purchaseSaving){ toast('Purchase is already saving. Please wait.'); return; }
+  var supplier=document.getElementById('p-supplier').value.trim();
+  var gallons=parseFloat(document.getElementById('p-gallons').value)||0;
+  var tankerId=document.getElementById('p-tanker').value;
+  if(!supplier || !gallons || !tankerId){ toast('Supplier, gallons and tanker are required'); return; }
+  setPurchaseSaving(true,'Saving purchase...','warn');
+  var subtotal=parseFloat(document.getElementById('p-total').value)||0;
+  var vat=parseFloat(document.getElementById('p-vat').value)||0;
+  var netTotal=parseFloat(document.getElementById('p-nettotal').value)||(subtotal+vat);
+  var data={
+    date:document.getElementById('p-invdate').value||todayStr(),
+    supplier:supplier, invoiceNo:document.getElementById('p-invoice').value,
+    invoiceDate:document.getElementById('p-invdate').value,
+    fuelType:document.getElementById('p-fueltype').value,
+    gallons:gallons, rate:parseFloat(document.getElementById('p-rate').value)||0,
+    total:subtotal, vat:vat, netTotal:netTotal,
+    tankerId:tankerId,
+    remarks:document.getElementById('p-remarks').value, billPhoto:'',
+    locked:true,
+    createdBy:curUser, createdByRole:curRole, device:navigator.userAgent.slice(0,60),
+    createdAt:firebase.firestore.FieldValue.serverTimestamp()
+  };
+  var photoInput=document.getElementById('p-photo');
+  var finish=function(){
+    writeAndQueue('fuel_purchases',data).then(function(){
+      writeAudit('create','fuel_purchase',null,data,'');
+      clearPurchaseForm(photoInput);
+      setPurchaseSaving(false,'Purchase saved successfully. Tanker stock updated.','ok');
+      toast('Purchase saved');
+    }).catch(function(){
+      clearPurchaseForm(photoInput);
+      setPurchaseSaving(false,'Purchase saved offline. It will sync when internet is available.','warn');
+      toast('Saved offline - will sync when online');
+    });
+  };
+  if(photoInput.files[0]){
+    var r=new FileReader();
+    r.onload=function(ev){ data.billPhoto=ev.target.result; finish(); };
+    r.onerror=function(){
+      setPurchaseSaving(false,'Could not read bill photo. Please try again.','warn');
+      toast('Photo read failed');
+    };
+    r.readAsDataURL(photoInput.files[0]);
+  } else finish();
+}
+window.savePurchase=savePurchase;
+
+// ───── ISSUE ─────
+function buildIssueRowData(r,date,project,tankerId){
+  var machineId=document.getElementById('i-machine-'+r.rid).value;
+  var gallons=parseFloat(document.getElementById('i-gallons-'+r.rid).value)||0;
+  if(!machineId || !gallons) return null;
+  var m=machs.find(function(x){return x.id===machineId;});
+  return {
+    date:date, machineId:machineId, machineName:m?m.name:'', plate:document.getElementById('i-plate-'+r.rid).value,
+    machineType:document.getElementById('i-machtype-'+r.rid).value, project:project,
+    tankerId:tankerId, gallons:gallons,
+    locked:true,
+    createdBy:curUser, createdByRole:curRole, device:navigator.userAgent.slice(0,60),
+    createdAt:firebase.firestore.FieldValue.serverTimestamp()
+  };
+}
+function saveIssue(){
+  var date=document.getElementById('i-date').value||todayStr();
+  var project=document.getElementById('i-project').value;
+  var tankerId=document.getElementById('i-tanker').value;
+  if(!tankerId){ toast('Tanker is required'); return; }
+  var rowsData = issueRows.map(function(r){ return buildIssueRowData(r,date,project,tankerId); }).filter(Boolean);
+  if(!rowsData.length){ toast('Add at least one machine with gallons issued'); return; }
+  Promise.all(rowsData.map(function(data){
+    return writeAndQueue('fuel_issues',data).then(function(){ writeAudit('create','fuel_issue',null,data,data.project); return data; });
+  })).then(function(saved){
+    document.getElementById('issue-msg').textContent = (saved.length>1 ? saved.length+' issues saved.' : 'Issue saved.') + ' Tanker stock updated.';
+    toast(saved.length>1 ? saved.length+' issues saved' : 'Issue saved');
+    resetIssueRows();
+  }).catch(function(){ toast('Saved offline — will sync when online'); resetIssueRows(); });
+}
+window.saveIssue=saveIssue;
+
+// ───── STOCK ─────
+function tankerStats(t){
+  var purchased = purchases.filter(function(p){return p.tankerId===t.id;}).reduce(function(s,p){return s+(p.gallons||0);},0);
+  var issued = issues.filter(function(i){return i.tankerId===t.id;}).reduce(function(s,i){return s+(i.gallons||0);},0);
+  var balance = (t.opening||0)+purchased-issued;
+  var measured = t.measuredBalance!=null ? t.measuredBalance : null;
+  var variance = measured!=null ? (measured-balance) : null;
+  return {opening:t.opening||0, purchased:purchased, issued:issued, balance:balance, measured:measured, variance:variance, low: balance < (t.minLevel||0)};
+}
+function renderStock(){
+  var html = fuelSettings.tankers.map(function(t){
+    var s = tankerStats(t);
+    return '<div class="stock-card'+(s.low?' low':'')+'">'+
+      '<div class="stock-head"><div><div class="stock-name">'+escHtml(t.name||'Tanker')+'</div><div class="stock-project">'+escHtml(t.project||'No project')+'</div></div>'+
+      '<span class="stock-pill'+(s.low?' low':'')+'">'+(s.low?'Low stock':'OK')+'</span></div>'+
+      '<div class="stock-metrics">'+
+        '<div class="stock-metric"><span>Opening</span><span class="stock-value">'+fmtGal(s.opening)+'</span></div>'+
+        '<div class="stock-metric"><span>Purchased</span><span class="stock-value">'+fmtGal(s.purchased)+'</span></div>'+
+        '<div class="stock-metric"><span>Issued</span><span class="stock-value">'+fmtGal(s.issued)+'</span></div>'+
+        '<div class="stock-metric"><span>Balance</span><span class="stock-value">'+fmtGal(s.balance)+'</span></div>'+
+        '<div class="stock-metric"><span>Measured</span><span class="stock-value">'+(s.measured!=null?fmtGal(s.measured):'-')+'</span></div>'+
+        '<div class="stock-metric"><span>Variance</span><span class="stock-value">'+(s.variance!=null?fmtGal(s.variance):'-')+'</span></div>'+
+      '</div>'+
+      '<div class="stock-measure"><div class="form-row" style="margin-bottom:0"><div class="fg"><label>Actual Measured Balance (Gal IG)</label><input type="number" step="0.01" class="mf" id="meas-'+t.id+'" value="'+(t.measuredBalance!=null?t.measuredBalance:'')+'"></div>'+
+      '<div class="fg" style="align-self:flex-end"><button class="mb pri" onclick="saveMeasured(\''+t.id+'\')">Save Measured Balance</button></div></div></div>'+
+    '</div>';
+  }).join('');
+  document.getElementById('stock-cards').innerHTML = html ? '<div class="stock-grid">'+html+'</div>' : '<div class="empty">No tankers configured.</div>';
+}
+function saveMeasured(tankerId){
+  var v=parseFloat(document.getElementById('meas-'+tankerId).value);
+  var t=fuelSettings.tankers.find(function(x){return x.id===tankerId;});
+  if(!t) return;
+  var old=t.measuredBalance;
+  t.measuredBalance=isNaN(v)?null:v; t.measuredAt=todayStr();
+  db.collection('config').doc('fuel_settings').set(fuelSettings).then(function(){
+    writeAudit('update','tanker_measured_balance',old,t.measuredBalance,t.project);
+    toast('Measured balance saved'); renderStock();
+  });
+}
+window.saveMeasured=saveMeasured;
+
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('fuel-operator-sw.js').catch(function(){});
+}
+</script>
+</body>
+</html>

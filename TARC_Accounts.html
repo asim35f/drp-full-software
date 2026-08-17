@@ -1,0 +1,2710 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>TARC — Accounts / Salary</title>
+<style>
+:root{
+  --base:#f4f6f8;
+  --panel:#ffffff;
+  --panel-2:#f8fafc;
+  --ink:#17212b;
+  --muted:#64748b;
+  --line:#d8dee6;
+  --black:#17212b;
+  --black-2:#334155;
+  --orange:#2563EB;
+  --orange-2:#1D4ED8;
+  --green:#15803d;
+  --blue:#1d4ed8;
+  --purple:#6d4cc2;
+  --danger:#b91c1c;
+  --shadow:0 8px 22px rgba(15,23,42,.07);
+  --sb-bg:#EDE9FE;--sb-border:#ddd6fe;--sb-hover:#e0d8fc;--sb-active-bg:#ffffff;
+  --transition-fast:200ms cubic-bezier(.4,0,.2,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;background:var(--base);color:var(--ink);font-size:14px;line-height:1.4;min-height:100vh}
+button{font-family:inherit;cursor:pointer}
+.screen{display:none}.screen.active{display:block}
+#s-pin.active{display:flex;align-items:center;justify-content:center;min-height:100vh;background:var(--base)}
+.pin-wrap{text-align:center;padding:40px 32px;max-width:320px;margin:0 auto;width:100%;background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+.pin-icon{font-size:38px;margin-bottom:14px}
+.pin-title{font-size:21px;font-weight:800;color:var(--ink);margin-bottom:4px}
+.pin-sub{font-size:13px;color:var(--muted);margin-bottom:26px}
+.pin-dots{display:flex;gap:14px;justify-content:center;margin-bottom:26px}
+.pin-dot{width:13px;height:13px;border-radius:50%;border:2px solid var(--line);transition:all .15s}
+.pin-dot.on{background:var(--orange);border-color:var(--orange);transform:scale(1.1)}
+.pin-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:240px;margin:0 auto}
+.pin-key{background:var(--panel-2);border:1px solid var(--line);border-radius:13px;padding:16px;font-size:21px;font-weight:600;color:var(--ink)}
+.pin-key:hover{border-color:var(--orange)}
+.pin-key.del{font-size:16px;color:var(--muted)}
+.pin-err{color:var(--danger);font-size:13px;margin-top:12px;height:20px;font-weight:700}
+input,select{font-family:inherit;background:#fff;border:1px solid var(--line);border-radius:6px;color:var(--ink);padding:9px 10px;font-size:14px;min-height:38px;transition:border-color .15s,box-shadow .15s,background .15s}
+input:focus,select:focus{outline:none;border-color:var(--orange);box-shadow:0 0 0 3px rgba(232,93,4,.12)}
+.topbar{background:#fff;border-bottom:1px solid var(--line);padding:10px 20px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;flex-wrap:wrap;gap:10px;box-shadow:0 4px 14px rgba(15,23,42,.05)}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:44px;height:44px;background:#fff;border:1px solid var(--line);border-radius:6px;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0}
+.logo img{width:100%;height:100%;object-fit:contain}
+.brand-text{font-size:16px;font-weight:800;color:var(--ink);letter-spacing:.1px}
+.brand-sub{font-size:12px;color:var(--muted)}
+.live-dot{width:8px;height:8px;border-radius:50%;background:var(--green);animation:pulse 2s infinite;flex-shrink:0;display:inline-block;margin-right:6px}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}}
+.back-btn,.act-btn{background:#fff;border:1px solid var(--line);border-radius:11px;padding:9px 14px;min-height:38px;font-size:13px;font-weight:700;color:var(--ink);transition:box-shadow var(--transition-fast),background var(--transition-fast),border-color var(--transition-fast),color var(--transition-fast),transform var(--transition-fast);cursor:pointer}
+.back-btn:hover,.act-btn:hover{background:#f8fafc;border-color:#b8c2cf;transform:scale(1.06);box-shadow:0 6px 16px rgba(15,23,42,.12)}
+.back-btn:active,.act-btn:active{transform:scale(.98)}
+.back-btn:focus-visible,.act-btn:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(37,99,235,.28)}
+.back-btn:disabled,.act-btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.act-btn.pri{background:var(--primary,#2563EB);color:#fff;border-color:var(--primary,#2563EB);font-weight:800}
+.act-btn.pri:hover{background:#1D4ED8;border-color:#1D4ED8;color:#fff;box-shadow:0 8px 20px rgba(37,99,235,.35)}
+.act-btn.pri:active{background:#1E40AF;border-color:#1E40AF}
+.act-btn.grn{background:var(--ink);color:#fff;border-color:var(--ink)}
+.act-btn.grn:hover{background:#0f172a;border-color:#0f172a;color:#fff}
+.act-btn.fchip{background:#fff;color:var(--ink);border-color:var(--line);padding:8px 11px}
+.act-btn.fchip.on{background:#fff7ed;color:#9a3412;border-color:var(--orange);box-shadow:inset 0 -2px 0 var(--orange)}
+.cat-badge{font-size:12px;font-weight:900;padding:4px 8px;border-radius:6px}
+.cat-TRC{background:#e9f1ff;color:#174ea6}
+.cat-RMJ{background:#fff1d6;color:#8a4b00}
+.cat-Others{background:#efe8ff;color:#5633a2}
+tr.row-RMJ td{background:#fff9ec}
+tr.row-Others td{background:#f8f4ff}
+tr.row-RMJ:hover td,tr.row-Others:hover td,tr:hover td{background:#eef6ff}
+tr.hp-selected td{background:#dbeafe!important;box-shadow:inset 0 1px 0 #93c5fd,inset 0 -1px 0 #93c5fd}
+tr.hp-selected td:first-child{box-shadow:inset 4px 0 0 var(--blue),inset 0 1px 0 #93c5fd,inset 0 -1px 0 #93c5fd;font-weight:800;color:var(--black)}
+.quick-totals{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:16px}
+@media(max-width:980px){.quick-totals{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:560px){.quick-totals{grid-template-columns:repeat(2,1fr)}}
+.qcard{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--orange);border-radius:6px;padding:11px 12px;box-shadow:none}
+.qc-label{font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.25px}
+.qc-n{font-size:19px;font-weight:800;color:var(--black);margin-top:2px}
+.qc-sub{font-size:11px;color:var(--muted);margin-top:1px}
+.qc-trc{border-left-color:var(--blue)}
+.qc-rmj{border-left-color:#d88a00}
+.qc-oth{border-left-color:var(--purple)}
+.qc-bank{border-left-color:var(--green)}
+.qc-cash{border-left-color:#0891b2}
+.qc-ansari{border-left-color:var(--danger)}
+.wrap{max-width:none;margin:0;padding:24px 0;width:100%}
+/* APP SHELL: left sidebar + main area (matches DPR / Fuel modules) */
+.app-shell{display:flex;min-height:100vh}
+.accounts-layout{display:contents}
+/* When loaded inside the Admin panel's iframe, the Admin sidebar already provides navigation — hide this page's own sidebar to avoid a duplicate panel */
+html.embedded .sidebar{display:none}
+html.embedded .main-topbar{display:none}
+.sidebar{width:260px;flex-shrink:0;background:var(--sb-bg);border-right:1px solid var(--sb-border);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto}
+.sidebar-brand{display:flex;align-items:center;gap:10px;padding:18px 18px 16px;border-bottom:1px solid var(--line)}
+.sidebar-brand .logo{width:38px;height:38px}
+.side-nav{flex:1;padding:14px 12px;overflow-y:auto;display:block}
+.nav-group{margin-bottom:18px}
+.nav-group-label{font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:#94a3b8;padding:0 10px;margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.nav-item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;text-decoration:none;padding:10px 12px;border-radius:10px;border:none;border-left:3px solid transparent;background:transparent;font-size:13.5px;font-weight:600;color:#4c3f75;margin-bottom:2px;transition:background var(--transition-fast),transform var(--transition-fast),color var(--transition-fast);transform-origin:left center}
+.nav-item:hover{background:var(--sb-hover);transform:scale(1.07);box-shadow:0 4px 12px rgba(76,45,145,.16)}
+.nav-item.on{background:var(--sb-active-bg);color:var(--orange);border-left-color:var(--orange);font-weight:800;box-shadow:0 2px 8px rgba(76,45,145,.12)}
+.nav-ic{font-size:15px;width:18px;text-align:center;flex-shrink:0}
+.sidebar-foot{padding:14px 16px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.side-selected{padding:12px 14px;border-top:1px solid var(--line);background:#f8fafc}
+.side-selected label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.45px;color:var(--muted);font-weight:800;margin-bottom:6px}
+.selected-name{font-size:14px;font-weight:800;color:var(--ink);line-height:1.2}
+.selected-meta{font-size:12px;color:var(--muted);margin-top:4px}
+.selected-amount{margin-top:8px;background:#fff;border:1px solid var(--line);color:var(--ink);border-radius:6px;padding:8px 10px;font-size:13px;font-weight:800}
+.side-tools{display:grid;gap:8px}
+.side-tools .act-btn{width:100%;justify-content:center}
+.main-area{flex:1;min-width:0;display:flex;flex-direction:column}
+.main-topbar{background:#fff;border-bottom:1px solid var(--line);padding:16px 28px;position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.breadcrumb{font-size:13px;color:#94a3b8;font-weight:600}
+.breadcrumb b{color:var(--ink);font-weight:800}
+.workspace{min-width:0}
+.workspace-hero{background:#fff;border:1px solid var(--line);border-left:4px solid var(--orange);border-radius:8px;color:var(--ink);padding:14px 16px;display:flex;justify-content:space-between;gap:14px;align-items:center;margin-bottom:16px;box-shadow:var(--shadow)}
+.workspace-hero h1{font-size:22px;line-height:1.1;font-weight:800;letter-spacing:.1px}
+.workspace-hero p{display:none}
+.hero-meta{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.hero-meta .act-btn{white-space:nowrap}
+.meta-chip{background:#f8fafc;border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:6px 9px;font-size:11px;font-weight:700;white-space:nowrap}
+.section-panel{margin-bottom:16px}
+#payroll-guide{display:none}
+.section-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px;padding:0 1px}
+.section-title h2{font-size:17px;font-weight:800;color:var(--ink)}
+.section-title p{display:none}
+.section-tag{display:none}
+@media(max-width:1120px){.workspace-hero{align-items:flex-start;flex-direction:column}.hero-meta{justify-content:flex-start}}
+@media(max-width:640px){.wrap{padding:18px 12px}.workspace-hero h1{font-size:21px}.section-title{align-items:flex-start;flex-direction:column}}
+@media print{
+  body{background:#fff;color:#000;font-size:11px}
+  .sidebar,.main-topbar,.view-tabs,.workspace-hero,.side-panel,.side-tools,.filters-grid,.section-title .section-tag,.card-hdr button,.detail-panel,#view-payroll,.no-print{display:none!important}
+  .accounts-layout,.wrap{display:block;max-width:none;padding:0;margin:0}
+  .view-panel{display:block!important}
+  #view-reports{display:block!important}
+  #payroll-guide{display:none!important}
+  .section-title{display:block;margin:0 0 8px}
+  .section-title h2{font-size:18px;color:#000}
+  .card,.report-card{box-shadow:none;border:1px solid #999;break-inside:avoid;border-radius:0}
+  .report-grid{grid-template-columns:repeat(3,1fr);gap:8px}
+  .report-layout{grid-template-columns:1fr 1fr;gap:8px}
+  .tbl-wrap{max-height:none;overflow:visible}
+  th,td,.mini-table th,.mini-table td{position:static!important;background:#fff!important;color:#000!important;border:1px solid #999!important;padding:5px!important}
+  table,.mini-table{border-collapse:collapse!important;width:100%!important;font-size:10px}
+}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;margin-bottom:0;overflow:hidden;box-shadow:var(--shadow)}
+.card-hdr{background:#fff;padding:12px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.card-hdr h2{font-size:15px;font-weight:800;color:var(--ink)}
+.card-hdr p{display:none}
+#hp-month-label{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.card-note{display:none}
+.card-body{padding:14px}
+.settings-grid,.filters-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;align-items:end}
+.payroll-settings{grid-template-columns:1.15fr repeat(5,minmax(120px,1fr))}
+@media(max-width:980px){.payroll-settings{grid-template-columns:repeat(2,1fr)}}
+.set-item label{display:block;font-size:11px;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:.25px;margin-bottom:5px}
+.set-item input,.set-item select{width:100%}
+.set-item .ro{background:#f8fafc;border:1px solid var(--line);border-radius:6px;padding:8px 10px;min-height:38px;font-size:16px;font-weight:800;color:var(--ink)}
+.month-box input{font-size:15px;font-weight:800;background:#fff;color:var(--ink);border-color:var(--orange);padding:9px 10px;min-height:38px}
+.filter-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.filters-grid{grid-template-columns:1.35fr 1.1fr 1.2fr;gap:12px 14px}
+.filters-grid .set-item{min-width:0}
+.filters-grid .set-item:last-child{grid-column:1 / -1;border-top:1px solid var(--line);padding-top:12px}
+.filters-grid .set-item:last-child .filter-actions{justify-content:flex-end}
+.filters-grid .set-item:last-child .act-btn{min-width:135px}
+@media(max-width:1120px){.filters-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:640px){.filters-grid{grid-template-columns:1fr}.filters-grid .set-item:last-child .filter-actions{justify-content:flex-start}}
+.search-box{position:relative}
+.search-box input{font-size:16px}
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
+@media(max-width:700px){.kpi-row{grid-template-columns:1fr 1fr}}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:13px 14px;color:var(--ink);box-shadow:var(--shadow)}
+.kpi-n{font-size:23px;font-weight:800;color:var(--ink);line-height:1}
+.kpi-l{font-size:12px;color:var(--muted);margin-top:5px;font-weight:700}
+/* Filtered-summary buttons + Export/Print — Payroll Setup page */
+.filter-summary-row{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0;align-items:center;justify-content:flex-end}
+.fs-stat{background:#2563EB;border-radius:10px;padding:8px 14px;color:#fff;box-shadow:0 2px 8px rgba(37,99,235,.25);display:flex;align-items:center;gap:9px;transition:background .15s,transform .12s}
+.fs-stat:hover{background:#1D4ED8;transform:scale(1.06);box-shadow:0 6px 16px rgba(37,99,235,.35)}
+.fs-stat .fs-ic{font-size:14px;width:26px;height:26px;border-radius:7px;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.fs-stat .fs-n{font-size:14px;font-weight:800;line-height:1.1;color:#fff}
+.fs-stat .fs-l{font-size:10px;color:#dbeafe;font-weight:700;text-transform:uppercase;letter-spacing:.03em;margin-top:1px}
+.fs-actions{display:flex;gap:10px;flex-wrap:wrap}
+.fs-btn{display:flex;align-items:center;gap:7px;background:#2563EB;border:none;border-radius:10px;padding:0 16px;height:38px;font-weight:700;font-size:12.5px;color:#fff;box-shadow:0 2px 8px rgba(37,99,235,.25);transition:background var(--transition-fast),transform var(--transition-fast),box-shadow var(--transition-fast)}
+.fs-btn:hover{background:#1D4ED8;transform:scale(1.06);box-shadow:0 6px 16px rgba(37,99,235,.35)}
+.fs-btn:active{transform:scale(.98)}
+.view-tabs{display:flex;gap:8px;margin-bottom:16px}
+.view-tab{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 14px;font-size:14px;font-weight:800;color:var(--ink)}
+.view-tab.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.view-panel{display:none}
+.view-panel.on{display:block}
+.sheet-layout{display:block}
+.detail-panel-backdrop{position:fixed;inset:0;background:rgba(15,23,42,.4);backdrop-filter:blur(1px);z-index:998;opacity:0;pointer-events:none;transition:opacity .25s ease}
+.detail-panel-backdrop.open{opacity:1;pointer-events:auto}
+.detail-panel{position:fixed;top:0;right:0;height:100vh;width:360px;max-width:92vw;background:#fff;box-shadow:-16px 0 40px rgba(15,23,42,.18);z-index:999;overflow-y:auto;display:flex;flex-direction:column;transform:translateX(100%);transition:transform .3s cubic-bezier(.19,1,.22,1);font-size:13px}
+.detail-panel.open{transform:translateX(0)}
+.detail-hdr{padding:14px 16px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#fff,#f8fafc);position:sticky;top:0;z-index:2}
+.detail-hdr h3{font-size:15px;font-weight:800;color:var(--ink);letter-spacing:-.2px}
+.detail-hdr p{font-size:11px;color:var(--muted);margin-top:2px}
+.detail-close-btn{background:#f1f5f9;border:1px solid var(--line);width:26px;height:26px;border-radius:7px;font-size:13px;color:var(--muted);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:background .15s,color .15s}
+.detail-close-btn:hover{background:#e2e8f0;color:var(--ink)}
+.detail-body{padding:14px 16px;display:grid;gap:10px}
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.detail-grid .set-item label{font-size:9.5px;margin-bottom:3px}
+.detail-grid .set-item input,.detail-grid .set-item select{padding:6px 8px;font-size:12.5px;min-height:30px;border-radius:6px}
+.detail-grid .set-item .ro{padding:6px 8px;min-height:30px;font-size:13px;font-weight:700;border-radius:6px}
+.detail-total{background:linear-gradient(135deg,#f0fdf4,#ecfdf5);border:1px solid #bbf7d0;border-radius:10px;padding:11px 14px}
+.detail-total label{display:block;font-size:10px;color:#166534;font-weight:800;text-transform:uppercase;letter-spacing:.25px}
+.detail-total strong{display:block;font-size:21px;color:var(--green);margin-top:2px;letter-spacing:-.5px}
+.project-breakdown{background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.project-breakdown h4{background:#f8fafc;border-bottom:1px solid var(--line);padding:10px 12px;font-size:12px;text-transform:uppercase;letter-spacing:.25px;color:var(--muted)}
+.project-row{display:flex;justify-content:space-between;gap:10px;padding:9px 12px;border-bottom:1px solid var(--line);font-size:13px}
+.project-row:last-child{border-bottom:none}
+.project-row span:first-child{font-weight:700;color:var(--ink);white-space:normal}
+.project-row span:last-child{font-weight:800;color:var(--green);white-space:nowrap}
+.empty-detail{color:var(--muted);font-size:14px;line-height:1.5}
+.report-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+.report-card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px;box-shadow:var(--shadow)}
+.report-card h3{font-size:13px;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:.25px}
+.report-card strong{display:block;font-size:24px;color:var(--ink);margin-top:4px}
+.report-layout{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.mini-table{width:100%;border-collapse:collapse;font-size:13px}
+.mini-table th,.mini-table td{position:static;padding:9px 8px;border-bottom:1px solid var(--line);white-space:nowrap;background:#fff}
+.mini-table th{background:#f8fafc;color:#334155;font-weight:800}
+@media(max-width:1180px){.report-layout,.report-grid{grid-template-columns:1fr}}
+@media(max-width:480px){.detail-panel{width:100vw;max-width:100vw}}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
+th{background:#f8fafc;color:#334155;font-weight:800;text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);white-space:nowrap;position:sticky;top:0;z-index:2}
+td{padding:6px 8px;border-bottom:1px solid #e5eaf0;white-space:nowrap;background:#fff;transition:background .12s,box-shadow .12s}
+th:first-child,td:first-child{position:sticky;left:0;z-index:3;min-width:62px}
+th:nth-child(2),td:nth-child(2){position:sticky;left:62px;z-index:3}
+th:first-child,th:nth-child(2){z-index:5}
+td:first-child,td:nth-child(2){background:#fbfdff}
+tbody tr{cursor:pointer}
+td input,td select{width:94px;padding:6px 8px;font-size:13px;min-height:34px;border-width:1px}
+td input.name-in{width:185px;font-weight:600}
+td input.desig-in{width:150px}
+td input.sm{width:68px}
+.tbl-wrap{overflow-x:auto}
+.calc-cell{color:#475569;font-weight:600}
+.final-cell{color:var(--green);font-weight:800;font-size:13px}
+.remarks-inp{min-height:30px;padding:5px 8px;font-size:12px;width:140px}
+/* Employee timesheet viewer — matches the official DPR Admin timesheet layout */
+#emp-timesheet-modal .ts-head{background:#fff;color:#111;padding:0}
+#emp-timesheet-modal .ts-hdr-img{max-width:220px;display:block;margin-bottom:10px}
+#emp-timesheet-modal .ts-head table{width:100%;font-size:13px;margin-bottom:6px;border-collapse:collapse}
+#emp-timesheet-modal .ts-head td{padding:3px 6px}
+#emp-timesheet-modal .ts-head td.lbl{font-weight:700;width:120px;color:var(--muted)}
+#emp-timesheet-modal .ts-tbl{width:100%;table-layout:auto;border-collapse:collapse;font-size:11px;background:#fff;color:#111;margin-top:10px}
+#emp-timesheet-modal .ts-tbl th:last-child,#emp-timesheet-modal .ts-tbl td:last-child{width:40%}
+#emp-timesheet-modal .ts-tbl th,#emp-timesheet-modal .ts-tbl td{border:1px solid #ccc;padding:4px 5px;text-align:center;overflow-wrap:break-word}
+#emp-timesheet-modal .ts-tbl th{background:#f1f5f9;font-weight:700;font-size:9.5px;text-transform:uppercase;color:#334155}
+#emp-timesheet-modal .ts-tbl td.ts-rem{text-align:left;font-weight:600;font-size:10px}
+#emp-timesheet-modal .ts-tbl tr.ts-sun td{background:#fef3c7}
+#emp-timesheet-modal .ts-tbl tfoot td{font-weight:800;background:#f8fafc;border-top:2px solid #cbd5e1}
+#emp-timesheet-modal .ts-sign{display:flex;justify-content:space-between;margin-top:22px;font-size:12px;color:#111}
+#emp-timesheet-modal .ts-sign div{border-top:1px solid #999;padding-top:6px;width:30%;text-align:center}
+.nolink{color:#6b7280;font-size:12px}
+.haslink{color:var(--green);font-size:12px;font-weight:900}
+.del-btn{background:#fff;border:2px solid var(--danger);color:var(--danger);border-radius:8px;padding:7px 10px;font-size:13px;font-weight:900}
+.del-btn:hover{background:var(--danger);color:#fff}
+.add-row-btn{background:var(--black);border:none;border-radius:8px;padding:11px 16px;font-size:14px;font-weight:900;color:#fff;margin-top:14px}
+.add-row-btn:hover{background:var(--orange)}
+.template-row{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap}
+.template-row .set-item{min-width:140px}
+.notes{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px 16px;font-size:13px;color:#3f4650;line-height:1.55}
+.notes b{color:var(--black)}
+.notes code{background:#fff4df;border:1px solid var(--line);border-radius:5px;padding:1px 6px;color:var(--orange);font-size:13px}
+.notes ol{margin-left:18px;margin-top:6px}
+.save-status{font-size:13px;color:#d7dbe0;font-weight:800}
+.save-status.ok{color:#fff}
+</style>
+</head>
+<body>
+<script>if(window.self!==window.top || /(^|[?&])embed=1/.test(location.search)){document.documentElement.classList.add('embedded');}</script>
+
+<!-- PIN -->
+<div id="s-pin" class="screen active">
+  <div class="pin-wrap">
+    <div class="pin-icon">💰</div>
+    <div class="pin-title">Accounts — Admin Login</div>
+    <div class="pin-sub">Enter the admin PIN to continue</div>
+    <div class="pin-dots"><div class="pin-dot" id="pd0"></div><div class="pin-dot" id="pd1"></div><div class="pin-dot" id="pd2"></div><div class="pin-dot" id="pd3"></div></div>
+    <div class="pin-pad">
+      <button class="pin-key" onclick="accPk('1')">1</button><button class="pin-key" onclick="accPk('2')">2</button><button class="pin-key" onclick="accPk('3')">3</button>
+      <button class="pin-key" onclick="accPk('4')">4</button><button class="pin-key" onclick="accPk('5')">5</button><button class="pin-key" onclick="accPk('6')">6</button>
+      <button class="pin-key" onclick="accPk('7')">7</button><button class="pin-key" onclick="accPk('8')">8</button><button class="pin-key" onclick="accPk('9')">9</button>
+      <button class="pin-key" onclick="accPk('0')">0</button><button class="pin-key del" onclick="accPdel()">⌫</button><div></div>
+    </div>
+    <div class="pin-err" id="acc-pin-err"></div>
+  </div>
+</div>
+
+<div id="s-app-acc" class="screen">
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="logo"><img src="TRC NEW LOGO.png" alt="TRC Road Contracting"></div>
+      <div><div class="brand-text">TARC Accounts</div><div class="brand-sub">Salary Automation Module</div></div>
+    </div>
+    <nav class="side-nav" aria-label="Accounts sections">
+      <div class="nav-group">
+        <div class="nav-group-label">🗂 Employee Records</div>
+        <a class="nav-item" href="#mainfile" onclick="showAccGroup('mainfile',this);return false"><span class="nav-ic">🗂</span>Main File</a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-group-label">💰 Payroll Sheet</div>
+        <a class="nav-item on" href="#setup" onclick="showAccGroup('setup',this);return false"><span class="nav-ic">⚙</span>Payroll Setup</a>
+        <a class="nav-item" href="#review" onclick="showAccGroup('review',this);return false"><span class="nav-ic">📊</span>Review Summary</a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-group-label">📑 Reports & Analytics</div>
+        <a class="nav-item" href="#reports" onclick="showAccGroup('reports',this);return false"><span class="nav-ic">📑</span>Reports</a>
+        <a class="nav-item" href="#contract" onclick="showAccGroup('contract',this);return false"><span class="nav-ic">📜</span>Contract Salary</a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-group-label">⚙ Settings</div>
+        <a class="nav-item" href="#settings" onclick="showAccGroup('settings',this);return false"><span class="nav-ic">🔐</span>Accounts PIN</a>
+      </div>
+    </nav>
+    <div class="sidebar-foot">
+      <span id="save-status" class="save-status">Synced</span>
+      <button class="back-btn" onclick="window.location.href='TARC_Admin_Firebase.html'">← Back to Admin</button>
+      <button class="back-btn" onclick="accLogout()">Logout</button>
+    </div>
+  </aside>
+
+  <main class="main-area">
+    <div class="main-topbar">
+      <div class="breadcrumb" id="acc-breadcrumb">Payroll Sheet <span>›</span> <b>Payroll Setup</b></div>
+    </div>
+    <div class="wrap">
+
+  <!-- ============= HOURS-BASED PAYROLL (REAL TEMPLATE) ============= -->
+  <div class="accounts-layout">
+    <div class="workspace">
+      <div class="view-tabs" style="display:none">
+        <button class="view-tab on" id="tab-payroll" onclick="showView('payroll')">Payroll Sheet</button>
+        <button class="view-tab" id="tab-reports" onclick="showView('reports')">Reports</button>
+        <button class="view-tab" id="tab-settings" onclick="showView('settings')">Settings</button>
+      </div>
+
+      <div id="view-settings" class="view-panel">
+        <section class="section-panel">
+          <div class="section-title"><div><h2>Accounts Settings</h2></div></div>
+          <div class="card">
+            <div class="card-hdr"><div><h2>Accounts PIN</h2></div></div>
+            <div class="card-body">
+              <div class="settings-grid" style="max-width:340px">
+                <div class="set-item">
+                  <label>4-digit PIN</label>
+                  <input type="text" inputmode="numeric" id="acc-pin-setting" maxlength="4" placeholder="e.g. 1111">
+                </div>
+              </div>
+              <button class="act-btn grn" style="margin-top:10px" onclick="saveAccountsPin()">Save PIN</button>
+              <div id="acc-pin-save-msg" style="margin-top:8px;font-size:12px;color:var(--green);display:none">✓ PIN updated</div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-hdr"><div><h2>Selected Employee Edit PIN</h2></div></div>
+            <div class="card-body">
+              <p style="font-size:12px;color:var(--muted);margin-bottom:10px">Locks the "Selected Employee" detail/edit panel in Payroll Setup — a supervisor row must be unlocked with this PIN before its salary details can be viewed or edited.</p>
+              <div class="settings-grid" style="max-width:340px">
+                <div class="set-item">
+                  <label>4-digit PIN</label>
+                  <input type="text" inputmode="numeric" id="emp-detail-pin-setting" maxlength="4" placeholder="e.g. 2222">
+                </div>
+              </div>
+              <button class="act-btn grn" style="margin-top:10px" onclick="saveEmpDetailPin()">Save PIN</button>
+              <div id="emp-detail-pin-save-msg" style="margin-top:8px;font-size:12px;color:var(--green);display:none">✓ PIN updated</div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-hdr"><div><h2>Document Management PIN</h2></div></div>
+            <div class="card-body">
+              <p style="font-size:12px;color:var(--muted);margin-bottom:10px">PIN required to open the Document Management System module.</p>
+              <div class="settings-grid" style="max-width:340px">
+                <div class="set-item">
+                  <label>4-digit PIN</label>
+                  <input type="text" inputmode="numeric" id="dms-pin-setting" maxlength="4" placeholder="e.g. 3010">
+                </div>
+              </div>
+              <button class="act-btn grn" style="margin-top:10px" onclick="saveDmsPin()">Save PIN</button>
+              <div id="dms-pin-save-msg" style="margin-top:8px;font-size:12px;color:var(--green);display:none">✓ PIN updated</div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-hdr"><div><h2>DPR Section PIN</h2></div></div>
+            <div class="card-body">
+              <p style="font-size:12px;color:var(--muted);margin-bottom:10px">PIN required to open the DPR section in the Admin panel (Daily Progress Reports, Timesheets, Supervisors, Labour, Projects, Machines).</p>
+              <div class="settings-grid" style="max-width:340px">
+                <div class="set-item">
+                  <label>4-digit PIN</label>
+                  <input type="text" inputmode="numeric" id="dpr-pin-setting" maxlength="4" placeholder="e.g. 4040">
+                </div>
+              </div>
+              <button class="act-btn grn" style="margin-top:10px" onclick="saveDprPin()">Save PIN</button>
+              <div id="dpr-pin-save-msg" style="margin-top:8px;font-size:12px;color:var(--green);display:none">✓ PIN updated</div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-hdr"><div><h2>Fuel Management Section PIN</h2></div></div>
+            <div class="card-body">
+              <p style="font-size:12px;color:var(--muted);margin-bottom:10px">PIN required to open the Fuel Management section in the Admin panel.</p>
+              <div class="settings-grid" style="max-width:340px">
+                <div class="set-item">
+                  <label>4-digit PIN</label>
+                  <input type="text" inputmode="numeric" id="fuel-pin-setting" maxlength="4" placeholder="e.g. 5050">
+                </div>
+              </div>
+              <button class="act-btn grn" style="margin-top:10px" onclick="saveFuelPin()">Save PIN</button>
+              <div id="fuel-pin-save-msg" style="margin-top:8px;font-size:12px;color:var(--green);display:none">✓ PIN updated</div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div id="view-mainfile" class="view-panel">
+        <section class="section-panel" id="main-file">
+          <div class="section-title">
+            <div><h2>Main File</h2><p style="font-size:12px;color:var(--muted);margin-top:2px">Full salary record per employee — the same fields shown in the Selected Employee panel, laid out as columns. Edits here save instantly and stay in sync with Payroll Setup.</p></div>
+            <span class="section-tag">Master</span>
+          </div>
+          <div class="card">
+            <div class="card-hdr"><div><h2>Employee Master Sheet</h2><p id="mf-month-label">-</p></div></div>
+            <div class="card-body" style="padding:12px 14px 0;display:flex;gap:16px;flex-wrap:wrap;align-items:center">
+              <input type="search" id="mf-search" placeholder="🔍 Search name or designation..." style="max-width:280px" oninput="renderMainFile()">
+              <div class="filter-actions" id="mf-cat-filters">
+                <button class="act-btn fchip on" id="mf-catbtn-All" onclick="setMfCatFilter('All')">All</button>
+                <button class="act-btn fchip" id="mf-catbtn-TRC" onclick="setMfCatFilter('TRC')">TRC</button>
+                <button class="act-btn fchip" id="mf-catbtn-RMJ" onclick="setMfCatFilter('RMJ')">RMJ</button>
+                <button class="act-btn fchip" id="mf-catbtn-Others" onclick="setMfCatFilter('Others')">Others</button>
+              </div>
+              <div class="filter-actions" id="mf-pay-filters">
+                <button class="act-btn fchip on" id="mf-paybtn-All" onclick="setMfPayFilter('All')">All Payment</button>
+                <button class="act-btn fchip" id="mf-paybtn-Cash-trc" onclick="setMfPayFilter('Cash-trc')">Cash</button>
+                <button class="act-btn fchip" id="mf-paybtn-Bank-trc" onclick="setMfPayFilter('Bank-trc')">Bank</button>
+                <button class="act-btn fchip" id="mf-paybtn-Al_Ansari" onclick="setMfPayFilter('Al Ansari')">Al Ansari</button>
+              </div>
+            </div>
+            <div class="tbl-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>SR#</th><th>Name</th><th>Designation</th><th>Contract</th>
+                    <th>Basic</th><th>Food Allow</th><th>Other Allow</th><th>Total Salary</th>
+                    <th>Advance/Deduction</th><th>Mess Deduct</th><th>Add-Diff</th>
+                    <th>Annual Leave Salary</th><th>Annual Air Ticket</th>
+                  </tr>
+                </thead>
+                <tbody id="mf-tbody"></tbody>
+                <tfoot><tr id="mf-tfoot-row" style="font-weight:800;background:var(--panel-2);border-top:2px solid var(--line)"></tr></tfoot>
+              </table>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div id="view-payroll" class="view-panel">
+      <section class="section-panel" id="payroll-setup">
+        <div class="section-title">
+          <div><h2>Payroll Setup</h2></div>
+          <span class="section-tag">Setup</span>
+        </div>
+
+    <div id="hp-broken-links"></div>
+    <div id="hp-new-staff-banner"></div>
+
+    <div class="card">
+      <div class="card-hdr">
+        <div><h2>Payroll Month &amp; Standard Hours</h2></div>
+        <div class="card-note">Use the left panel for import, export, and print actions.</div>
+      </div>
+      <div class="card-body">
+        <div class="settings-grid payroll-settings">
+          <div class="set-item month-box">
+            <label>Payroll Month</label>
+            <input type="month" id="hp-month" onchange="onHPMonthChange()">
+          </div>
+          <div class="set-item">
+            <label>Hours Per Day</label>
+            <input type="number" id="hp-hrsday" value="10" onchange="onHPSettingChange()">
+          </div>
+          <div class="set-item">
+            <label>Public Holidays</label>
+            <input type="number" min="0" id="hp-holidays" value="0" onchange="onHPSettingChange()">
+          </div>
+          <div class="set-item">
+            <label>Total Days in Month</label>
+            <div class="ro" id="hp-disp-totaldays">-</div>
+          </div>
+          <div class="set-item">
+            <label>Sundays (auto)</label>
+            <div class="ro" id="hp-disp-sundays">-</div>
+          </div>
+          <div class="set-item">
+            <label>Standard Working Hours</label>
+            <div class="ro" id="hp-disp-stdhours">-</div>
+          </div>
+        </div>
+      </div>
+    </div>
+      </section>
+
+      <section class="section-panel" id="payroll-review">
+        <div class="section-title">
+          <div><h2>Review Summary</h2></div>
+          <span class="section-tag">Summary</span>
+        </div>
+    <div class="kpi-row">
+      <div class="kpi"><div class="kpi-n" id="hp-kpi-emp">0</div><div class="kpi-l">Employees</div></div>
+      <div class="kpi"><div class="kpi-n" id="hp-kpi-gross">0</div><div class="kpi-l">Gross Payroll (AED)</div></div>
+      <div class="kpi"><div class="kpi-n" id="hp-kpi-ded">0</div><div class="kpi-l">Total Deductions (AED)</div></div>
+      <div class="kpi"><div class="kpi-n" id="hp-kpi-net">0</div><div class="kpi-l">Remaining Salary Payable (AED)</div></div>
+    </div>
+
+    <div id="quick-totals" class="quick-totals"></div>
+      </section>
+
+      <section class="section-panel" id="payroll-filters">
+        <div class="section-title">
+          <div><h2>Payroll Filters</h2></div>
+          <span class="section-tag">Filters</span>
+        </div>
+    <div class="card">
+      <div class="card-hdr">
+        <div><h2>Filters &amp; Actions</h2></div>
+      </div>
+      <div class="card-body">
+        <div class="filters-grid">
+          <div class="set-item search-box">
+            <label>1. Search Employee</label>
+            <input type="search" id="hp-search" placeholder="Name, ID, designation..." oninput="setSearchFilter(this.value)">
+          </div>
+          <div class="set-item">
+            <label>2. Company Group</label>
+            <div class="filter-actions">
+              <button class="act-btn fchip on" id="catbtn-All" onclick="setCatFilter('All')">All</button>
+              <button class="act-btn fchip" id="catbtn-TRC" onclick="setCatFilter('TRC')">TRC</button>
+              <button class="act-btn fchip" id="catbtn-RMJ" onclick="setCatFilter('RMJ')">RMJ</button>
+              <button class="act-btn fchip" id="catbtn-Others" onclick="setCatFilter('Others')">Others</button>
+            </div>
+          </div>
+          <div class="set-item">
+            <label>3. Payment Method</label>
+            <div class="filter-actions">
+              <button class="act-btn fchip on" id="paybtn-All" onclick="setPayFilter('All')">All</button>
+              <button class="act-btn fchip" id="paybtn-Bank-trc" onclick="setPayFilter('Bank-trc')">Bank-trc</button>
+              <button class="act-btn fchip" id="paybtn-Cash-trc" onclick="setPayFilter('Cash-trc')">Cash-trc</button>
+              <button class="act-btn fchip" id="paybtn-Al_Ansari" onclick="setPayFilter('Al Ansari')">Al Ansari</button>
+            </div>
+          </div>
+          <div class="set-item">
+            <label>4. Hours Status</label>
+            <select id="hp-hours-filter" onchange="setHoursFilter(this.value)">
+              <option value="All">All Employees</option>
+              <option value="Zero">Zero Hours</option>
+              <option value="Worked">Worked Hours</option>
+              <option value="Overtime">Overtime Only</option>
+              <option value="LessStd">Below Standard Hours</option>
+            </select>
+          </div>
+          <div class="set-item">
+            <label>5. Mess / Deduction Status</label>
+            <select id="hp-ded-filter" onchange="setDedFilter(this.value)">
+              <option value="All">All Salary Rows</option>
+              <option value="Advance">Has Advance</option>
+              <option value="Mess">Mess Expense Only</option>
+              <option value="AddDiff">Has Add-Diff</option>
+              <option value="AnyDed">Any Deduction</option>
+            </select>
+          </div>
+          <div class="set-item">
+            <label>6. Project</label>
+            <select id="hp-project-filter" onchange="setProjectFilter(this.value)">
+              <option value="All">All Projects</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="filter-summary-row">
+      <div class="fs-stat"><div class="fs-ic">👥</div><div><div class="fs-n" id="fs-emp-count">0</div><div class="fs-l">Employees (filtered)</div></div></div>
+      <div class="fs-stat"><div class="fs-ic">💰</div><div><div class="fs-n" id="fs-net-total">0</div><div class="fs-l">Net Payable Salary (filtered)</div></div></div>
+      <div class="fs-actions">
+        <button class="fs-btn" onclick="exportExcelHours()">⬇ Export Excel</button>
+        <button class="fs-btn" onclick="printFilteredPayroll()">🖨 Print</button>
+      </div>
+    </div>
+      </section>
+
+      <section class="section-panel" id="payroll-sheet">
+        <div class="section-title">
+          <div><h2>Employee Hours Payroll Sheet</h2></div>
+          <span class="section-tag">Sheet</span>
+        </div>
+    <div class="sheet-layout">
+      <div class="card">
+        <div class="card-hdr">
+          <div><h2>Employee List</h2><p id="hp-month-label">-</p></div>
+          <button class="act-btn" onclick="addHPEmployee()">+ Add Employee</button>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>SR#</th><th>Employee Name</th><th>Designation</th><th>Group</th>
+                <th>Total Salary</th><th>Hours</th><th>OT</th><th>Gross</th><th>Deductions</th><th>Add-Diff</th>
+                <th>Net Payable Salary</th><th>Pay Method</th><th>Timesheet</th><th>Remarks</th>
+              </tr>
+            </thead>
+            <tbody id="hp-tbody"></tbody>
+            <tfoot><tr id="hp-tfoot-row" style="font-weight:800;background:var(--panel-2);border-top:2px solid var(--line)"></tr></tfoot>
+          </table>
+        </div>
+      </div>
+      <div class="detail-panel-backdrop" id="detail-panel-backdrop" onclick="closeEmpDetailPanel()"></div>
+      <aside class="detail-panel" id="emp-detail-panel">
+        <div class="detail-hdr" style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px">
+          <div>
+            <h3 id="detail-title">Selected Employee</h3>
+            <p id="detail-subtitle">Click an employee row to edit full payroll details.</p>
+          </div>
+          <div style="display:flex;gap:6px;flex-shrink:0">
+            <button class="act-btn" style="padding:4px 10px;font-size:11px" onclick="lockEmpDetail()" title="Re-lock this panel">🔒 Lock</button>
+            <button class="detail-close-btn" onclick="closeEmpDetailPanel()" title="Close">✕</button>
+          </div>
+        </div>
+        <div class="detail-body" id="employee-detail">
+          <div class="empty-detail">Select any employee from the list to view and edit salary, hours, deductions, and payment details.</div>
+        </div>
+      </aside>
+    </div>
+      </section>
+      </div>
+
+      <div id="emp-pin-modal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,.5);z-index:9999;align-items:center;justify-content:center">
+        <div style="background:#fff;border-radius:12px;padding:26px 24px;max-width:280px;width:90%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.3)">
+          <div style="font-size:28px;margin-bottom:8px">🔒</div>
+          <div style="font-size:13px;font-weight:700;color:var(--ink);margin-bottom:14px">Enter PIN to edit payroll details</div>
+          <input type="password" id="emp-detail-pin-inp" maxlength="4" inputmode="numeric" placeholder="••••" style="width:120px;text-align:center;font-size:20px;letter-spacing:8px;padding:8px;border:1px solid var(--line);border-radius:8px" onkeydown="if(event.key==='Enter')checkEmpDetailPin()">
+          <div style="margin-top:14px;display:flex;gap:8px;justify-content:center">
+            <button class="act-btn" onclick="closeEmpPinModal()">Cancel</button>
+            <button class="act-btn grn" onclick="checkEmpDetailPin()">Unlock</button>
+          </div>
+          <div id="emp-detail-pin-err" style="color:#dc2626;font-size:12px;margin-top:10px;min-height:16px"></div>
+        </div>
+      </div>
+
+      <div id="emp-timesheet-modal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,.6);z-index:9999;align-items:flex-start;justify-content:center;padding:16px;overflow-y:auto">
+        <div style="background:#fff;border-radius:14px;width:98vw;max-width:1400px;box-shadow:0 24px 70px rgba(0,0,0,.35)">
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:16px 24px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff;border-radius:14px 14px 0 0;z-index:2">
+            <div style="font-size:15px;font-weight:800;color:var(--ink)" id="emp-ts-title">Timesheet</div>
+            <div style="display:flex;gap:8px">
+              <button class="act-btn" onclick="printEmpTimesheet()">🖨 Print</button>
+              <button class="act-btn" onclick="closeEmpTimesheetModal()">✕</button>
+            </div>
+          </div>
+          <div style="padding:20px 24px" id="emp-ts-body"></div>
+        </div>
+      </div>
+
+      <div id="view-reports" class="view-panel">
+        <section class="section-panel" id="reports">
+          <div class="section-title">
+            <div><h2>Payroll Reports</h2></div>
+            <div class="filter-actions no-print">
+              <button class="act-btn grn" onclick="fetchHoursFromTimesheets()">Fetch Timesheet Hours</button>
+              <button class="act-btn" onclick="exportExcelHours()">Export Payroll Excel</button>
+              <button class="act-btn" onclick="exportSalarySlips()">Salary Slips</button>
+              <button class="act-btn grn" onclick="printReports()">Print</button>
+            </div>
+          </div>
+          <div class="report-grid">
+            <div class="report-card"><h3>Payroll Month</h3><strong id="rp-month">-</strong></div>
+            <div class="report-card"><h3>Employees</h3><strong id="rp-emp">0</strong></div>
+            <div class="report-card"><h3>Gross Payroll</h3><strong id="rp-gross">0</strong></div>
+            <div class="report-card"><h3>Total Deductions</h3><strong id="rp-ded">0</strong></div>
+            <div class="report-card"><h3>Net Payable</h3><strong id="rp-net">0</strong></div>
+            <div class="report-card"><h3>Standard Hours</h3><strong id="rp-std">0</strong></div>
+          </div>
+          <div class="report-layout">
+            <div class="card">
+              <div class="card-hdr"><div><h2>Company Group Report</h2></div></div>
+              <div class="card-body"><div id="report-groups"></div></div>
+            </div>
+            <div class="card">
+              <div class="card-hdr"><div><h2>Payment Method Report</h2></div></div>
+              <div class="card-body"><div id="report-payments"></div></div>
+            </div>
+            <div class="card">
+              <div class="card-hdr"><div><h2>Project Benefit Allocation</h2></div></div>
+              <div class="card-body"><div id="report-project-benefits"></div></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-hdr"><div><h2>Detailed Payroll Report</h2></div></div>
+            <div class="tbl-wrap">
+              <table>
+                <thead>
+                  <tr><th>SR#</th><th>Employee</th><th>Designation</th><th>Group</th><th>Hours</th><th>OT</th><th>Gross</th><th>Deductions</th><th>Net</th><th>Pay Method</th></tr>
+                </thead>
+                <tbody id="report-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-hdr">
+              <div><h2>Employee × Project Salary Report</h2></div>
+              <div class="filter-actions no-print">
+                <select id="rp-project-filter" onchange="renderProjectSalaryReport()" style="min-width:200px">
+                  <option value="All">All Projects</option>
+                </select>
+                <button class="act-btn" onclick="exportProjectSalaryExcel()">Export Excel</button>
+              </div>
+            </div>
+            <div class="tbl-wrap">
+              <table>
+                <thead>
+                  <tr><th>Employee</th><th>Designation</th><th>Group</th><th>Project</th><th>Days</th><th>Hours</th><th>OT</th><th>Mess (AED)</th><th>Allocated Salary (AED)</th></tr>
+                </thead>
+                <tbody id="report-project-salary-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div id="view-contract" class="view-panel">
+        <section class="section-panel" id="contract-page">
+          <div class="section-title">
+            <div><h2>Contract Salary Compliance</h2><p>Compares each employee's earned salary this month against their contract value.</p></div>
+            <div class="filter-actions no-print">
+              <input type="month" id="contract-month" onchange="onContractMonthChange()" style="border:1px solid var(--line);border-radius:8px;padding:8px 10px">
+            </div>
+          </div>
+
+          <div class="kpi-row">
+            <div class="kpi"><div class="kpi-n" id="ct-kpi-emp">0</div><div class="kpi-l">Employees</div></div>
+            <div class="kpi"><div class="kpi-n" id="ct-kpi-contract">0</div><div class="kpi-l">Total Contract (AED)</div></div>
+            <div class="kpi"><div class="kpi-n" id="ct-kpi-earned">0</div><div class="kpi-l">Total Earned (AED)</div></div>
+            <div class="kpi"><div class="kpi-n" id="ct-kpi-below" style="color:#dc2626">0</div><div class="kpi-l">Below 80% of Contract</div></div>
+          </div>
+
+          <div class="card">
+            <div class="card-hdr">
+              <div><h2>Filters</h2></div>
+            </div>
+            <div class="card-body">
+              <div class="filter-actions" id="ct-filter-chips">
+                <button class="act-btn fchip on" data-f="All" onclick="setContractFilter('All')">All</button>
+                <button class="act-btn fchip" data-f="TRC" onclick="setContractFilter('TRC')">TRC</button>
+                <button class="act-btn fchip" data-f="RMJ" onclick="setContractFilter('RMJ')">RMJ</button>
+                <button class="act-btn fchip" data-f="Others" onclick="setContractFilter('Others')">Others</button>
+                <button class="act-btn fchip" data-f="Below80" onclick="setContractFilter('Below80')">Salary &lt; 80% of Contract</button>
+                <button class="act-btn fchip" data-f="ExtraDeposited" onclick="setContractFilter('ExtraDeposited')">Extra Salary Deposited</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-hdr"><div><h2>Employee Contract Sheet</h2></div></div>
+            <div class="tbl-wrap">
+              <table>
+                <thead>
+                  <tr><th>Employee</th><th>Group</th><th>Contract</th><th>Earned</th><th>% of Contract</th><th>Extra Dep.</th></tr>
+                </thead>
+                <tbody id="contract-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <section class="section-panel" id="payroll-guide">
+        <div class="section-title">
+          <div><h2>Calculation Guide</h2><p>Reference rules used by the accounts sheet for standard hours, overtime, deductions, and final salary.</p></div>
+          <span class="section-tag">Audit Notes</span>
+        </div>
+    <div class="card">
+      <div class="card-hdr"><div><h2>📘 How This Sheet Calculates Pay</h2></div></div>
+      <div class="card-body">
+        <div class="notes">
+          <b>Standard Working Hours</b> = (Total Days − Sundays − Public Holidays) × Hours Per Day &nbsp;<i>(leave is NOT subtracted here — this is the full paid-hours base for the month)</i><br>
+          <b>Total Salary</b> = Basic + Food Allow + Other Allow<br>
+          <b>Est. Basic Salary</b> = Basic ÷ Standard Working Hours × Actual Hours Worked<br>
+          <b>F&amp;O Allow</b> = (Food Allow + Other Allow) ÷ Standard Working Hours × Actual Hours Worked<br>
+          <b>Over Time (AED)</b> = (Basic + Other Allow) ÷ Standard Working Hours × Over Time Hours<br>
+          <b>Total</b> = Est. Basic Salary + Over Time (AED) + F&amp;O Allow<br>
+          <b>Total After Advance</b> = Total − Advance/Deduction<br>
+          <b>Total Sal</b> = Total After Advance − Mess/Deduct<br>
+          <b>Remaining Salary</b> = Total Sal + Add-Diff of Salary + Annual Leave Salary + Annual Air Ticket (current month payable additions)<br><br>
+          <ol>
+            <li>Example: 31-day month, 5 Sundays, 3 Public Holidays, 10 hrs/day → Standard Working Hours = (31−5−3)×10 = 230. An employee with Basic 5,100 who took 4 leave days worked 230−40=190 actual hours → Est. Basic = 5,100÷230×190 = 4,213.04.</li>
+            <li>Leave reduces pay automatically because it reduces Actual Hours Worked (timesheet hours) — there is no separate leave-days field in this tab.</li>
+            <li>Actual Hours Worked and Over Time Hours are pulled per employee from the daily timesheets (DPR) collected by supervisors — click "Fetch Hours from Timesheets" for the selected month.</li>
+            <li>Employees not linked to a timesheet labour ID (office staff, subcontractor lines, local hires) keep manually-entered Hours/OT — edit those cells directly.</li>
+            <li>Advance/Deduction, Mess/Deduct, Add-Diff of Salary, Annual Leave Salary, Annual Air Ticket and Bank/Cash are always manual per employee per month.</li>
+            <li>All totals recalculate live and autosave to the cloud as you type.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+      </section>
+
+    </div>
+  </div>
+    </div>
+  </main>
+</div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
+<script>
+firebase.initializeApp({
+  apiKey: "AIzaSyARjDSTlZH4zNTyNoFoRg_CYXvL52rekVk",
+  authDomain: "dpr-tarc.firebaseapp.com",
+  projectId: "dpr-tarc",
+  storageBucket: "dpr-tarc.firebasestorage.app",
+  messagingSenderId: "532864783365",
+  appId: "1:532864783365:web:b586e477ff901c3d14786c"
+});
+var db = firebase.firestore();
+
+// ───── PIN GATE (Accounts has its own PIN, separate from the main Admin PIN) ─────
+var accountsPin='1111', accPinBuf='', dmsPin='3010', dprPin='4040', fuelPin='5050';
+// ───── Selected-Employee detail panel gets its own separate lock, set in Accounts PIN settings ─────
+var empDetailPin='1111', empDetailUnlocked=false;
+function accUpdDots(n){for(var i=0;i<4;i++)document.getElementById('pd'+i).classList.toggle('on',i<n);}
+function accPk(k){
+  if(accPinBuf.length>=4) return;
+  accPinBuf+=k; accUpdDots(accPinBuf.length);
+  if(accPinBuf.length===4) setTimeout(checkAccPin,150);
+}
+function accPdel(){ if(accPinBuf.length>0){ accPinBuf=accPinBuf.slice(0,-1); accUpdDots(accPinBuf.length); } }
+window.accPk=accPk; window.accPdel=accPdel;
+function checkAccPin(){
+  if(accPinBuf===accountsPin){
+    unlockAccounts();
+  } else {
+    document.getElementById('acc-pin-err').textContent='Wrong PIN.';
+    accPinBuf=''; accUpdDots(0);
+  }
+}
+function applyHashSection(){
+  const hash=(location.hash||'').replace('#','');
+  const valid=['review','reports','contract','settings','mainfile'];
+  const target = valid.includes(hash) ? hash : 'setup';
+  showAccGroup(target, document.querySelector('.sidebar .nav-item[href="#'+target+'"]'));
+}
+function unlockAccounts(){
+  document.getElementById('s-pin').classList.remove('active');
+  document.getElementById('s-app-acc').classList.add('active');
+  initHoursTab();
+  applyHashSection();
+}
+window.addEventListener('hashchange',function(){
+  if(document.getElementById('s-app-acc').classList.contains('active')) applyHashSection();
+});
+function accLogout(){
+  document.getElementById('s-app-acc').classList.remove('active');
+  document.getElementById('s-pin').classList.add('active');
+  accPinBuf=''; accUpdDots(0); document.getElementById('acc-pin-err').textContent='';
+  empDetailUnlocked=false; // re-lock the employee detail panel on logout too
+}
+window.accLogout=accLogout;
+function loadAccountsPinIntoSetting(){
+  const el=document.getElementById('acc-pin-setting');
+  if(el) el.value=accountsPin;
+  const el2=document.getElementById('emp-detail-pin-setting');
+  if(el2) el2.value=empDetailPin;
+  const el3=document.getElementById('dms-pin-setting');
+  if(el3) el3.value=dmsPin;
+  const el4=document.getElementById('dpr-pin-setting');
+  if(el4) el4.value=dprPin;
+  const el5=document.getElementById('fuel-pin-setting');
+  if(el5) el5.value=fuelPin;
+}
+function saveAccountsPin(){
+  const v=(document.getElementById('acc-pin-setting').value||'').trim();
+  const msg=document.getElementById('acc-pin-save-msg');
+  if(!/^\d{4}$/.test(v)){ alert('PIN must be exactly 4 digits.'); return; }
+  accountsPin=v;
+  db.collection('config').doc('accounts_settings').set({pin:v},{merge:true}).then(function(){
+    msg.style.display='block';
+    setTimeout(function(){ msg.style.display='none'; },2500);
+  });
+}
+window.saveAccountsPin=saveAccountsPin;
+function saveEmpDetailPin(){
+  const v=(document.getElementById('emp-detail-pin-setting').value||'').trim();
+  const msg=document.getElementById('emp-detail-pin-save-msg');
+  if(!/^\d{4}$/.test(v)){ alert('PIN must be exactly 4 digits.'); return; }
+  empDetailPin=v;
+  db.collection('config').doc('accounts_settings').set({empDetailPin:v},{merge:true}).then(function(){
+    msg.style.display='block';
+    setTimeout(function(){ msg.style.display='none'; },2500);
+  });
+}
+window.saveEmpDetailPin=saveEmpDetailPin;
+function saveDmsPin(){
+  const v=(document.getElementById('dms-pin-setting').value||'').trim();
+  const msg=document.getElementById('dms-pin-save-msg');
+  if(!/^\d{4}$/.test(v)){ alert('PIN must be exactly 4 digits.'); return; }
+  dmsPin=v;
+  db.collection('config').doc('accounts_settings').set({dmsPin:v},{merge:true}).then(function(){
+    msg.style.display='block';
+    setTimeout(function(){ msg.style.display='none'; },2500);
+  });
+}
+window.saveDmsPin=saveDmsPin;
+function saveDprPin(){
+  const v=(document.getElementById('dpr-pin-setting').value||'').trim();
+  const msg=document.getElementById('dpr-pin-save-msg');
+  if(!/^\d{4}$/.test(v)){ alert('PIN must be exactly 4 digits.'); return; }
+  dprPin=v;
+  db.collection('config').doc('accounts_settings').set({dprPin:v},{merge:true}).then(function(){
+    msg.style.display='block';
+    setTimeout(function(){ msg.style.display='none'; },2500);
+  });
+}
+window.saveDprPin=saveDprPin;
+function saveFuelPin(){
+  const v=(document.getElementById('fuel-pin-setting').value||'').trim();
+  const msg=document.getElementById('fuel-pin-save-msg');
+  if(!/^\d{4}$/.test(v)){ alert('PIN must be exactly 4 digits.'); return; }
+  fuelPin=v;
+  db.collection('config').doc('accounts_settings').set({fuelPin:v},{merge:true}).then(function(){
+    msg.style.display='block';
+    setTimeout(function(){ msg.style.display='none'; },2500);
+  });
+}
+window.saveFuelPin=saveFuelPin;
+async function initAccountsAuth(){
+  try{
+    const pinDoc = await db.collection('config').doc('accounts_settings').get();
+    const d = pinDoc.exists ? pinDoc.data() : {};
+    accountsPin = d.pin||'1111';
+    empDetailPin = d.empDetailPin||'1111';
+    dmsPin = d.dmsPin||'3010';
+    dprPin = d.dprPin||'4040';
+    fuelPin = d.fuelPin||'5050';
+    const missing={};
+    if(!pinDoc.exists){ Object.assign(missing,{pin:'1111',empDetailPin:'1111',dmsPin:'3010',dprPin:'4040',fuelPin:'5050'}); }
+    else{
+      if(d.dmsPin===undefined) missing.dmsPin='3010';
+      if(d.dprPin===undefined) missing.dprPin='4040';
+      if(d.fuelPin===undefined) missing.fuelPin='5050';
+    }
+    if(Object.keys(missing).length) await db.collection('config').doc('accounts_settings').set(missing,{merge:true});
+  }catch(e){ console.error(e); }
+  // PIN is required on every fresh load — no session-persisted auto-unlock.
+}
+initAccountsAuth();
+
+function pad(n){return String(n).padStart(2,'0');}
+function todayMonthKey(){const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1);}
+function esc(s){return String(s==null?'':s).replace(/"/g,'&quot;');}
+function setStatus(ok){
+  const el=document.getElementById('save-status');
+  el.textContent= ok? 'Synced':'Saving…';
+  el.className='save-status'+(ok?' ok':'');
+}
+
+function calcCalendar(key){
+  const [y,m]=key.split('-').map(Number);
+  const totalDays=new Date(y,m,0).getDate();
+  let sundays=0;
+  for(let d=1;d<=totalDays;d++){ if(new Date(y,m-1,d).getDay()===0) sundays++; }
+  return {totalDays,sundays};
+}
+
+/* ====================================================================
+   TAB 2 — HOURS-BASED PAYROLL (REAL TEMPLATE, IMPORTED FROM template april.xlsx)
+==================================================================== */
+const SEED_HOURS_EMPLOYEES=[{"id":"L001","name":"Abdul Khaliq","desig":"General Manager","basic":28200,"food":200,"other":18600,"cat":"TRC","labId":"L001","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Cash-trc"},{"id":"L002","name":"Adil Khan","desig":"Labour","basic":1200,"food":200,"other":600,"cat":"TRC","labId":"L002","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Cash-trc"},{"id":"L004","name":"Ahsan Ali Mirza","desig":"NOC Eng","basic":7200,"food":200,"other":4600,"cat":"TRC","labId":"L004","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Bank-trc"},{"id":"L005","name":"Ali Haider","desig":"Labour","basic":660,"food":200,"other":240,"cat":"TRC","labId":"L005","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Cash-trc"},{"id":"L088","name":"Ali Usman","desig":"Surveyor","basic":2280,"food":200,"other":1320,"cat":"TRC","labId":"L088","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Bank-trc"},{"id":"L006","name":"Ansar Mushtaq","desig":"Labour","basic":720,"food":200,"other":280,"cat":"TRC","labId":"L006","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Cash-trc"},{"id":"L089","name":"Ansar Nadeem","desig":"Labour","basic":840,"food":200,"other":360,"cat":"TRC","labId":"L089","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Bank-trc"},{"id":"L007","name":"Arshad Ali","desig":"Labour","basic":900,"food":200,"other":400,"cat":"TRC","labId":"L007","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Cash-trc"},{"id":"L009","name":"Ashar Adnan","desig":"Operator","basic":1800,"food":200,"other":1000,"cat":"TRC","labId":"L009","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Bank-trc"},{"id":"L090","name":"Asim Ali","desig":"Procurment Manager","basic":5100,"food":200,"other":3200,"cat":"TRC","labId":"L090","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Bank-trc"},{"id":"L010","name":"Atif Khan","desig":"Driver","basic":1200,"food":200,"other":600,"cat":"TRC","labId":"L010","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Cash-trc"},{"id":"L011","name":"Awais Jamil","desig":"Accountant","basic":3000,"food":200,"other":1800,"cat":"TRC","labId":"L011","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Bank-trc"},{"id":"L012","name":"Azeem Ali","desig":"Site Incharge","basic":900,"food":200,"other":400,"cat":"TRC","labId":"L012","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Cash-trc"},{"id":"L013","name":"Azhar Iqbal","desig":"Labour","basic":900,"food":200,"other":400,"cat":"TRC","labId":"L013","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Cash-trc"},{"id":"L014","name":"Bakht e Akbar","desig":"Driver","basic":1320,"food":200,"other":680,"cat":"TRC","labId":"L014","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Cash-trc"},{"id":"L091","name":"Ehsan Ali Asghar","desig":"Survey / Supervisor","basic":2100,"food":200,"other":1200,"cat":"TRC","labId":"L091","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Bank-trc"},{"id":"L015","name":"Faisal Habib","desig":"General Helper","basic":720,"food":200,"other":280,"cat":"TRC","labId":"L015","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Cash-trc"},{"id":"L016","name":"Faisal Hussain","desig":"Driver","basic":1320,"food":200,"other":680,"cat":"TRC","labId":"L016","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Bank-trc"},{"id":"L018","name":"Fazal-E-Ameen","desig":"Draughtman","basic":5400,"food":200,"other":3400,"cat":"TRC","labId":"L018","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Bank-trc"},{"id":"L092","name":"Ghazanfar Ali","desig":"Shovel Opt","basic":1620,"food":200,"other":880,"cat":"TRC","labId":"L092","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Bank-trc"},{"id":"L019","name":"Ghulam Qadir","desig":"Operator","basic":1500,"food":200,"other":800,"cat":"TRC","labId":"L019","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Bank-trc"},{"id":"L020","name":"Ghulam Raziq","desig":"Labor","basic":1200,"food":200,"other":600,"cat":"TRC","labId":"L020","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Cash-trc"},{"id":"L021","name":"Ijaz Ahmed","desig":"Site Supervisor","basic":1800,"food":200,"other":1000,"cat":"TRC","labId":"L021","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Cash-trc"},{"id":"L023","name":"Iltaf Hussain","desig":"Mason","basic":1020,"food":200,"other":480,"cat":"TRC","labId":"L023","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Cash-trc"},{"id":"L022","name":"Ilyas Hussain","desig":"Driver","basic":1680,"food":200,"other":920,"cat":"TRC","labId":"L022","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Cash-trc"},{"id":"L024","name":"Imran Ali","desig":"Labour","basic":720,"food":200,"other":280,"cat":"TRC","labId":"L024","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Cash-trc"},{"id":"L093","name":"Imran Rashid","desig":"Office Staff","basic":1500,"food":200,"other":800,"cat":"TRC","labId":"L093","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Bank-trc"},{"id":"L025","name":"Imran Saleem","desig":"Operator","basic":1080,"food":200,"other":520,"cat":"TRC","labId":"L025","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Cash-trc"},{"id":"L094","name":"Imran Shah","desig":"Operator","basic":1500,"food":200,"other":800,"cat":"TRC","labId":"L094","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Bank-trc"},{"id":"L026","name":"Irfan Nasir","desig":"Labour","basic":1080,"food":200,"other":520,"cat":"TRC","labId":"L026","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Cash-trc"},{"id":"L095","name":"Kashif Asif","desig":"Operator","basic":1080,"food":200,"other":520,"cat":"TRC","labId":"L095","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Cash-trc"},{"id":"L096","name":"Khalil Rafiee","desig":"Mechanic Supervisor","basic":4500,"food":200,"other":2800,"cat":"TRC","labId":"L096","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Bank-trc"},{"id":"L027","name":"Liaqat Ali","desig":"Operator","basic":1620,"food":200,"other":880,"cat":"TRC","labId":"L027","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Bank-trc"},{"id":"L097","name":"Mika Landingin","desig":"Recept-Assist Acc","basic":1800,"food":200,"other":1000,"cat":"TRC","labId":"L097","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Cash-trc"},{"id":"L031","name":"Mirza Altaf Baig","desig":"Surveyour","basic":2400,"food":200,"other":1400,"cat":"TRC","labId":"L031","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Bank-trc"},{"id":"L032","name":"Mohsin Ali","desig":"Labour","basic":1080,"food":200,"other":520,"cat":"TRC","labId":"L032","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Cash-trc"},{"id":"L033","name":"Mubarak Ullah","desig":"Surveyor","basic":3300,"food":200,"other":2000,"cat":"TRC","labId":"L033","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Bank-trc"},{"id":"L034","name":"Mubashar Iqbal","desig":"Site Incharge","basic":780,"food":200,"other":320,"cat":"TRC","labId":"L034","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Cash-trc"},{"id":"L035","name":"Mudasar Hussain","desig":"Operator","basic":2400,"food":200,"other":1400,"cat":"TRC","labId":"L035","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Bank-trc"},{"id":"L098","name":"Muhammad Ahsan","desig":"Operator","basic":1080,"food":200,"other":520,"cat":"TRC","labId":"L098","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Bank-trc"},{"id":"L099","name":"Muhammad Asif Khan","desig":"Labour","basic":1800,"food":200,"other":1000,"cat":"TRC","labId":"L099","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Bank-trc"},{"id":"L037","name":"Muhammad Ibrar","desig":"labor","basic":1320,"food":200,"other":680,"cat":"TRC","labId":"L037","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Cash-trc"},{"id":"L036","name":"Muhammad Idrees","desig":"Carpentor","basic":1500,"food":200,"other":800,"cat":"TRC","labId":"L036","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Cash-trc"},{"id":"L039","name":"Muhammad Junaid Awais","desig":"Helper-Mechanic","basic":1620,"food":200,"other":880,"cat":"TRC","labId":"L039","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Cash-trc"},{"id":"L100","name":"Muhammad Luqman Shahbaz","desig":"Driver","basic":1200,"food":200,"other":600,"cat":"TRC","labId":"L100","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Bank-trc"},{"id":"L101","name":"Muhammad Mukhtar","desig":"Labour","basic":1020,"food":200,"other":480,"cat":"TRC","labId":"L101","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Cash-trc"},{"id":"L040","name":"Muhammad Nadeem","desig":"Office Boy","basic":900,"food":200,"other":400,"cat":"TRC","labId":"L040","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Bank-trc"},{"id":"L041","name":"Muhammad Nadeem Siddique","desig":"Excavator Operator","basic":2100,"food":200,"other":1200,"cat":"TRC","labId":"L041","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Cash-trc"},{"id":"L102","name":"Muhammad Nasir Bazmi","desig":"Site Supervisor","basic":6600,"food":200,"other":4200,"cat":"TRC","labId":"L102","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Bank-trc"},{"id":"L042","name":"Muhammad Pervaiz","desig":"Driver","basic":2100,"food":200,"other":1200,"cat":"TRC","labId":"L042","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Bank-trc"},{"id":"L043","name":"Muhammad Rasheed","desig":"Labor","basic":720,"food":200,"other":280,"cat":"TRC","labId":"L043","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Cash-trc"},{"id":"L103","name":"Muhammad Rizwan","desig":"Labor","basic":1020,"food":200,"other":480,"cat":"TRC","labId":"L103","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Bank-trc"},{"id":"L044","name":"Muhammad Saleem","desig":"Operator","basic":1080,"food":200,"other":520,"cat":"TRC","labId":"L044","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Cash-trc"},{"id":"L104","name":"Muhammad Shafiq","desig":"Grader Operator","basic":2400,"food":200,"other":1400,"cat":"TRC","labId":"L104","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Bank-trc"},{"id":"L045","name":"Muhammad Shahbaz","desig":"Labour","basic":780,"food":200,"other":320,"cat":"TRC","labId":"L045","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Cash-trc"},{"id":"L105","name":"Muhammad Shariq","desig":"Mech- Helper","basic":1020,"food":200,"other":480,"cat":"TRC","labId":"L105","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Cash-trc"},{"id":"L046","name":"Muhammad Tariq","desig":"Project Manager","basic":9000,"food":200,"other":5800,"cat":"TRC","labId":"L046","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Bank-trc"},{"id":"L106","name":"Muhib Zafar","desig":"Forman","basic":6000,"food":200,"other":3800,"cat":"TRC","labId":"L106","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Bank-trc"},{"id":"L047","name":"Mukhtar Ahmed","desig":"Operator","basic":1080,"food":200,"other":520,"cat":"TRC","labId":"L047","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Bank-trc"},{"id":"L048","name":"Muneer Ahmed","desig":"Development Officer","basic":4800,"food":200,"other":3000,"cat":"TRC","labId":"L048","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Bank-trc"},{"id":"L107","name":"Mushtaq Ur Rehman","desig":"Labour","basic":720,"food":200,"other":280,"cat":"TRC","labId":"L107","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Cash-trc"},{"id":"L108","name":"Mustansar Hussain","desig":"Surveyor","basic":2700,"food":200,"other":1600,"cat":"TRC","labId":"L108","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Bank-trc"},{"id":"L050","name":"Nabi Ahmed","desig":"Labour","basic":1080,"food":200,"other":520,"cat":"TRC","labId":"L050","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Cash-trc"},{"id":"L109","name":"Nasir Zaman","desig":"Civil Engineer","basic":7800,"food":200,"other":5000,"cat":"TRC","labId":"L109","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Bank-trc"},{"id":"L110","name":"Naveed Aslam","desig":"Driver","basic":1320,"food":200,"other":680,"cat":"TRC","labId":"L110","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Bank-trc"},{"id":"L051","name":"Naveed Khan","desig":"Supervisor","basic":2100,"food":200,"other":1200,"cat":"TRC","labId":"L051","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Cash-trc"},{"id":"L052","name":"Naveed Qadir","desig":"Surveyor","basic":2700,"food":200,"other":1600,"cat":"TRC","labId":"L052","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Bank-trc"},{"id":"L111","name":"Nishadi Sandu Swarnmali","desig":"Assist Qty Surv","basic":2400,"food":200,"other":1400,"cat":"TRC","labId":"L111","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Cash-trc"},{"id":"L054","name":"Noman Javed","desig":"Labour","basic":720,"food":200,"other":280,"cat":"TRC","labId":"L054","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Cash-trc"},{"id":"L055","name":"Noor Nawaz","desig":"Shovel Opt","basic":1620,"food":200,"other":880,"cat":"TRC","labId":"L055","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Cash-trc"},{"id":"L058","name":"Rafaqat Ali","desig":"Operator","basic":1680,"food":200,"other":920,"cat":"TRC","labId":"L058","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Bank-trc"},{"id":"L112","name":"Raja Muhammad Rizwan","desig":"Driver","basic":1500,"food":200,"other":800,"cat":"TRC","labId":"L112","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Bank-trc"},{"id":"L059","name":"Raja Qaiser Hussain","desig":"Operator","basic":1500,"food":200,"other":800,"cat":"TRC","labId":"L059","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Bank-trc"},{"id":"L113","name":"Raqib Hussain","desig":"Operator","basic":1500,"food":200,"other":800,"cat":"TRC","labId":"L113","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Bank-trc"},{"id":"L063","name":"Rustam Malik","desig":"Supervisor","basic":3600,"food":200,"other":2200,"cat":"TRC","labId":"L063","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Cash-trc"},{"id":"L064","name":"Saif Ullah","desig":"Driver","basic":2100,"food":200,"other":1200,"cat":"TRC","labId":"L064","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Cash-trc"},{"id":"L114","name":"Sajid Ali Muhammad Siddique","desig":"Driver","basic":1500,"food":200,"other":800,"cat":"TRC","labId":"L114","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Cash-trc"},{"id":"L067","name":"Shahbaz Ali","desig":"Driver","basic":1500,"food":200,"other":800,"cat":"TRC","labId":"L067","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Bank-trc"},{"id":"L068","name":"Shahid Zaman","desig":"Labour","basic":840,"food":200,"other":360,"cat":"TRC","labId":"L068","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Cash-trc"},{"id":"L066","name":"Shamas Iqbal","desig":"Operator","basic":1500,"food":200,"other":800,"cat":"TRC","labId":"L066","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Bank-trc"},{"id":"L069","name":"Shaukat Ali","desig":"Grader Operator","basic":2700,"food":200,"other":1600,"cat":"TRC","labId":"L069","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Bank-trc"},{"id":"L070","name":"Sufyan Qadri","desig":"Assist Accountant","basic":1500,"food":200,"other":800,"cat":"TRC","labId":"L070","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Bank-trc"},{"id":"L071","name":"Syed Azfar Abbas","desig":"Electronic Engineer","basic":4200,"food":200,"other":2600,"cat":"TRC","labId":"L071","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Bank-trc"},{"id":"L115","name":"Syed Shah Habib","desig":"Labour","basic":720,"food":200,"other":280,"cat":"TRC","labId":"L115","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Cash-trc"},{"id":"L073","name":"Touseef Ali","desig":"Survey / Supervisor","basic":2100,"food":200,"other":1200,"cat":"TRC","labId":"L073","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Cash-trc"},{"id":"L075","name":"Wajid Ullah","desig":"Mech Eng","basic":3300,"food":200,"other":2000,"cat":"TRC","labId":"L075","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Cash-trc"},{"id":"L076","name":"Yasir Hussain Raja","desig":"Forman","basic":4200,"food":200,"other":2600,"cat":"TRC","labId":"L076","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Bank-trc"},{"id":"L116","name":"Yasir Khani Wali","desig":"Operator","basic":1500,"food":200,"other":800,"cat":"TRC","labId":"L116","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Cash-trc"},{"id":"L077","name":"Yasir Tariq","desig":"Operator","basic":1080,"food":200,"other":520,"cat":"TRC","labId":"L077","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Bank-trc"},{"id":"L117","name":"Hanan Mustafa Abdulla (Local)","desig":"Office Staff","basic":2700,"food":200,"other":1600,"cat":"TRC","labId":"L117","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Cash-trc"},{"id":"L118","name":"Samira Mustafa Abdulla (Local)","desig":"Office Staff","basic":3000,"food":200,"other":1800,"cat":"TRC","labId":"L118","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Cash-trc"},{"id":"L119","name":"Shaima Humaid (Local)","desig":"Office Staff","basic":3000,"food":200,"other":1800,"cat":"TRC","labId":"L119","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Bank-trc"},{"id":"L120","name":"Moaza Ibrahim Ahmad Shahin","desig":"Sales Officer","basic":3900,"food":200,"other":2400,"cat":"TRC","labId":"L120","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Cash-trc"},{"id":"L121","name":"Abdul Shakoor Nawaz","desig":"Labor","basic":720,"food":200,"other":280,"cat":"RMJ","labId":"L121","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Cash-trc"},{"id":"L003","name":"Ahmad Nadeem","desig":"Mechanic","basic":3000,"food":200,"other":1800,"cat":"RMJ","labId":"L003","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Cash-trc"},{"id":"L122","name":"Arbaz Khan Raja","desig":"Driver","basic":1200,"food":200,"other":600,"cat":"RMJ","labId":"L122","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Cash-trc"},{"id":"L008","name":"Arslan Ijaz","desig":"Operator","basic":1620,"food":200,"other":880,"cat":"RMJ","labId":"L008","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Cash-trc"},{"id":"L123","name":"Besufkad Gizachew Ketsela","desig":"labor","basic":600,"food":200,"other":200,"cat":"RMJ","labId":"L123","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Cash-trc"},{"id":"L017","name":"Faizal Khan","desig":"Electrician","basic":720,"food":200,"other":280,"cat":"RMJ","labId":"L017","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Cash-trc"},{"id":"L124","name":"Fetene Dejene Bizuna","desig":"labor","basic":600,"food":200,"other":200,"cat":"RMJ","labId":"L124","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Cash-trc"},{"id":"L125","name":"Krishan Priyan","desig":"Assist QS","basic":1800,"food":200,"other":1000,"cat":"RMJ","labId":"L125","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Cash-trc"},{"id":"L126","name":"Abdulkaf Mohammed Aman","desig":"labor","basic":600,"food":200,"other":200,"cat":"RMJ","labId":"L126","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Cash-trc"},{"id":"L029","name":"Malik Noman Gul","desig":"Safety Officer","basic":3000,"food":200,"other":1800,"cat":"RMJ","labId":"L029","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Cash-trc"},{"id":"L127","name":"Mohammad Islam","desig":"Mason","basic":960,"food":200,"other":440,"cat":"RMJ","labId":"L127","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Cash-trc"},{"id":"L128","name":"Muhammad Tayab Riaz","desig":"Assist Store Keeper","basic":1200,"food":200,"other":600,"cat":"RMJ","labId":"L128","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Cash-trc"},{"id":"L056","name":"Pintu kumar","desig":"Mason","basic":960,"food":200,"other":440,"cat":"RMJ","labId":"L056","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Cash-trc"},{"id":"L057","name":"Pushvinder Singh","desig":"Assist Opt","basic":750,"food":200,"other":300,"cat":"RMJ","labId":"L057","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Cash-trc"},{"id":"L060","name":"Ram Briksh","desig":"Steel Fixer","basic":960,"food":200,"other":440,"cat":"RMJ","labId":"L060","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Cash-trc"},{"id":"L061","name":"Ram Manjhi","desig":"Mason","basic":960,"food":200,"other":440,"cat":"RMJ","labId":"L061","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Cash-trc"},{"id":"L129","name":"Shankaraiah Gajjela","desig":"Pipe Fitter","basic":1500,"food":200,"other":800,"cat":"RMJ","labId":"L129","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Cash-trc"},{"id":"L130","name":"Vijay Kumar","desig":"Assist Opt","basic":750,"food":200,"other":300,"cat":"RMJ","labId":"L130","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Cash-trc"},{"id":"L074","name":"Wadood Khan","desig":"Assist Draftman","basic":1500,"food":200,"other":800,"cat":"RMJ","labId":"L074","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Cash-trc"},{"id":"L131","name":"Afzal Ahmed","desig":"Mechanic","basic":2400,"food":200,"other":1400,"cat":"Others","labId":"L131","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Cash-trc"},{"id":"L132","name":"Azhar Hussain Shah","desig":"Project manager","basic":7200,"food":200,"other":4600,"cat":"Others","labId":"L132","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Cash-trc"},{"id":"L133","name":"Itzaz Ahmed","desig":"Site Supervisor","basic":2100,"food":200,"other":1200,"cat":"Others","labId":"L133","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Cash-trc"},{"id":"L134","name":"Iftikhar Ahmed","desig":"Project Manager","basic":9300,"food":200,"other":6000,"cat":"Others","labId":"L134","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Cash-trc"},{"id":"L135","name":"Naeem Riaz","desig":"Supervisor","basic":2400,"food":200,"other":1400,"cat":"Others","labId":"L135","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Cash-trc"},{"id":"L136","name":"MD Faruk Kyum Miya","desig":"labor","basic":1320,"food":200,"other":680,"cat":"Others","labId":"L136","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Cash-trc"},{"id":"L137","name":"Mudassar Ul Hassan","desig":"Assist Elet Eng","basic":2400,"food":200,"other":1400,"cat":"Others","labId":"L137","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Cash-trc"},{"id":"L138","name":"Muhammad Afzal","desig":"Project Manager","basic":8400,"food":200,"other":5400,"cat":"Others","labId":"L138","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Cash-trc"},{"id":"L139","name":"Muhammad Akhtar","desig":"yard Supervisor","basic":4800,"food":200,"other":3000,"cat":"Others","labId":"L139","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Cash-trc"},{"id":"L140","name":"Muhammad Arif","desig":"Electrician","basic":2580,"food":200,"other":1520,"cat":"Others","labId":"L140","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Cash-trc"},{"id":"L141","name":"Muhammad Ashfaq","desig":"Driver","basic":1380,"food":200,"other":720,"cat":"Others","labId":"L141","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Cash-trc"},{"id":"L142","name":"Muhammad Saad","desig":"Labor","basic":900,"food":200,"other":400,"cat":"Others","labId":"L142","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Cash-trc"},{"id":"L143","name":"Muhammad Khalil","desig":"Mechanic","basic":1320,"food":200,"other":680,"cat":"Others","labId":"L143","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Cash-trc"},{"id":"L144","name":"Muhammad Yousaf","desig":"Site Supervisor","basic":2700,"food":200,"other":1600,"cat":"Others","labId":"L144","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Cash-trc"},{"id":"L145","name":"Ravi Kumar Sucha Singh","desig":"labor","basic":1320,"food":200,"other":680,"cat":"Others","labId":"L145","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Cash-trc"},{"id":"L146","name":"Waheed Khan","desig":"Mechanic","basic":2400,"food":200,"other":1400,"cat":"Others","labId":"L146","hours":0,"ot":0,"advance":0,"mess":0,"adddiff":0,"pay":"Cash-trc"}];
+const SALARY_LABOUR_SYNC=[{"id":"L001","name":"Abdul Khaliq","designation":"General Manager","category":"TRC"},{"id":"L002","name":"Adil Khan","designation":"Labour","category":"TRC"},{"id":"L004","name":"Ahsan Ali Mirza","designation":"NOC Eng","category":"TRC"},{"id":"L005","name":"Ali Haider","designation":"Labour","category":"TRC"},{"id":"L088","name":"Ali Usman","designation":"Surveyor","category":"TRC"},{"id":"L006","name":"Ansar Mushtaq","designation":"Labour","category":"TRC"},{"id":"L089","name":"Ansar Nadeem","designation":"Labour","category":"TRC"},{"id":"L007","name":"Arshad Ali","designation":"Labour","category":"TRC"},{"id":"L009","name":"Ashar Adnan","designation":"Operator","category":"TRC"},{"id":"L090","name":"Asim Ali","designation":"Procurment Manager","category":"TRC"},{"id":"L010","name":"Atif Khan","designation":"Driver","category":"TRC"},{"id":"L011","name":"Awais Jamil","designation":"Accountant","category":"TRC"},{"id":"L012","name":"Azeem Ali","designation":"Site Incharge","category":"TRC"},{"id":"L013","name":"Azhar Iqbal","designation":"Labour","category":"TRC"},{"id":"L014","name":"Bakht e Akbar","designation":"Driver","category":"TRC"},{"id":"L091","name":"Ehsan Ali Asghar","designation":"Survey / Supervisor","category":"TRC"},{"id":"L015","name":"Faisal Habib","designation":"General Helper","category":"TRC"},{"id":"L016","name":"Faisal Hussain","designation":"Driver","category":"TRC"},{"id":"L018","name":"Fazal-E-Ameen","designation":"Draughtman","category":"TRC"},{"id":"L092","name":"Ghazanfar Ali","designation":"Shovel Opt","category":"TRC"},{"id":"L019","name":"Ghulam Qadir","designation":"Operator","category":"TRC"},{"id":"L020","name":"Ghulam Raziq","designation":"Labor","category":"TRC"},{"id":"L021","name":"Ijaz Ahmed","designation":"Site Supervisor","category":"TRC"},{"id":"L023","name":"Iltaf Hussain","designation":"Mason","category":"TRC"},{"id":"L022","name":"Ilyas Hussain","designation":"Driver","category":"TRC"},{"id":"L024","name":"Imran Ali","designation":"Labour","category":"TRC"},{"id":"L093","name":"Imran Rashid","designation":"Office Staff","category":"TRC"},{"id":"L025","name":"Imran Saleem","designation":"Operator","category":"TRC"},{"id":"L094","name":"Imran Shah","designation":"Operator","category":"TRC"},{"id":"L026","name":"Irfan Nasir","designation":"Labour","category":"TRC"},{"id":"L095","name":"Kashif Asif","designation":"Operator","category":"TRC"},{"id":"L096","name":"Khalil Rafiee","designation":"Mechanic Supervisor","category":"TRC"},{"id":"L027","name":"Liaqat Ali","designation":"Operator","category":"TRC"},{"id":"L097","name":"Mika Landingin","designation":"Recept-Assist Acc","category":"TRC"},{"id":"L031","name":"Mirza Altaf Baig","designation":"Surveyour","category":"TRC"},{"id":"L032","name":"Mohsin Ali","designation":"Labour","category":"TRC"},{"id":"L033","name":"Mubarak Ullah","designation":"Surveyor","category":"TRC"},{"id":"L034","name":"Mubashar Iqbal","designation":"Site Incharge","category":"TRC"},{"id":"L035","name":"Mudasar Hussain","designation":"Operator","category":"TRC"},{"id":"L098","name":"Muhammad Ahsan","designation":"Operator","category":"TRC"},{"id":"L099","name":"Muhammad Asif Khan","designation":"Labour","category":"TRC"},{"id":"L037","name":"Muhammad Ibrar","designation":"labor","category":"TRC"},{"id":"L036","name":"Muhammad Idrees","designation":"Carpentor","category":"TRC"},{"id":"L039","name":"Muhammad Junaid Awais","designation":"Helper-Mechanic","category":"TRC"},{"id":"L100","name":"Muhammad Luqman Shahbaz","designation":"Driver","category":"TRC"},{"id":"L101","name":"Muhammad Mukhtar","designation":"Labour","category":"TRC"},{"id":"L040","name":"Muhammad Nadeem","designation":"Office Boy","category":"TRC"},{"id":"L041","name":"Muhammad Nadeem Siddique","designation":"Excavator Operator","category":"TRC"},{"id":"L102","name":"Muhammad Nasir Bazmi","designation":"Site Supervisor","category":"TRC"},{"id":"L042","name":"Muhammad Pervaiz","designation":"Driver","category":"TRC"},{"id":"L043","name":"Muhammad Rasheed","designation":"Labor","category":"TRC"},{"id":"L103","name":"Muhammad Rizwan","designation":"Labor","category":"TRC"},{"id":"L044","name":"Muhammad Saleem","designation":"Operator","category":"TRC"},{"id":"L104","name":"Muhammad Shafiq","designation":"Grader Operator","category":"TRC"},{"id":"L045","name":"Muhammad Shahbaz","designation":"Labour","category":"TRC"},{"id":"L105","name":"Muhammad Shariq","designation":"Mech- Helper","category":"TRC"},{"id":"L046","name":"Muhammad Tariq","designation":"Project Manager","category":"TRC"},{"id":"L106","name":"Muhib Zafar","designation":"Forman","category":"TRC"},{"id":"L047","name":"Mukhtar Ahmed","designation":"Operator","category":"TRC"},{"id":"L048","name":"Muneer Ahmed","designation":"Development Officer","category":"TRC"},{"id":"L107","name":"Mushtaq Ur Rehman","designation":"Labour","category":"TRC"},{"id":"L108","name":"Mustansar Hussain","designation":"Surveyor","category":"TRC"},{"id":"L050","name":"Nabi Ahmed","designation":"Labour","category":"TRC"},{"id":"L109","name":"Nasir Zaman","designation":"Civil Engineer","category":"TRC"},{"id":"L110","name":"Naveed Aslam","designation":"Driver","category":"TRC"},{"id":"L051","name":"Naveed Khan","designation":"Supervisor","category":"TRC"},{"id":"L052","name":"Naveed Qadir","designation":"Surveyor","category":"TRC"},{"id":"L111","name":"Nishadi Sandu Swarnmali","designation":"Assist Qty Surv","category":"TRC"},{"id":"L054","name":"Noman Javed","designation":"Labour","category":"TRC"},{"id":"L055","name":"Noor Nawaz","designation":"Shovel Opt","category":"TRC"},{"id":"L058","name":"Rafaqat Ali","designation":"Operator","category":"TRC"},{"id":"L112","name":"Raja Muhammad Rizwan","designation":"Driver","category":"TRC"},{"id":"L059","name":"Raja Qaiser Hussain","designation":"Operator","category":"TRC"},{"id":"L113","name":"Raqib Hussain","designation":"Operator","category":"TRC"},{"id":"L063","name":"Rustam Malik","designation":"Supervisor","category":"TRC"},{"id":"L064","name":"Saif Ullah","designation":"Driver","category":"TRC"},{"id":"L114","name":"Sajid Ali Muhammad Siddique","designation":"Driver","category":"TRC"},{"id":"L067","name":"Shahbaz Ali","designation":"Driver","category":"TRC"},{"id":"L068","name":"Shahid Zaman","designation":"Labour","category":"TRC"},{"id":"L066","name":"Shamas Iqbal","designation":"Operator","category":"TRC"},{"id":"L069","name":"Shaukat Ali","designation":"Grader Operator","category":"TRC"},{"id":"L070","name":"Sufyan Qadri","designation":"Assist Accountant","category":"TRC"},{"id":"L071","name":"Syed Azfar Abbas","designation":"Electronic Engineer","category":"TRC"},{"id":"L115","name":"Syed Shah Habib","designation":"Labour","category":"TRC"},{"id":"L073","name":"Touseef Ali","designation":"Survey / Supervisor","category":"TRC"},{"id":"L075","name":"Wajid Ullah","designation":"Mech Eng","category":"TRC"},{"id":"L076","name":"Yasir Hussain Raja","designation":"Forman","category":"TRC"},{"id":"L116","name":"Yasir Khani Wali","designation":"Operator","category":"TRC"},{"id":"L077","name":"Yasir Tariq","designation":"Operator","category":"TRC"},{"id":"L117","name":"Hanan Mustafa Abdulla (Local)","designation":"Office Staff","category":"TRC"},{"id":"L118","name":"Samira Mustafa Abdulla (Local)","designation":"Office Staff","category":"TRC"},{"id":"L119","name":"Shaima Humaid (Local)","designation":"Office Staff","category":"TRC"},{"id":"L120","name":"Moaza Ibrahim Ahmad Shahin","designation":"Sales Officer","category":"TRC"},{"id":"L121","name":"Abdul Shakoor Nawaz","designation":"Labor","category":"RMJ"},{"id":"L003","name":"Ahmad Nadeem","designation":"Mechanic","category":"RMJ"},{"id":"L122","name":"Arbaz Khan Raja","designation":"Driver","category":"RMJ"},{"id":"L008","name":"Arslan Ijaz","designation":"Operator","category":"RMJ"},{"id":"L123","name":"Besufkad Gizachew Ketsela","designation":"labor","category":"RMJ"},{"id":"L017","name":"Faizal Khan","designation":"Electrician","category":"RMJ"},{"id":"L124","name":"Fetene Dejene Bizuna","designation":"labor","category":"RMJ"},{"id":"L125","name":"Krishan Priyan","designation":"Assist QS","category":"RMJ"},{"id":"L126","name":"Abdulkaf Mohammed Aman","designation":"labor","category":"RMJ"},{"id":"L029","name":"Malik Noman Gul","designation":"Safety Officer","category":"RMJ"},{"id":"L127","name":"Mohammad Islam","designation":"Mason","category":"RMJ"},{"id":"L128","name":"Muhammad Tayab Riaz","designation":"Assist Store Keeper","category":"RMJ"},{"id":"L056","name":"Pintu kumar","designation":"Mason","category":"RMJ"},{"id":"L057","name":"Pushvinder Singh","designation":"Assist Opt","category":"RMJ"},{"id":"L060","name":"Ram Briksh","designation":"Steel Fixer","category":"RMJ"},{"id":"L061","name":"Ram Manjhi","designation":"Mason","category":"RMJ"},{"id":"L129","name":"Shankaraiah Gajjela","designation":"Pipe Fitter","category":"RMJ"},{"id":"L130","name":"Vijay Kumar","designation":"Assist Opt","category":"RMJ"},{"id":"L074","name":"Wadood Khan","designation":"Assist Draftman","category":"RMJ"},{"id":"L131","name":"Afzal Ahmed","designation":"Mechanic","category":"Others"},{"id":"L132","name":"Azhar Hussain Shah","designation":"Project manager","category":"Others"},{"id":"L133","name":"Itzaz Ahmed","designation":"Site Supervisor","category":"Others"},{"id":"L134","name":"Iftikhar Ahmed","designation":"Project Manager","category":"Others"},{"id":"L135","name":"Naeem Riaz","designation":"Supervisor","category":"Others"},{"id":"L136","name":"MD Faruk Kyum Miya","designation":"labor","category":"Others"},{"id":"L137","name":"Mudassar Ul Hassan","designation":"Assist Elet Eng","category":"Others"},{"id":"L138","name":"Muhammad Afzal","designation":"Project Manager","category":"Others"},{"id":"L139","name":"Muhammad Akhtar","designation":"yard Supervisor","category":"Others"},{"id":"L140","name":"Muhammad Arif","designation":"Electrician","category":"Others"},{"id":"L141","name":"Muhammad Ashfaq","designation":"Driver","category":"Others"},{"id":"L142","name":"Muhammad Saad","designation":"Labor","category":"Others"},{"id":"L143","name":"Muhammad Khalil","designation":"Mechanic","category":"Others"},{"id":"L144","name":"Muhammad Yousaf","designation":"Site Supervisor","category":"Others"},{"id":"L145","name":"Ravi Kumar Sucha Singh","designation":"labor","category":"Others"},{"id":"L146","name":"Waheed Khan","designation":"Mechanic","category":"Others"}];
+const HP_IMPORT_MONTH='2026-04';
+
+let hpEmployees=[];     // master: {id,name,desig,basic,food,other,labId,cat}
+let realLab=[];         // the actual labour registry (config/labour) — hpEmployees.labId must
+                         // point to one of these ids for "Fetch timesheet hours" to find them
+let hpMonthly={};       // {empId:{hours,ot,advance,mess,adddiff,pay}}
+let hpHrsPerDay=10;
+let hpHolidays=0;
+let hpMonth='';
+let hpCatFilter='All';
+let hpPayFilter='All';
+let hpSearchFilter='';
+let hpHoursFilter='All';
+let hpDedFilter='All';
+let hpDesigFilter='All';
+let hpProjectFilter='All';
+let hpSelectedRowId='';
+let activeView='payroll';
+let unsubHPEmp=null, unsubHPMonth=null;
+
+function showView(view){
+  activeView=view;
+  ['payroll','reports','settings'].forEach(function(v){
+    document.getElementById('view-'+v).classList.toggle('on',view===v);
+    document.getElementById('tab-'+v).classList.toggle('on',view===v);
+  });
+  // 'contract' isn't part of the top tab bar (sidebar-only), so it's handled separately
+  // rather than added to the fixed tab list above (no matching tab-contract button exists).
+  const contractPanel=document.getElementById('view-contract');
+  if(contractPanel) contractPanel.classList.toggle('on',view==='contract');
+  const mainfilePanel=document.getElementById('view-mainfile');
+  if(mainfilePanel) mainfilePanel.classList.toggle('on',view==='mainfile');
+  if(view==='reports') renderReports();
+  if(view==='settings') loadAccountsPinIntoSetting();
+  if(view==='contract') initContractPage();
+}
+
+// Payroll Setup shows Filters + Employee Sheet; Review Summary shows Review KPIs + Month/Standard Hours.
+// (The underlying div IDs payroll-setup/payroll-review don't match the nav labels 1:1 — kept as-is to avoid touching unrelated markup.)
+function showAccGroup(name,link){
+  document.querySelectorAll('.sidebar .nav-item').forEach(a=>a.classList.remove('on'));
+  if(link) link.classList.add('on');
+  const setupEl=document.getElementById('payroll-setup');
+  const reviewEl=document.getElementById('payroll-review');
+  const filtersEl=document.getElementById('payroll-filters');
+  const sheetEl=document.getElementById('payroll-sheet');
+  if(name==='reports'){
+    showView('reports');
+    document.getElementById('acc-breadcrumb').innerHTML='Reports & Analytics <span>›</span> <b>Reports</b>';
+    return;
+  }
+  if(name==='contract'){
+    showView('contract');
+    document.getElementById('acc-breadcrumb').innerHTML='Reports & Analytics <span>›</span> <b>Contract Salary</b>';
+    return;
+  }
+  if(name==='settings'){
+    showView('settings');
+    document.getElementById('acc-breadcrumb').innerHTML='Settings <span>›</span> <b>Accounts PIN</b>';
+    return;
+  }
+  if(name==='mainfile'){
+    showView('mainfile');
+    document.getElementById('acc-breadcrumb').innerHTML='Employee Records <span>›</span> <b>Main File</b>';
+    renderMainFile();
+    return;
+  }
+  showView('payroll');
+  if(name==='setup'){
+    setupEl.style.display='none'; reviewEl.style.display='none';
+    filtersEl.style.display=''; sheetEl.style.display='';
+    document.getElementById('acc-breadcrumb').innerHTML='Payroll Sheet <span>›</span> <b>Payroll Setup</b>';
+  } else if(name==='review'){
+    setupEl.style.display=''; reviewEl.style.display='';
+    filtersEl.style.display='none'; sheetEl.style.display='none';
+    document.getElementById('acc-breadcrumb').innerHTML='Payroll Sheet <span>›</span> <b>Review Summary</b>';
+  }
+}
+window.showAccGroup=showAccGroup;
+
+function printCurrentView(){
+  if(activeView==='reports') printReports();
+  else window.print();
+}
+
+function printReports(){
+  renderReports();
+  showView('reports');
+  setTimeout(()=>window.print(),50);
+}
+
+// Standalone print window for the currently-filtered Payroll Setup sheet — built independently
+// of the main page's @media print rules (which deliberately hide #view-payroll) so filtering
+// and printing from Payroll Setup doesn't depend on / conflict with the Reports print layout.
+function printFilteredPayroll(){
+  const rows=filteredHPEmployees();
+  if(!rows.length){ alert('No employees match the current filter.'); return; }
+  const monthLabel=document.getElementById('hp-month-label').textContent||hpMonth;
+  let gross=0,ded=0,net=0;
+  let bodyRows=rows.map((e,i)=>{
+    const c=calcHPRow(e);
+    gross+=c.total; ded+=(c.advance+c.mess); net+=c.remaining;
+    return '<tr><td>'+(i+1)+'</td><td>'+esc(e.name)+'</td><td>'+esc(e.desig||'')+'</td><td>'+esc(e.cat||'TRC')+'</td>'
+      +'<td>'+c.hours+'</td><td>'+c.ot+'</td><td>'+c.calcTotal.toFixed(2)+'</td><td>'+(c.advance+c.mess).toFixed(2)+'</td>'
+      +'<td>'+c.remaining.toFixed(2)+'</td><td>'+esc(c.pay)+'</td></tr>';
+  }).join('');
+  const html='<!doctype html><html><head><title>Payroll — '+esc(hpMonth)+'</title><style>'
+    +'body{font-family:Arial,sans-serif;padding:24px;color:#111}'
+    +'h1{font-size:16px;margin-bottom:4px}p{font-size:12px;color:#555;margin-bottom:16px}'
+    +'table{width:100%;border-collapse:collapse;font-size:11px}'
+    +'th,td{border:1px solid #999;padding:5px 7px;text-align:left}'
+    +'th{background:#f0f0f0}tfoot td{font-weight:bold;background:#f7f7f7}'
+    +'</style></head><body>'
+    +'<h1>TARC Payroll — Filtered Sheet</h1><p>'+esc(monthLabel)+'</p>'
+    +'<table><thead><tr><th>SR#</th><th>Name</th><th>Designation</th><th>Group</th><th>Hours</th><th>OT</th><th>Gross</th><th>Deductions</th><th>Net Payable</th><th>Pay Method</th></tr></thead>'
+    +'<tbody>'+bodyRows+'</tbody>'
+    +'<tfoot><tr><td colspan="4">TOTAL ('+rows.length+' employees)</td><td></td><td></td><td>'+gross.toFixed(2)+'</td><td>'+ded.toFixed(2)+'</td><td>'+net.toFixed(2)+'</td><td></td></tr></tfoot>'
+    +'</table></body></html>';
+  const win=window.open('','_blank');
+  win.document.write(html);
+  win.document.close();
+  setTimeout(()=>win.print(),300);
+}
+window.printFilteredPayroll=printFilteredPayroll;
+
+let unsubRealLab=null;
+async function initHoursTab(){
+  hpMonth=todayMonthKey();
+  document.getElementById('hp-month').value=hpMonth;
+
+  // Live-synced (not a one-time fetch) so a new staff member added to the labour
+  // registry shows up in the "New Staff Not Yet in Payroll" banner — and the Timesheet
+  // Link picker — without needing a page reload.
+  //
+  // IMPORTANT: this must stay READ-ONLY. An earlier version of this auto-added a new
+  // Payroll row for every labour-registry entry with no matching hpEmployees.labId —
+  // but because many real employees already have stale/broken labId links (a pre-
+  // existing, separately-tracked data issue), that logic mistook the ENTIRE real roster
+  // for "new hires" and overwrote salary/hpEmployees with ~150 duplicate zero-salary
+  // rows, wiping the real payroll list. Recovered from a backup once. Never auto-write
+  // here again — only ever surface a banner and let a human click "Add" one at a time.
+  if(unsubRealLab) unsubRealLab();
+  unsubRealLab=db.collection('config').doc('labour').onSnapshot(snap=>{
+    realLab = snap.exists ? (snap.data().list||[]) : [];
+    renderHP();
+  }, e=>console.error('Could not load labour registry',e));
+
+  unsubHPEmp=db.collection('salary').doc('hpEmployees').onSnapshot(async snap=>{
+    if(snap.exists && snap.data().list && snap.data().list.length){
+      hpEmployees=snap.data().list;
+    } else if(!snap.exists){
+      hpEmployees=SEED_HOURS_EMPLOYEES.map(e=>({id:e.id,name:e.name,desig:e.desig,basic:e.basic,food:e.food,other:e.other,labId:e.labId,cat:e.cat}));
+      await db.collection('salary').doc('hpEmployees').set({list:hpEmployees});
+    }
+    renderHP();
+  });
+
+  await bindHPMonth(hpMonth);
+  bindHPDprLiveSync(hpMonth);
+}
+
+// Accounts only tracks TRC / RMJ / Other Supply staff — the other labour-registry
+// categories (SHS, Abdul Kaleem, Sowt Aljouda, Bilal Supply) are subcontractor crews
+// outside TARC's own payroll and must never appear in Payroll Setup, Main File, or
+// Contract Salary.
+const ACCOUNTS_ALLOWED_CATEGORIES=['TRC','RMJ','Other Supply'];
+
+// Read-only: labour-registry staff (in an Accounts-tracked category) with no matching
+// Payroll row. Never written automatically — surfaced in a banner with a manual "Add"
+// button per person.
+function unpayrolledStaff(){
+  if(!realLab.length || !hpEmployees) return [];
+  const linkedIds=new Set(hpEmployees.map(e=>e.labId).filter(Boolean));
+  return realLab.filter(l=>l.active!==false && !linkedIds.has(l.id) && ACCOUNTS_ALLOWED_CATEGORIES.includes(l.category));
+}
+async function addStaffToPayroll(labId){
+  const l=realLab.find(x=>x.id===labId);
+  if(!l) return;
+  hpEmployees.push({id:'emp'+Date.now(),name:l.name,desig:l.designation||'',basic:0,food:0,other:0,labId:l.id,cat:l.category||'TRC'});
+  await saveHPEmployees();
+  renderHP();
+}
+window.addStaffToPayroll=addStaffToPayroll;
+
+// DISPLAY ONLY — the roster shown in Payroll Setup / Main File / Contract Salary,
+// restricted to employees linked to an Accounts-tracked category (or with no link at
+// all yet, e.g. manually-added office staff, which can't be excluded by category).
+// hpEmployees itself must stay the FULL, unfiltered list — every save (add/edit/delete)
+// writes the whole hpEmployees array back to Firestore, so filtering that array itself
+// would silently delete every subcontractor-linked record on the next save. This is a
+// deliberate lesson from the earlier auto-sync incident: never let a filtered view be
+// mistaken for the full list at a write boundary.
+function visibleHPEmployees(){
+  return hpEmployees.filter(e=>{
+    if(!e.labId) return true;
+    const l=realLab.find(x=>x.id===e.labId);
+    if(!l || !l.category) return true;
+    return ACCOUNTS_ALLOWED_CATEGORIES.includes(l.category);
+  });
+}
+
+// Returns a Promise that resolves once the FIRST snapshot for this month has been
+// processed. This matters: bindHPDprLiveSync must never start recomputing/saving
+// hours until the real persisted hpMonthly (with everyone's Payment Method, Advance,
+// Mess, etc.) has actually loaded — otherwise it can merge fresh DPR hours into an
+// still-empty hpMonthly and immediately save that over the real data, silently
+// wiping every manually-entered field back to defaults (this happened for real:
+// Payment Method got reset to "Cash-trc" for entire months).
+function bindHPMonth(key){
+  if(unsubHPMonth) unsubHPMonth();
+  return new Promise(function(resolve){
+    let first=true;
+    unsubHPMonth=db.collection('salary').doc('hp_'+key).onSnapshot(async function(snap){
+      if(snap.exists){
+        hpMonthly = snap.data().data || {};
+        hpHrsPerDay = snap.data().hrsPerDay || 10;
+        hpHolidays = snap.data().holidays || 0;
+      } else if(key===HP_IMPORT_MONTH){
+        hpMonthly={};
+        SEED_HOURS_EMPLOYEES.forEach(e=>{
+          hpMonthly[e.id]={hours:e.hours,ot:e.ot,advance:e.advance,mess:e.mess,adddiff:e.adddiff,leaveSalary:0,airTicket:0,pay:e.pay};
+        });
+        hpHrsPerDay=10; hpHolidays=0;
+        await db.collection('salary').doc('hp_'+key).set({data:hpMonthly, hrsPerDay:hpHrsPerDay, holidays:hpHolidays});
+      } else {
+        hpMonthly={}; hpHrsPerDay=10; hpHolidays=0;
+      }
+      document.getElementById('hp-hrsday').value=hpHrsPerDay;
+      document.getElementById('hp-holidays').value=hpHolidays;
+      renderHP();
+      if(first){ first=false; resolve(); }
+    });
+  });
+}
+
+async function saveHPEmployees(){
+  setStatus(false);
+  await db.collection('salary').doc('hpEmployees').set({list:hpEmployees});
+  setStatus(true);
+}
+
+async function saveHPMonth(){
+  setStatus(false);
+  await db.collection('salary').doc('hp_'+hpMonth).set({data:hpMonthly, hrsPerDay:Number(hpHrsPerDay)||10, holidays:Number(hpHolidays)||0});
+  setStatus(true);
+}
+
+async function onHPMonthChange(){
+  hpMonth=document.getElementById('hp-month').value || todayMonthKey();
+  await bindHPMonth(hpMonth);
+  bindHPDprLiveSync(hpMonth);
+}
+
+function onHPSettingChange(){
+  hpHrsPerDay=Number(document.getElementById('hp-hrsday').value)||10;
+  hpHolidays=Number(document.getElementById('hp-holidays').value)||0;
+  saveHPMonth();
+  renderHP();
+}
+
+function hpRow(id){
+  return hpMonthly[id] || {hours:0,ot:0,advance:0,mess:0,adddiff:0,leaveSalary:0,airTicket:0,pay:'Cash-trc',remarks:'',projects:{}};
+}
+
+function updHPEmp(id,field,val){
+  const e=hpEmployees.find(x=>x.id===id);
+  if(!e) return;
+  e[field] = (field==='name'||field==='desig'||field==='cat'||field==='absentNote') ? val : (Number(val)||0);
+  saveHPEmployees();
+  renderHP();
+}
+
+// The "Timesheet" link (hpEmployees[i].labId) must point at the employee's real id in
+// the labour registry (config/labour) — that's the id supervisors' DPRs actually key
+// hours off of. If it's wrong or missing, "Fetch timesheet hours" silently finds nothing
+// for that person (their hours stay whatever was last manually entered, or 0).
+async function setHPLabId(id,labId){
+  const e=hpEmployees.find(x=>x.id===id);
+  if(!e) return;
+  e.labId = labId || null;
+  await saveHPEmployees();
+  await fetchHoursFromTimesheets();
+}
+window.setHPLabId=setHPLabId;
+
+// Flags payroll entries with NO labId at all, or a labId that doesn't resolve to a
+// real, current labour-registry record — these are exactly the people "Fetch timesheet
+// hours" will never find. Unlike a broken (non-null) link, a genuinely blank labId can
+// be either "intentionally manual" or just never linked in the first place — surfacing
+// both here (with a name-based suggested fix for the latter) is more useful than
+// silently treating every blank as "on purpose".
+function _normName(s){ return String(s||'').toLowerCase().replace(/\([^)]*\)/g,'').replace(/[^a-z]/g,''); }
+function suggestLabMatch(e){
+  const target=_normName(e.name);
+  if(!target) return null;
+  // exact normalized match first
+  let hit=realLab.find(l=>_normName(l.name)===target);
+  if(hit) return hit;
+  // otherwise a normalized name containing the other (handles "MD Faruk" vs "MD Faruk (Iftekhar Sb)")
+  hit=realLab.find(l=>{ const n=_normName(l.name); return n && (target.includes(n)||n.includes(target)); });
+  return hit||null;
+}
+function hpBrokenLinks(){
+  return hpEmployees.filter(e=>!e.labId || !realLab.find(l=>l.id===e.labId));
+}
+
+function setCatFilter(cat){
+  hpCatFilter=cat;
+  ['All','TRC','RMJ','Others'].forEach(c=>document.getElementById('catbtn-'+c).classList.toggle('on',c===cat));
+  renderHP();
+}
+
+function setPayFilter(pay){
+  hpPayFilter=pay;
+  [['All','All'],['Bank-trc','Bank-trc'],['Cash-trc','Cash-trc'],['Al Ansari','Al_Ansari']].forEach(([val,slug])=>document.getElementById('paybtn-'+slug).classList.toggle('on',val===pay));
+  renderHP();
+}
+
+function setSearchFilter(value){
+  hpSearchFilter=(value||'').trim().toLowerCase();
+  renderHP();
+}
+
+function setHoursFilter(value){
+  hpHoursFilter=value||'All';
+  renderHP();
+}
+
+function setDedFilter(value){
+  hpDedFilter=value||'All';
+  renderHP();
+}
+
+function setDesigFilter(value){
+  hpDesigFilter=value||'All';
+  renderHP();
+}
+
+function setProjectFilter(value){
+  hpProjectFilter=value||'All';
+  renderHP();
+}
+
+function clearHPFilters(){
+  hpCatFilter='All';
+  hpPayFilter='All';
+  hpSearchFilter='';
+  hpHoursFilter='All';
+  hpDedFilter='All';
+  hpDesigFilter='All';
+  hpProjectFilter='All';
+  const search=document.getElementById('hp-search');
+  const hours=document.getElementById('hp-hours-filter');
+  const ded=document.getElementById('hp-ded-filter');
+  const desig=document.getElementById('hp-desig-filter');
+  const proj=document.getElementById('hp-project-filter');
+  if(search) search.value='';
+  if(hours) hours.value='All';
+  if(ded) ded.value='All';
+  if(desig) desig.value='All';
+  if(proj) proj.value='All';
+  ['All','TRC','RMJ','Others'].forEach(c=>document.getElementById('catbtn-'+c).classList.toggle('on',c==='All'));
+  [['All','All'],['Bank-trc','Bank-trc'],['Cash-trc','Cash-trc'],['Al Ansari','Al_Ansari']].forEach(([val,slug])=>document.getElementById('paybtn-'+slug).classList.toggle('on',val==='All'));
+  renderHP();
+}
+
+function promptEmpDetailPin(){
+  const modal=document.getElementById('emp-pin-modal');
+  if(!modal) return;
+  modal.style.display='flex';
+  const err=document.getElementById('emp-detail-pin-err'); if(err) err.textContent='';
+  const inp=document.getElementById('emp-detail-pin-inp');
+  if(inp){ inp.value=''; setTimeout(function(){inp.focus();},50); }
+}
+window.promptEmpDetailPin=promptEmpDetailPin;
+function closeEmpPinModal(){
+  const modal=document.getElementById('emp-pin-modal');
+  if(modal) modal.style.display='none';
+}
+window.closeEmpPinModal=closeEmpPinModal;
+function checkEmpDetailPin(){
+  const inp=document.getElementById('emp-detail-pin-inp');
+  const v=(inp&&inp.value||'').trim();
+  if(v===empDetailPin){
+    empDetailUnlocked=true;
+    closeEmpPinModal();
+    renderEmployeeDetail();
+  } else {
+    const err=document.getElementById('emp-detail-pin-err');
+    if(err) err.textContent='Wrong PIN.';
+    if(inp){ inp.value=''; inp.focus(); }
+  }
+}
+window.checkEmpDetailPin=checkEmpDetailPin;
+function lockEmpDetail(){
+  empDetailUnlocked=false;
+  renderEmployeeDetail();
+}
+window.lockEmpDetail=lockEmpDetail;
+
+function openEmpDetailPanel(){
+  document.getElementById('emp-detail-panel')?.classList.add('open');
+  document.getElementById('detail-panel-backdrop')?.classList.add('open');
+}
+window.openEmpDetailPanel=openEmpDetailPanel;
+function closeEmpDetailPanel(){
+  document.getElementById('emp-detail-panel')?.classList.remove('open');
+  document.getElementById('detail-panel-backdrop')?.classList.remove('open');
+}
+window.closeEmpDetailPanel=closeEmpDetailPanel;
+
+function selectHPRow(id){
+  hpSelectedRowId=id;
+  document.querySelectorAll('#hp-tbody tr').forEach(tr=>tr.classList.toggle('hp-selected',tr.dataset.id===id));
+  updateSelectedEmployeePanel();
+  openEmpDetailPanel();
+}
+
+function updateSelectedEmployeePanel(){
+  renderEmployeeDetail();
+}
+
+function renderEmployeeDetail(){
+  const box=document.getElementById('employee-detail');
+  const title=document.getElementById('detail-title');
+  const subtitle=document.getElementById('detail-subtitle');
+  if(!box || !title || !subtitle) return;
+  const e=hpEmployees.find(x=>x.id===hpSelectedRowId);
+  if(!e){
+    title.textContent='Selected Employee';
+    subtitle.textContent='Click an employee row to edit full payroll details.';
+    box.innerHTML='<div class="empty-detail">Select any employee from the list to view and edit salary, hours, deductions, and payment details.</div>';
+    return;
+  }
+  const c=calcHPRow(e);
+  const cat=e.cat||'TRC';
+  const projectRows=Object.entries(c.projects||{}).sort((a,b)=>a[0].localeCompare(b[0])).map(([name,v])=>
+    `<div class="project-row"><span>${esc(name)}</span><span>${Number(v.hours||0).toFixed(1)}h · OT ${Number(v.ot||0).toFixed(1)}h</span></div>`
+  ).join('');
+  title.textContent=e.name||'Unnamed Employee';
+  subtitle.textContent=(e.desig||'No designation')+(empDetailUnlocked?'':' • 🔒 view only')+' • '+cat+' • '+c.pay;
+  box.innerHTML=`
+    <div style="position:relative">
+    <div class="detail-grid">
+      <div class="set-item"><label>Name</label><input value="${esc(e.name)}" onchange="updHPEmp('${e.id}','name',this.value)"></div>
+      <div class="set-item"><label>Designation</label><input value="${esc(e.desig||'')}" onchange="updHPEmp('${e.id}','desig',this.value)"></div>
+      <div class="set-item"><label>Group</label><select onchange="updHPEmp('${e.id}','cat',this.value)">
+        <option value="TRC" ${cat==='TRC'?'selected':''}>TRC</option>
+        <option value="RMJ" ${cat==='RMJ'?'selected':''}>RMJ</option>
+        <option value="Others" ${cat==='Others'?'selected':''}>Others</option>
+      </select></div>
+      <div class="set-item"><label>Payment</label><select onchange="updHPMonthly('${e.id}','pay',this.value)">
+        <option value="Bank-trc" ${c.pay==='Bank-trc'?'selected':''}>Bank-trc</option>
+        <option value="Cash-trc" ${c.pay==='Cash-trc'?'selected':''}>Cash-trc</option>
+        <option value="Al Ansari" ${c.pay==='Al Ansari'?'selected':''}>Al Ansari</option>
+      </select></div>
+      <div class="set-item"><label>Basic</label><input type="number" value="${e.basic||0}" onchange="updHPEmp('${e.id}','basic',this.value)"></div>
+      <div class="set-item"><label>Food Allow</label><input type="number" value="${e.food||0}" onchange="updHPEmp('${e.id}','food',this.value)"></div>
+      <div class="set-item"><label>Other Allow</label><input type="number" value="${e.other||0}" onchange="updHPEmp('${e.id}','other',this.value)"></div>
+      <div class="set-item"><label>Total Salary</label><div class="ro">${c.total.toFixed(2)}</div></div>
+      <div class="set-item"><label>Hours</label><input type="number" value="${c.hours}" onchange="updHPMonthly('${e.id}','hours',this.value)"></div>
+      <div class="set-item"><label>Overtime Hrs</label><input type="number" value="${c.ot}" onchange="updHPMonthly('${e.id}','ot',this.value)"></div>
+      <div class="set-item"><label>Est. Basic</label><div class="ro">${c.estBasic.toFixed(2)}</div></div>
+      <div class="set-item"><label>OT AED</label><div class="ro">${c.otPay.toFixed(2)}</div></div>
+      <div class="set-item"><label>F&O Allow</label><div class="ro">${c.foAlow.toFixed(2)}</div></div>
+      <div class="set-item"><label>Total</label><div class="ro">${c.calcTotal.toFixed(2)}</div></div>
+      <div class="set-item"><label>Advance/Deduction</label><input type="number" value="${c.advance}" onchange="updHPMonthly('${e.id}','advance',this.value)"></div>
+      <div class="set-item"><label>Mess Deduct</label><input type="number" value="${c.mess}" onchange="updHPMonthly('${e.id}','mess',this.value)"></div>
+      <div class="set-item"><label>Add-Diff</label><input type="number" value="${c.adddiff}" onchange="updHPMonthly('${e.id}','adddiff',this.value)"></div>
+      <div class="set-item"><label>Annual Leave Salary</label><input type="number" value="${c.leaveSalary}" onchange="updHPMonthly('${e.id}','leaveSalary',this.value)"></div>
+      <div class="set-item"><label>Annual Air Ticket</label><input type="number" value="${c.airTicket}" onchange="updHPMonthly('${e.id}','airTicket',this.value)"></div>
+      <div class="set-item"><label>Timesheet Link${e.labId&&!realLab.find(l=>l.id===e.labId)?' ⚠':''}</label>
+        <select onchange="setHPLabId('${e.id}',this.value)" style="${e.labId&&!realLab.find(l=>l.id===e.labId)?'border-color:#ef4444':''}">
+          <option value="">— Not linked (manual hours) —</option>
+          ${realLab.slice().sort((a,b)=>(a.name||'').localeCompare(b.name||'')).map(l=>`<option value="${esc(l.id)}" ${e.labId===l.id?'selected':''}>${esc(l.name)}${l.designation?' — '+esc(l.designation):''}</option>`).join('')}
+          ${e.labId&&!realLab.find(l=>l.id===e.labId)?`<option value="${esc(e.labId)}" selected>⚠ Broken link: ${esc(e.labId)}</option>`:''}
+        </select>
+      </div>
+    </div>
+    <div class="project-breakdown">
+      <h4>Project Hours</h4>
+      ${projectRows || '<div class="project-row"><span>No timesheet project data</span><span>-</span></div>'}
+    </div>
+    <div class="detail-total"><label>Remaining Salary</label><strong>AED ${c.remaining.toFixed(2)}</strong></div>
+    <button class="del-btn" onclick="delHPEmployee('${e.id}')">Delete Employee</button>
+    ${!empDetailUnlocked ? `<div onclick="promptEmpDetailPin()" title="Click to unlock editing" style="position:absolute;inset:0;cursor:pointer;background:rgba(255,255,255,.01)"></div>` : ''}
+    </div>
+  `;
+}
+
+// ── Main File — trimmed master sheet: identity + salary structure + monthly manual adjustments ──
+async function ensureContractDataLoaded(){
+  if(contractLoaded) return;
+  try{
+    const doc=await db.collection('salary').doc('contractInfo').get();
+    contractData=doc.exists?(doc.data().map||{}):{};
+  }catch(e){ console.error('Could not load contract data',e); }
+  contractLoaded=true;
+}
+let mfCatFilter='All', mfPayFilter='All';
+function setMfCatFilter(cat){
+  mfCatFilter=cat;
+  ['All','TRC','RMJ','Others'].forEach(c=>document.getElementById('mf-catbtn-'+c)?.classList.toggle('on',c===cat));
+  renderMainFile();
+}
+window.setMfCatFilter=setMfCatFilter;
+function setMfPayFilter(pay){
+  mfPayFilter=pay;
+  ['All','Cash-trc','Bank-trc','Al_Ansari'].forEach(p=>document.getElementById('mf-paybtn-'+p)?.classList.toggle('on',(p==='Al_Ansari'?'Al Ansari':p)===pay));
+  renderMainFile();
+}
+window.setMfPayFilter=setMfPayFilter;
+function renderMainFile(){
+  const tbody=document.getElementById('mf-tbody');
+  if(!tbody) return;
+  if(!contractLoaded){ ensureContractDataLoaded().then(renderMainFile); return; }
+  const monthLabel=document.getElementById('hp-month-label')?.textContent;
+  const lbl=document.getElementById('mf-month-label'); if(lbl) lbl.textContent=monthLabel||'-';
+  const q=(document.getElementById('mf-search')?.value||'').trim().toLowerCase();
+  const srMap=computeSRMap();
+  const rows=visibleHPEmployees().filter(e=>{
+    if(q && !((e.name||'').toLowerCase().includes(q)||(e.desig||'').toLowerCase().includes(q))) return false;
+    if(mfCatFilter!=='All' && (e.cat||'TRC')!==mfCatFilter) return false;
+    if(mfPayFilter!=='All' && hpRow(e.id).pay!==mfPayFilter) return false;
+    return true;
+  });
+  let sumBasic=0,sumFood=0,sumOther=0,sumTotal=0,sumAdvance=0,sumMess=0,sumAddDiff=0,sumLeave=0,sumAir=0;
+  tbody.innerHTML=rows.map((e,i)=>{
+    const c=calcHPRow(e);
+    const cr=contractRow(e.id);
+    sumBasic+=Number(e.basic)||0; sumFood+=Number(e.food)||0; sumOther+=Number(e.other)||0; sumTotal+=c.total;
+    sumAdvance+=Number(c.advance)||0; sumMess+=Number(c.mess)||0; sumAddDiff+=Number(c.adddiff)||0;
+    sumLeave+=Number(c.leaveSalary)||0; sumAir+=Number(c.airTicket)||0;
+    return `<tr>
+      <td>${srMap[e.id]!==undefined?srMap[e.id]:(i+1)}</td>
+      <td><input value="${esc(e.name)}" style="min-width:150px" onchange="updHPEmp('${e.id}','name',this.value)"></td>
+      <td><input value="${esc(e.desig||'')}" style="min-width:120px" onchange="updHPEmp('${e.id}','desig',this.value)"></td>
+      <td><input type="number" value="${cr.contract}" style="width:90px" onchange="updContract('${e.id}','contract',this.value)"></td>
+      <td><input type="number" value="${e.basic||0}" style="width:80px" onchange="updHPEmp('${e.id}','basic',this.value)"></td>
+      <td><input type="number" value="${e.food||0}" style="width:80px" onchange="updHPEmp('${e.id}','food',this.value)"></td>
+      <td><input type="number" value="${e.other||0}" style="width:80px" onchange="updHPEmp('${e.id}','other',this.value)"></td>
+      <td class="calc-cell">${c.total.toFixed(2)}</td>
+      <td><input type="number" value="${c.advance}" style="width:90px" onchange="updHPMonthly('${e.id}','advance',this.value)"></td>
+      <td><input type="number" value="${c.mess}" style="width:80px" onchange="updHPMonthly('${e.id}','mess',this.value)"></td>
+      <td><input type="number" value="${c.adddiff}" style="width:80px" onchange="updHPMonthly('${e.id}','adddiff',this.value)"></td>
+      <td><input type="number" value="${c.leaveSalary}" style="width:90px" onchange="updHPMonthly('${e.id}','leaveSalary',this.value)"></td>
+      <td><input type="number" value="${c.airTicket}" style="width:90px" onchange="updHPMonthly('${e.id}','airTicket',this.value)"></td>
+    </tr>`;
+  }).join('') || `<tr><td colspan="13" style="text-align:center;color:var(--muted);padding:20px">${q||mfCatFilter!=='All'||mfPayFilter!=='All'?'No employees match this filter.':'No employees yet.'}</td></tr>`;
+  const tfoot=document.getElementById('mf-tfoot-row');
+  if(tfoot) tfoot.innerHTML=`
+    <td></td><td>GROSS TOTAL (${rows.length} employees)</td><td></td><td></td>
+    <td>${sumBasic.toFixed(2)}</td><td>${sumFood.toFixed(2)}</td><td>${sumOther.toFixed(2)}</td><td>${sumTotal.toFixed(2)}</td>
+    <td>${sumAdvance.toFixed(2)}</td><td>${sumMess.toFixed(2)}</td><td>${sumAddDiff.toFixed(2)}</td>
+    <td>${sumLeave.toFixed(2)}</td><td>${sumAir.toFixed(2)}</td>
+  `;
+}
+window.renderMainFile=renderMainFile;
+
+function populateDesignationFilter(){
+  const sel=document.getElementById('hp-desig-filter');
+  if(!sel) return;
+  const current=hpDesigFilter;
+  const designations=[...new Set(hpEmployees.map(e=>(e.desig||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+  sel.innerHTML='<option value="All">All Designations</option>'+designations.map(d=>`<option value="${esc(d)}">${esc(d)}</option>`).join('');
+  sel.value=designations.includes(current) ? current : 'All';
+  hpDesigFilter=sel.value;
+}
+
+function filteredHPEmployees(){
+  const std=calcHPStdHours().std;
+  return visibleHPEmployees().filter(e=>{
+    const r=hpRow(e.id);
+    const hours=Number(r.hours)||0;
+    const ot=Number(r.ot)||0;
+    const advance=Number(r.advance)||0;
+    const mess=Number(r.mess)||0;
+    const adddiff=Number(r.adddiff)||0;
+    const searchText=[e.id,e.labId,e.name,e.desig,e.cat,r.pay].join(' ').toLowerCase();
+    if(hpCatFilter!=='All' && (e.cat||'TRC')!==hpCatFilter) return false;
+    if(hpPayFilter!=='All' && (r.pay||'Cash-trc')!==hpPayFilter) return false;
+    if(hpSearchFilter && !searchText.includes(hpSearchFilter)) return false;
+    if(hpDesigFilter!=='All' && (e.desig||'')!==hpDesigFilter) return false;
+    if(hpHoursFilter==='Zero' && hours!==0) return false;
+    if(hpHoursFilter==='Worked' && hours<=0) return false;
+    if(hpHoursFilter==='Overtime' && ot<=0) return false;
+    if(hpHoursFilter==='LessStd' && (hours+ot)>=std) return false;
+    if(hpDedFilter==='Advance' && advance<=0) return false;
+    if(hpDedFilter==='Mess' && mess<=0) return false;
+    if(hpDedFilter==='AddDiff' && adddiff===0) return false;
+    if(hpDedFilter==='AnyDed' && advance<=0 && mess<=0) return false;
+    if(hpProjectFilter!=='All'){
+      const projs=r.projects||{};
+      const worked=Object.entries(projs).some(([name,v])=>name===hpProjectFilter && ((Number(v.hours)||0)+(Number(v.ot)||0))>0);
+      if(!worked) return false;
+    }
+    return true;
+  });
+}
+
+function populateProjectFilter(){
+  const sel=document.getElementById('hp-project-filter');
+  if(!sel) return;
+  const current=hpProjectFilter;
+  const names=new Set();
+  hpEmployees.forEach(e=>{
+    const r=hpRow(e.id);
+    Object.entries(r.projects||{}).forEach(([name,v])=>{
+      if((Number(v.hours)||0)+(Number(v.ot)||0)>0) names.add(name);
+    });
+  });
+  const sorted=[...names].sort((a,b)=>a.localeCompare(b));
+  sel.innerHTML='<option value="All">All Projects</option>'+sorted.map(p=>`<option value="${esc(p)}">${esc(p)}</option>`).join('');
+  sel.value=sorted.includes(current) ? current : 'All';
+  hpProjectFilter=sel.value;
+}
+
+async function reloadEmployeesFromTemplate(){
+  if(!confirm('This will overwrite the current Employee Hours Payroll list and the '+HP_IMPORT_MONTH+' data with the original template april.xlsx import (TRC/RMJ/Others, with categories). Any manual edits made since will be lost. Continue?')) return;
+  hpEmployees=SEED_HOURS_EMPLOYEES.map(e=>({id:e.id,name:e.name,desig:e.desig,basic:e.basic,food:e.food,other:e.other,labId:e.labId,cat:e.cat}));
+  await saveHPEmployees();
+  hpMonthly={};
+  SEED_HOURS_EMPLOYEES.forEach(e=>{
+    hpMonthly[e.id]={hours:e.hours,ot:e.ot,advance:e.advance,mess:e.mess,adddiff:e.adddiff,leaveSalary:0,airTicket:0,pay:e.pay};
+  });
+  hpHrsPerDay=10; hpHolidays=0;
+  await db.collection('salary').doc('hp_'+HP_IMPORT_MONTH).set({data:hpMonthly, hrsPerDay:hpHrsPerDay, holidays:hpHolidays});
+  if(hpMonth!==HP_IMPORT_MONTH){
+    hpMonth=HP_IMPORT_MONTH;
+    document.getElementById('hp-month').value=hpMonth;
+    bindHPMonth(hpMonth);
+  } else {
+    renderHP();
+  }
+  alert('Reloaded '+hpEmployees.length+' employees from the template.');
+}
+
+async function syncToSupervisorStaffList(){
+  const trcCount=SALARY_LABOUR_SYNC.filter(e=>e.category==='TRC').length;
+  const rmjCount=SALARY_LABOUR_SYNC.filter(e=>e.category==='RMJ').length;
+  const othCount=SALARY_LABOUR_SYNC.filter(e=>e.category==='Others').length;
+  const msg='This will update the Supervisor staff list (config/labour) in Firestore:\n\n'+
+    '1. REMOVE every existing employee tagged category TRC or RMJ.\n'+
+    '2. ADD '+trcCount+' TRC, '+rmjCount+' RMJ and '+othCount+' Others employees from this salary sheet (same IDs reused where they already existed, so timesheet history is preserved).\n'+
+    'Other supplier categories (Abdul Kaleem, Other Supply, Sowt Aljouda, SHS, Bilal Supply, etc.) are left untouched.\n\n'+
+    'This affects the live Supervisor app used by your team. Continue?';
+  if(!confirm(msg)) return;
+
+  const snap=await db.collection('config').doc('labour').get();
+  const current = (snap.exists && snap.data().list) ? snap.data().list : [];
+  const kept = current.filter(e=>e.category!=='TRC' && e.category!=='RMJ');
+  const existingIds = new Set(kept.map(e=>e.id));
+
+  const added = SALARY_LABOUR_SYNC.filter(e=>!existingIds.has(e.id)).map(e=>({
+    id:e.id, name:e.name, designation:e.designation, category:e.category,
+    active:true, onLeave:false, photo:''
+  }));
+
+  const merged = kept.concat(added);
+  await db.collection('config').doc('labour').set({list:merged});
+  alert('Supervisor staff list updated: '+merged.length+' total employees ('+added.length+' added/refreshed for TRC/RMJ/Others, '+kept.length+' other-category employees kept unchanged).');
+}
+
+function updHPMonthly(id,field,val){
+  const row=Object.assign({hours:0,ot:0,advance:0,mess:0,adddiff:0,leaveSalary:0,airTicket:0,pay:'Cash-trc',remarks:'',projects:{}}, hpMonthly[id]||{});
+  row[field] = (field==='pay'||field==='remarks') ? val : (Number(val)||0);
+  hpMonthly[id]=row;
+  saveHPMonth();
+  renderHP();
+}
+
+// ── Employee Timesheet viewer (Payroll Setup → "Timesheet" column) ──
+// Mirrors the day-by-day logic in the Admin panel's Timesheets & Payroll Reports generator
+// (absent/sick/leave handling, sick = 10h, Sunday worked hours = Overtime) so the numbers
+// shown here always match what the official timesheet would print.
+const TS_DAY_NAMES=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+function tsFmtTime(t){ if(!t) return '-'; const [h,m]=t.split(':'); return parseInt(h)+'.'+m; }
+function tsItemProject(entry,dpr){ return (entry&&entry.project) || ((dpr&&dpr.project&&dpr.project!=='Multiple Projects') ? dpr.project : ''); }
+async function openEmpTimesheetModal(id){
+  const e=hpEmployees.find(x=>x.id===id);
+  if(!e) return;
+  document.getElementById('emp-ts-title').textContent='Timesheet — '+e.name;
+  document.getElementById('emp-ts-body').innerHTML='<div style="text-align:center;padding:30px;color:var(--muted)">Loading…</div>';
+  document.getElementById('emp-timesheet-modal').style.display='flex';
+
+  if(!e.labId || !realLab.find(l=>l.id===e.labId)){
+    document.getElementById('emp-ts-body').innerHTML='<div style="text-align:center;padding:20px;color:var(--muted)">This employee is not linked to a timesheet record for '+esc(hpMonth)+' — fix the Timesheet Link in the Selected Employee panel first.</div>';
+    return;
+  }
+
+  const [y,m]=hpMonth.split('-').map(Number);
+  const dim=new Date(y,m,0).getDate();
+  const monthPrefix=hpMonth;
+  const snap=await db.collection('dprs').where('date','>=',monthPrefix+'-01').where('date','<=',monthPrefix+'-'+pad(dim)).get();
+  const byDate={};
+  snap.forEach(d=>{ const data=d.data(); (byDate[data.date]=byDate[data.date]||[]).push(data); });
+
+  let totalNormal=0, totalOT=0, rows='';
+  for(let day=1; day<=dim; day++){
+    const dateStr=monthPrefix+'-'+pad(day);
+    const dow=new Date(y,m-1,day).getDay();
+    const dayName=TS_DAY_NAMES[dow];
+    const dprsForDay=byDate[dateStr]||[];
+    let entry=null, projName='';
+    for(const dpr of dprsForDay){
+      const l=(dpr.labour||{})[e.labId];
+      if(l && l.status){ entry=l; projName=tsItemProject(l,dpr); break; }
+    }
+    let start='-', finish='-', brk=0, normal=0, ot=0, remark=projName;
+    if(entry){
+      if(entry.status==='absent'||entry.status==='leave'||entry.status==='sick'){
+        remark=entry.status==='leave'?'Leave PK':entry.status==='sick'?'Sick Leave':'Absent';
+        if(entry.status==='sick') normal=10;
+      } else {
+        start=entry.start?tsFmtTime(entry.start):'-';
+        finish=entry.finish?tsFmtTime(entry.finish):'-';
+        brk=entry.brk!==undefined?Number(entry.brk):1;
+        normal=entry.hours!==undefined?Number(entry.hours):0;
+        ot=entry.ot!==undefined?Number(entry.ot):0;
+        if(dow===0){ ot=normal+ot; normal=0; remark=remark?remark+' (Sunday OT)':'Sunday OT'; }
+      }
+    } else { remark='No DPR / Off'; }
+    totalNormal+=normal; totalOT+=ot;
+    rows+=`<tr class="${dow===0?'ts-sun':''}"><td>${day}</td><td>${dayName}</td><td>${start}</td><td>${finish}</td><td>${brk}</td><td>${normal.toFixed(2)}</td><td>${ot?ot.toFixed(2):'-'}</td><td>${(normal+ot).toFixed(2)}</td><td class="ts-rem">${esc(remark)}</td></tr>`;
+  }
+
+  const linkedLab=realLab.find(l=>l.id===e.labId)||{};
+  const monthLabel=new Date(y,m-1,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'});
+  window._empTsPrintHtml=buildEmpTimesheetHTML(e,linkedLab,monthLabel,rows,totalNormal,totalOT);
+  document.getElementById('emp-ts-body').innerHTML=window._empTsPrintHtml;
+}
+window.openEmpTimesheetModal=openEmpTimesheetModal;
+function closeEmpTimesheetModal(){ document.getElementById('emp-timesheet-modal').style.display='none'; }
+window.closeEmpTimesheetModal=closeEmpTimesheetModal;
+
+function buildEmpTimesheetHTML(e,linkedLab,monthLabel,rows,totalNormal,totalOT){
+  return `<div class="ts-head">
+    <table>
+      <tr><td class="lbl">Name</td><td>${esc(e.name)}</td><td class="lbl">Month</td><td>${esc(monthLabel)}</td></tr>
+      <tr><td class="lbl">Designation</td><td>${esc(e.desig||'')}</td><td class="lbl">Supplier</td><td>${esc(linkedLab.supplier||'—')}</td></tr>
+    </table>
+    <table class="ts-tbl">
+      <thead><tr><th>Date</th><th>Day</th><th>Start</th><th>Finish</th><th>Break</th><th>Normal</th><th>OT</th><th>Total</th><th>Remarks / Project</th></tr></thead>
+      <tbody>${rows}</tbody>
+      <tfoot><tr><td colspan="5" style="text-align:right">TOTAL</td><td>${totalNormal.toFixed(2)}</td><td>${totalOT?totalOT.toFixed(2):'-'}</td><td>${(totalNormal+totalOT).toFixed(2)}</td><td></td></tr></tfoot>
+    </table>
+    <div class="ts-sign"><div>Prepared By</div><div>Checked By</div><div>Approved By</div></div>
+  </div>`;
+}
+function printEmpTimesheet(){
+  if(!window._empTsPrintHtml){ return; }
+  const win=window.open('','_blank');
+  const css=`body{font-family:Arial,sans-serif;padding:16px;color:#111}
+    .ts-head table{width:100%;font-size:13px;margin-bottom:6px;border-collapse:collapse}
+    .ts-head td{padding:3px 6px}.ts-head td.lbl{font-weight:700;width:120px}
+    .ts-tbl{width:100%;table-layout:auto;border-collapse:collapse;font-size:11px;margin-top:10px}
+    .ts-tbl th,.ts-tbl td{border:1px solid #999;padding:4px 5px;text-align:center}
+    .ts-tbl th{background:#e5e5e5;font-weight:700;font-size:9.5px;text-transform:uppercase}
+    .ts-tbl th:last-child,.ts-tbl td:last-child{width:40%}
+    .ts-tbl td.ts-rem{text-align:left;font-weight:600;font-size:10px}
+    .ts-tbl tr.ts-sun td{background:#f1f1f1}
+    .ts-tbl tfoot td{font-weight:800}
+    .ts-sign{display:flex;justify-content:space-between;margin-top:22px;font-size:12px}
+    .ts-sign div{border-top:1px solid #999;padding-top:6px;width:30%;text-align:center}`;
+  win.document.write('<!doctype html><html><head><title>Timesheet</title><style>'+css+'</style></head><body>'+window._empTsPrintHtml+'</body></html>');
+  win.document.close();
+  setTimeout(()=>win.print(),300);
+}
+window.printEmpTimesheet=printEmpTimesheet;
+
+// Escape key closes whichever modal/popup is currently open
+document.addEventListener('keydown',function(ev){
+  if(ev.key!=='Escape') return;
+  const modal1=document.getElementById('emp-timesheet-modal');
+  if(modal1 && modal1.style.display==='flex'){ closeEmpTimesheetModal(); return; }
+  const modal2=document.getElementById('emp-pin-modal');
+  if(modal2 && modal2.style.display==='flex'){ closeEmpPinModal(); return; }
+});
+
+function addHPEmployee(){
+  const id='emp'+Date.now();
+  const cat= hpCatFilter!=='All' ? hpCatFilter : 'TRC';
+  hpEmployees.push({id,name:'New Employee',desig:'',basic:0,food:0,other:0,labId:null,cat});
+  saveHPEmployees();
+  renderHP();
+}
+
+function delHPEmployee(id){
+  const e=hpEmployees.find(x=>x.id===id);
+  const name=e ? (e.name||id) : id;
+  if(!confirm('First confirmation:\n\nRemove "'+name+'" from Employee Hours Payroll Sheet?')) return;
+  if(!confirm('Second confirmation:\n\nThis will delete "'+name+'" from the payroll employee list and remove this month data. Continue delete?')) return;
+  hpEmployees=hpEmployees.filter(e=>e.id!==id);
+  delete hpMonthly[id];
+  if(hpSelectedRowId===id) hpSelectedRowId='';
+  saveHPEmployees();
+  saveHPMonth();
+  renderHP();
+}
+
+async function clearCurrentMonthHoursOT(){
+  if(!confirm('Clear only Hours and OT data for the selected payroll month? Columns, employees, salary and deductions will stay.')) return;
+  Object.keys(hpMonthly).forEach(id=>{
+    hpMonthly[id]=Object.assign({hours:0,ot:0,advance:0,mess:0,adddiff:0,pay:'Cash-trc'}, hpMonthly[id]||{});
+    hpMonthly[id].hours=0;
+    hpMonthly[id].ot=0;
+  });
+  await saveHPMonth();
+  renderHP();
+  alert('Hours and OT cleared for '+hpMonth+'.');
+}
+
+// Shared by the manual "Fetch Timesheet Hours" button and the live auto-sync listener below.
+// dprDocs: array of DPR data objects (already fetched) for the month in question.
+function applyHoursFromDprDocs(dprDocs, monthKey){
+  const [y,m]=monthKey.split('-').map(Number);
+  const dim=new Date(y,m,0).getDate();
+  const prefix=monthKey;
+
+  const byDate={};
+  dprDocs.forEach(d=>{ (byDate[d.date]=byDate[d.date]||[]).push(d); });
+
+  let linked=0;
+  hpEmployees.forEach(e=>{
+    if(!e.labId) return;
+    let normal=0, ot=0;
+    const projects={};
+    for(let day=1;day<=dim;day++){
+      const dateStr=prefix+'-'+pad(day);
+      const dprsForDay=byDate[dateStr]||[];
+      let entry=null;
+      for(const dpr of dprsForDay){
+        const l=(dpr.labour||{})[e.labId];
+        if(l && l.status){ entry=l; break; }
+      }
+      if(entry && entry.status==='sick'){
+        normal += 10;
+      } else if(entry && entry.status!=='absent' && entry.status!=='leave'){
+        const dow=new Date(y,m-1,day).getDay();
+        let h=entry.hours!==undefined ? Number(entry.hours) : 0;
+        let o=entry.ot!==undefined ? Number(entry.ot) : 0;
+        const proj=entry.project||'Unassigned';
+        if(dow===0){ o=h+o; h=0; } // Sunday worked hours count entirely as overtime
+        normal += h;
+        ot += o;
+        if(!projects[proj]) projects[proj]={hours:0,ot:0};
+        projects[proj].hours += h;
+        projects[proj].ot += o;
+      }
+    }
+    const row=Object.assign({hours:0,ot:0,advance:0,mess:0,adddiff:0,leaveSalary:0,airTicket:0,pay:'Cash-trc',projects:{}}, hpMonthly[e.id]||{});
+    row.hours=normal; row.ot=ot;
+    row.projects=projects;
+    hpMonthly[e.id]=row;
+    linked++;
+  });
+  return linked;
+}
+
+async function fetchHoursFromTimesheets(){
+  const [y,m]=hpMonth.split('-').map(Number);
+  const dim=new Date(y,m,0).getDate();
+  const prefix=hpMonth;
+  const snap=await db.collection('dprs')
+    .where('date','>=',prefix+'-01')
+    .where('date','<=',prefix+'-'+pad(dim))
+    .get();
+  const linked=applyHoursFromDprDocs(snap.docs.map(d=>d.data()), hpMonth);
+  await saveHPMonth();
+  renderHP();
+  alert('Fetched timesheet hours for '+linked+' linked employees. '+(hpEmployees.length-linked)+' employees have no timesheet link and keep their manually-entered hours.');
+}
+
+// ── LIVE AUTO-SYNC: whenever a supervisor submits/edits a DPR for the selected payroll month,
+// hours & OT are recalculated and saved automatically — no manual "Fetch" click needed. ──
+let unsubHPDprs=null;
+function bindHPDprLiveSync(monthKey){
+  if(unsubHPDprs){ unsubHPDprs(); unsubHPDprs=null; }
+  const [y,m]=monthKey.split('-').map(Number);
+  const dim=new Date(y,m,0).getDate();
+  const prefix=monthKey;
+  unsubHPDprs=db.collection('dprs')
+    .where('date','>=',prefix+'-01')
+    .where('date','<=',prefix+'-'+pad(dim))
+    .onSnapshot(async snap=>{
+      if(!hpEmployees.length) return; // not loaded yet
+      applyHoursFromDprDocs(snap.docs.map(d=>d.data()), monthKey);
+      await saveHPMonth();
+      renderHP();
+    });
+}
+
+function computeSRMap(){
+  // Mirrors the original template's row numbering: TRC 1-93, (94 reserved for the
+  // "RMJ Building Contracting LLC" header row, not shown), RMJ 95-113,
+  // (114 reserved for the "Others" header row, not shown), Others 115-130.
+  const map={};
+  let t=0, r=0, o=0;
+  hpEmployees.forEach(e=>{
+    const cat=e.cat||'TRC';
+    if(cat==='RMJ'){ r++; map[e.id]=94+r; }
+    else if(cat==='Others'){ o++; map[e.id]=114+o; }
+    else { t++; map[e.id]=t; }
+  });
+  return map;
+}
+
+function renderQuickTotals(){
+  const groups=[
+    {key:'cat', val:'TRC', label:'TRC', cls:'qc-trc'},
+    {key:'cat', val:'RMJ', label:'RMJ', cls:'qc-rmj'},
+    {key:'cat', val:'Others', label:'Others', cls:'qc-oth'},
+    {key:'pay', val:'Bank-trc', label:'Bank-trc', cls:'qc-bank'},
+    {key:'pay', val:'Cash-trc', label:'Cash-trc', cls:'qc-cash'},
+    {key:'pay', val:'Al Ansari', label:'Al Ansari', cls:'qc-ansari'}
+  ];
+  const html=groups.map(g=>{
+    let cnt=0, sum=0;
+    hpEmployees.forEach(e=>{
+      const match = g.key==='cat' ? (e.cat||'TRC')===g.val : (hpRow(e.id).pay||'Cash-trc')===g.val;
+      if(match){ cnt++; sum+=calcHPRow(e).remaining; }
+    });
+    return `<div class="qcard ${g.cls}"><div class="qc-label">${g.label}</div><div class="qc-n">${sum.toFixed(0)}</div><div class="qc-sub">${cnt} employees</div></div>`;
+  }).join('');
+  document.getElementById('quick-totals').innerHTML=html;
+}
+
+function buildReportTable(rows){
+  return `<table class="mini-table"><thead><tr><th>Type</th><th>Employees</th><th>Net AED</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.label)}</td><td>${r.count}</td><td>${r.sum.toFixed(2)}</td></tr>`).join('')}</tbody></table>`;
+}
+
+function calcProjectBenefitAllocation(list){
+  const projects={};
+  list.forEach(e=>{
+    const c=calcHPRow(e);
+    const projectEntries=Object.entries(c.projects||{}).filter(([,v])=>(Number(v.hours)||0)+(Number(v.ot)||0)>0);
+    const projectHours=projectEntries.reduce((s,[,v])=>s+(Number(v.hours)||0)+(Number(v.ot)||0),0);
+    if(!c.monthlyBenefits || !projectHours) return;
+    projectEntries.forEach(([name,v])=>{
+      const hrs=(Number(v.hours)||0)+(Number(v.ot)||0);
+      const share=c.monthlyBenefits*(hrs/projectHours);
+      projects[name]=projects[name]||{label:name,employees:new Set(),hours:0,sum:0};
+      projects[name].employees.add(e.id);
+      projects[name].hours+=hrs;
+      projects[name].sum+=share;
+    });
+  });
+  return Object.values(projects).sort((a,b)=>b.sum-a.sum);
+}
+
+function buildProjectBenefitTable(rows){
+  if(!rows.length) return '<div class="empty-detail">Enter Annual Leave Salary and Annual Air Ticket on employee details, then sync timesheet hours to split the current month benefit payment across active projects.</div>';
+  return `<table class="mini-table"><thead><tr><th>Project</th><th>Employees</th><th>Project Hours</th><th>Current Month Benefits AED</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.label)}</td><td>${r.employees.size}</td><td>${r.hours.toFixed(1)}</td><td>${r.sum.toFixed(2)}</td></tr>`).join('')}</tbody></table>`;
+}
+
+function renderReports(){
+  const tbody=document.getElementById('report-tbody');
+  if(!tbody) return;
+  const sh=calcHPStdHours();
+  const [y,m]=hpMonth.split('-');
+  const monthName=new Date(Number(y),Number(m)-1,1).toLocaleString('default',{month:'long',year:'numeric'});
+  const visible=filteredHPEmployees();
+  const srMap=computeSRMap();
+  let gross=0, ded=0, net=0;
+  const groupTotals={}, payTotals={};
+  tbody.innerHTML='';
+  visible.forEach((e,i)=>{
+    const c=calcHPRow(e);
+    const cat=e.cat||'TRC';
+    const deductions=c.advance+c.mess;
+    gross+=c.calcTotal;
+    ded+=deductions;
+    net+=c.remaining;
+    groupTotals[cat]=groupTotals[cat]||{label:cat,count:0,sum:0};
+    groupTotals[cat].count++; groupTotals[cat].sum+=c.remaining;
+    payTotals[c.pay]=payTotals[c.pay]||{label:c.pay,count:0,sum:0};
+    payTotals[c.pay].count++; payTotals[c.pay].sum+=c.remaining;
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td>${srMap[e.id]!==undefined?srMap[e.id]:(i+1)}</td><td>${esc(e.name)}</td><td>${esc(e.desig||'')}</td><td>${esc(cat)}</td><td>${c.hours}</td><td>${c.ot}</td><td>${c.calcTotal.toFixed(2)}</td><td>${deductions.toFixed(2)}</td><td class="final-cell">${c.remaining.toFixed(2)}</td><td>${esc(c.pay)}</td>`;
+    tbody.appendChild(tr);
+  });
+  document.getElementById('rp-month').textContent=monthName;
+  document.getElementById('rp-emp').textContent=visible.length;
+  document.getElementById('rp-gross').textContent=gross.toFixed(0);
+  document.getElementById('rp-ded').textContent=ded.toFixed(0);
+  document.getElementById('rp-net').textContent=net.toFixed(0);
+  document.getElementById('rp-std').textContent=sh.std;
+  document.getElementById('report-groups').innerHTML=buildReportTable(['TRC','RMJ','Others'].map(k=>groupTotals[k]||{label:k,count:0,sum:0}));
+  document.getElementById('report-payments').innerHTML=buildReportTable(['Bank-trc','Cash-trc','Al Ansari'].map(k=>payTotals[k]||{label:k,count:0,sum:0}));
+  const benefitEl=document.getElementById('report-project-benefits');
+  if(benefitEl) benefitEl.innerHTML=buildProjectBenefitTable(calcProjectBenefitAllocation(visible));
+  renderProjectSalaryReport();
+}
+
+// ── Employee × Project Salary Report ──
+// Splits each employee's calculated salary across the projects they worked on that month,
+// in proportion to the hours (+OT) logged against each project in their DPR timesheets.
+function calcEmployeeProjectAllocation(){
+  const hrsPerDay=Number(hpHrsPerDay)||10;
+  const rows=[];
+  hpEmployees.forEach(e=>{
+    const c=calcHPRow(e);
+    const entries=Object.entries(c.projects||{}).filter(([,v])=>(Number(v.hours)||0)+(Number(v.ot)||0)>0);
+    const totalHrs=entries.reduce((s,[,v])=>s+(Number(v.hours)||0)+(Number(v.ot)||0),0);
+    if(!totalHrs) return;
+    entries.forEach(([proj,v])=>{
+      const hrs=Number(v.hours)||0, ot=Number(v.ot)||0;
+      const share=(hrs+ot)/totalHrs;
+      rows.push({
+        empId:e.id, name:e.name, desig:e.desig||'', cat:e.cat||'TRC',
+        project:proj, days:hrs/hrsPerDay, hours:hrs, ot:ot,
+        basicSalary:(Number(e.basic)||0)*share,
+        foodAllow:(Number(e.food)||0)*share,
+        otherAllow:(Number(e.other)||0)*share,
+        remaining:c.remaining*share,
+        mess:(Number(c.mess)||0)*share,
+        salary:c.calcTotal*share
+      });
+    });
+  });
+  return rows.sort((a,b)=>a.name.localeCompare(b.name)||a.project.localeCompare(b.project));
+}
+
+function populateProjectSalaryFilter(rows){
+  const sel=document.getElementById('rp-project-filter');
+  if(!sel) return;
+  const current=sel.value||'All';
+  const names=[...new Set(rows.map(r=>r.project))].sort((a,b)=>a.localeCompare(b));
+  sel.innerHTML='<option value="All">All Projects</option>'+names.map(p=>`<option value="${esc(p)}">${esc(p)}</option>`).join('');
+  sel.value=names.includes(current) ? current : 'All';
+}
+
+function renderProjectSalaryReport(){
+  const tbody=document.getElementById('report-project-salary-tbody');
+  if(!tbody) return;
+  const allRows=calcEmployeeProjectAllocation();
+  populateProjectSalaryFilter(allRows);
+  const projFilter=document.getElementById('rp-project-filter')?.value||'All';
+  const rows=projFilter==='All' ? allRows : allRows.filter(r=>r.project===projFilter);
+  tbody.innerHTML=rows.length ? rows.map(r=>`<tr><td>${esc(r.name)}</td><td>${esc(r.desig)}</td><td>${esc(r.cat)}</td><td>${esc(r.project)}</td><td>${r.days.toFixed(1)}</td><td>${r.hours.toFixed(1)}</td><td>${r.ot.toFixed(1)}</td><td>${r.mess.toFixed(2)}</td><td class="final-cell">${r.salary.toFixed(2)}</td></tr>`).join('')
+    : '<tr><td class="empty-detail" colspan="9">No timesheet project data for this month yet — sync DPR timesheets first.</td></tr>';
+}
+window.renderProjectSalaryReport=renderProjectSalaryReport;
+
+async function exportProjectSalaryExcel(){
+  const projFilter=document.getElementById('rp-project-filter')?.value||'All';
+  const allRows=calcEmployeeProjectAllocation();
+  const rows=projFilter==='All' ? allRows : allRows.filter(r=>r.project===projFilter);
+  if(!rows.length){ alert('No data to export for this filter.'); return; }
+  const wb=new ExcelJS.Workbook();
+  const ws=wb.addWorksheet('Project Salary');
+  ws.columns=[
+    {width:7},{width:28},{width:24},{width:16},{width:14},{width:16},{width:14},{width:18}
+  ];
+  const border={top:{style:'thin'},left:{style:'thin'},bottom:{style:'thin'},right:{style:'thin'}};
+  const moneyFmt='#,##0';
+  const srMap=computeSRMap();
+  const projects=[...new Set(rows.map(r=>r.project))].sort((a,b)=>a.localeCompare(b));
+  let rowNo=1;
+  projects.forEach(project=>{
+    const projectRows=rows.filter(r=>r.project===project).sort((a,b)=>a.name.localeCompare(b.name));
+    ws.mergeCells(rowNo,1,rowNo,8);
+    const title=ws.getCell(rowNo,1);
+    title.value=project;
+    title.font={name:'Times New Roman',size:14,bold:true};
+    title.alignment={vertical:'middle',horizontal:'left'};
+    title.border=border;
+    ws.getRow(rowNo).height=22;
+    rowNo++;
+
+    const headers=['SR#','EMPLOYEE NAME','DESIGNATION','BASIC SALARY','FOOD ALOW','OTHER ALOW','MESS','REMAING SALARY'];
+    const headerRow=ws.getRow(rowNo);
+    headers.forEach((h,idx)=>{
+      const cell=headerRow.getCell(idx+1);
+      cell.value=h;
+      cell.font={name:'Arial',size:10,bold:true};
+      cell.alignment={vertical:'middle',horizontal:'center'};
+      cell.border=border;
+    });
+    rowNo++;
+
+    const totals={basic:0,food:0,other:0,mess:0,remaining:0};
+    projectRows.forEach((r,i)=>{
+      const dataRow=ws.getRow(rowNo);
+      const values=[
+        srMap[r.empId]!==undefined?srMap[r.empId]:(i+1),
+        r.name,
+        r.desig,
+        Number(r.basicSalary.toFixed(2)),
+        Number(r.foodAllow.toFixed(2)),
+        Number(r.otherAllow.toFixed(2)),
+        Number(r.mess.toFixed(2)),
+        Number(r.remaining.toFixed(2))
+      ];
+      values.forEach((v,idx)=>{
+        const cell=dataRow.getCell(idx+1);
+        cell.value=v;
+        cell.font={name:'Times New Roman',size:11};
+        cell.alignment={vertical:'middle',horizontal:idx>=3?'right':idx===0?'center':'left'};
+        cell.border=border;
+        if(idx>=3) cell.numFmt=moneyFmt;
+      });
+      totals.basic+=r.basicSalary;
+      totals.food+=r.foodAllow;
+      totals.other+=r.otherAllow;
+      totals.mess+=r.mess;
+      totals.remaining+=r.remaining;
+      rowNo++;
+    });
+
+    const totalRow=ws.getRow(rowNo);
+    totalRow.getCell(1).value='TOTAL';
+    ws.mergeCells(rowNo,1,rowNo,3);
+    [1,2,3,4,5,6,7,8].forEach(col=>{
+      const cell=totalRow.getCell(col);
+      cell.font={name:'Arial',size:10,bold:true};
+      cell.alignment={vertical:'middle',horizontal:col>=4?'right':'center'};
+      cell.border=border;
+      if(col>=4) cell.numFmt=moneyFmt;
+    });
+    totalRow.getCell(4).value=Number(totals.basic.toFixed(2));
+    totalRow.getCell(5).value=Number(totals.food.toFixed(2));
+    totalRow.getCell(6).value=Number(totals.other.toFixed(2));
+    totalRow.getCell(7).value=Number(totals.mess.toFixed(2));
+    totalRow.getCell(8).value=Number(totals.remaining.toFixed(2));
+    rowNo+=2;
+  });
+  ws.pageSetup={paperSize:9,orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0,margins:{left:0.25,right:0.25,top:0.3,bottom:0.3,header:0.1,footer:0.1}};
+
+  const buf=await wb.xlsx.writeBuffer();
+  const blob=new Blob([buf],{type:'application/octet-stream'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  const tag=projFilter==='All'?'All_Projects':projFilter.replace(/[^a-z0-9]+/gi,'_').slice(0,40);
+  a.download=`TARC_Employee_Project_Salary_${hpMonth}_${tag}.xlsx`;
+  a.click();
+}
+window.exportProjectSalaryExcel=exportProjectSalaryExcel;
+
+function calcHPStdHours(){
+  const cal=calcCalendar(hpMonth);
+  const hrsPerDay=Number(hpHrsPerDay)||10;
+  const paidDays=Math.max(cal.totalDays-cal.sundays-(Number(hpHolidays)||0),0);
+  return {totalDays:cal.totalDays, sundays:cal.sundays, std: paidDays*hrsPerDay};
+}
+
+function calcHPRow(e){
+  const std=calcHPStdHours().std;
+  const r=hpRow(e.id);
+  const basic=Number(e.basic)||0, food=Number(e.food)||0, other=Number(e.other)||0;
+  const total=basic+food+other;
+  const hours=Number(r.hours)||0, ot=Number(r.ot)||0;
+  const totalHours=hours+ot;
+  const estBasic= std>0 ? basic/std*hours : 0;
+  const otPay= std>0 ? (basic+other)/std*ot : 0;
+  const foAlow= std>0 ? (food+other)/std*hours : 0;
+  const calcTotal= estBasic+otPay+foAlow;
+  const advance=Number(r.advance)||0;
+  const afterAdvance= calcTotal-advance;
+  const mess=Number(r.mess)||0;
+  const leaveSalary=Number(r.leaveSalary)||0;
+  const airTicket=Number(r.airTicket)||0;
+  const benefitPayable=leaveSalary+airTicket;
+  const totalSal= afterAdvance-mess;
+  const adddiff=Number(r.adddiff)||0;
+  const remaining= totalSal+adddiff+benefitPayable;
+  return {total,hours,ot,totalHours,estBasic,otPay,foAlow,calcTotal,advance,afterAdvance,mess,totalSal,adddiff,remaining,leaveSalary,airTicket,benefitPayable,monthlyBenefits:benefitPayable,pay:r.pay||'Cash-trc',remarks:r.remarks||'',projects:r.projects||{}};
+}
+
+function renderHPBrokenLinksBanner(){
+  const el=document.getElementById('hp-broken-links');
+  if(!el) return;
+  const broken=hpBrokenLinks();
+  if(!broken.length){ el.innerHTML=''; return; }
+  el.innerHTML=`<div style="margin-bottom:16px;padding:12px 16px;background:#fff7ed;border:1px solid #fdba74;border-radius:10px">
+    <div style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#9a3412;margin-bottom:8px">⚠ ${broken.length} employee(s) not linked to a real timesheet — hours won't auto-fetch for them</div>
+    <table style="width:100%;font-size:13px;border-collapse:collapse">
+      ${broken.map(e=>{
+        const suggestion=suggestLabMatch(e);
+        return `<tr>
+          <td style="padding:4px 8px 4px 0;color:#7c2d12;font-weight:700">${esc(e.name)}</td>
+          <td style="padding:4px 8px;color:#9a3412">${e.labId?'Broken link: '+esc(e.labId):'Not linked yet'}</td>
+          <td style="padding:4px 0">${suggestion
+            ? `<button class="act-btn grn" style="padding:4px 10px;font-size:12px" onclick="setHPLabId('${String(e.id).replace(/'/g,"\\'")}','${String(suggestion.id).replace(/'/g,"\\'")}')">✓ Link to "${esc(suggestion.name)}"</button>`
+            : `<span style="color:#9ca3af;font-size:12px">No match found — click row below to pick manually</span>`}
+          </td>
+        </tr>`;
+      }).join('')}
+    </table>
+  </div>`;
+}
+
+function renderNewStaffBanner(){
+  const el=document.getElementById('hp-new-staff-banner');
+  if(!el) return;
+  const missing=unpayrolledStaff();
+  if(!missing.length){ el.innerHTML=''; return; }
+  el.innerHTML=`<div style="margin-bottom:16px;padding:12px 16px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px">
+    <div style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#1e40af;margin-bottom:8px">🆕 ${missing.length} staff in the labour registry not yet added to Payroll</div>
+    <table style="width:100%;font-size:13px;border-collapse:collapse">
+      ${missing.map(l=>`<tr>
+        <td style="padding:4px 8px 4px 0;color:#1e3a8a;font-weight:700">${esc(l.name)}</td>
+        <td style="padding:4px 8px;color:#3b82f6">${esc(l.designation||'')}</td>
+        <td style="padding:4px 0"><button class="act-btn pri" style="padding:4px 10px;font-size:12px" onclick="addStaffToPayroll('${String(l.id).replace(/'/g,"\\'")}')">+ Add to Payroll</button></td>
+      </tr>`).join('')}
+    </table>
+  </div>`;
+}
+function renderHP(){
+  renderHPBrokenLinksBanner();
+  renderNewStaffBanner();
+  const [y,m]=hpMonth.split('-');
+  const monthName=new Date(Number(y),Number(m)-1,1).toLocaleString('default',{month:'long',year:'numeric'});
+  const sh=calcHPStdHours();
+  document.getElementById('hp-disp-totaldays').textContent=sh.totalDays;
+  document.getElementById('hp-disp-sundays').textContent=sh.sundays;
+  document.getElementById('hp-disp-stdhours').textContent=sh.std;
+  document.getElementById('hp-month-label').textContent=monthName+' — Standard Working Hours: '+sh.std+' (Days: '+sh.totalDays+', Sundays: '+sh.sundays+', Holidays: '+(Number(hpHolidays)||0)+', Hrs/Day: '+(Number(hpHrsPerDay)||10)+')';
+  populateDesignationFilter();
+  populateProjectFilter();
+
+  const tbody=document.getElementById('hp-tbody');
+  tbody.innerHTML='';
+  let gross=0, ded=0, net=0;
+  let sumTotalSalary=0, sumHours=0, sumOt=0, sumGrossCalc=0, sumAddDiff=0;
+  const visible=filteredHPEmployees();
+  const srMap=computeSRMap();
+
+  visible.forEach((e,i)=>{
+    const c=calcHPRow(e);
+    gross+=c.total; ded+=(c.advance+c.mess); net+=c.remaining;
+    sumTotalSalary+=c.total; sumHours+=Number(c.hours)||0; sumOt+=Number(c.ot)||0;
+    sumGrossCalc+=c.calcTotal; sumAddDiff+=Number(c.adddiff)||0;
+    const cat=e.cat||'TRC';
+
+    const tr=document.createElement('tr');
+    tr.dataset.id=e.id;
+    tr.onclick=()=>selectHPRow(e.id);
+    if(cat==='RMJ') tr.className='row-RMJ';
+    else if(cat==='Others') tr.className='row-Others';
+    if(e.id===hpSelectedRowId) tr.classList.add('hp-selected');
+    tr.innerHTML=`
+      <td>${srMap[e.id]!==undefined ? srMap[e.id] : (i+1)}</td>
+      <td><strong>${esc(e.name)}</strong></td>
+      <td>${esc(e.desig||'')}</td>
+      <td><span class="cat-badge cat-${cat}">${cat}</span></td>
+      <td>${c.total.toFixed(2)}</td>
+      <td>${c.hours}</td>
+      <td>${c.ot}</td>
+      <td class="calc-cell">${c.calcTotal.toFixed(2)}</td>
+      <td class="calc-cell">${(c.advance+c.mess).toFixed(2)}</td>
+      <td class="calc-cell">${c.adddiff.toFixed(2)}</td>
+      <td class="final-cell">${c.remaining.toFixed(2)}</td>
+      <td>${esc(c.pay)}</td>
+      <td><button class="act-btn" style="padding:5px 10px;font-size:12px" onclick="event.stopPropagation();openEmpTimesheetModal('${String(e.id).replace(/'/g,"\\'")}')">📄 View</button></td>
+      <td><input type="text" class="remarks-inp" value="${esc(c.remarks||'')}" placeholder="—" onclick="event.stopPropagation()" onchange="event.stopPropagation();updHPMonthly('${String(e.id).replace(/'/g,"\\'")}','remarks',this.value)"></td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  document.getElementById('hp-kpi-emp').textContent=visible.length;
+  document.getElementById('hp-kpi-gross').textContent=gross.toFixed(0);
+  document.getElementById('hp-kpi-ded').textContent=ded.toFixed(0);
+  document.getElementById('hp-kpi-net').textContent=net.toFixed(0);
+  const tfoot=document.getElementById('hp-tfoot-row');
+  if(tfoot) tfoot.innerHTML=`
+    <td></td><td>GROSS TOTAL (${visible.length} employees)</td><td></td><td></td>
+    <td>${sumTotalSalary.toFixed(2)}</td><td>${sumHours.toFixed(2)}</td><td>${sumOt.toFixed(2)}</td>
+    <td>${sumGrossCalc.toFixed(2)}</td><td>${ded.toFixed(2)}</td><td>${sumAddDiff.toFixed(2)}</td>
+    <td>${net.toFixed(2)}</td><td></td><td></td><td></td>
+  `;
+  const fsEmp=document.getElementById('fs-emp-count'); if(fsEmp) fsEmp.textContent=visible.length;
+  const fsNet=document.getElementById('fs-net-total'); if(fsNet) fsNet.textContent='AED '+net.toLocaleString(undefined,{maximumFractionDigits:0});
+  renderQuickTotals();
+  renderReports();
+  updateSelectedEmployeePanel();
+  renderMainFile();
+  setStatus(true);
+}
+
+const PAYROLL_XLS_HEADERS=['SR#','Employee Name','Designation','Group','Basic','Food Allow','Other Allow','Total Salary','Hours','Over Time (hrs)','Total Hours','Est. Basic Salary','Over Time (AED)','F&O Allow','Total','Advance/Deduction','Total After Advance','Mess/Deduct','Total Sal','Add-Diff of Salary','Annual Leave Salary','Annual Air Ticket','Remaining Salary','Bank/Cash','Remarks'];
+const PAYROLL_XLS_COLW=[5,24,18,8,9,9,9,11,8,9,10,11,10,9,9,11,13,9,9,11,14,14,12,10,22];
+const PAYROLL_XLS_SUMCOLS=[5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23]; // 1-indexed cols to sum in the TOTAL row
+
+function payrollRowValues(e,i,srMap){
+  const c=calcHPRow(e);
+  return [srMap[e.id]!==undefined?srMap[e.id]:(i+1),e.name,e.desig||'',e.cat||'TRC',e.basic||0,e.food||0,e.other||0,Number(c.total.toFixed(2)),c.hours,c.ot,c.totalHours,Number(c.estBasic.toFixed(2)),Number(c.otPay.toFixed(2)),Number(c.foAlow.toFixed(2)),Number(c.calcTotal.toFixed(2)),c.advance,Number(c.afterAdvance.toFixed(2)),c.mess,Number(c.totalSal.toFixed(2)),c.adddiff,c.leaveSalary,c.airTicket,Number(c.remaining.toFixed(2)),c.pay,c.remarks||''];
+}
+
+// Builds one payroll worksheet: header row, one row per employee, and a bold TOTAL
+// row summing every numeric column. Used for the main "Salary" sheet and each of the
+// TRC/RMJ/Others breakout sheets.
+function buildPayrollSheet(wb,sheetName,employees){
+  const ws=wb.addWorksheet(cleanSheetName(sheetName));
+  ws.columns=PAYROLL_XLS_COLW.map(w=>({width:w}));
+  const hdrRow=ws.addRow(PAYROLL_XLS_HEADERS);
+  hdrRow.eachCell(cell=>{
+    cell.font={bold:true,color:{argb:'FFFFFFFF'}};
+    cell.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF1F2937'}};
+    cell.alignment={vertical:'middle',horizontal:'center',wrapText:true};
+    cell.border={top:{style:'thin'},left:{style:'thin'},bottom:{style:'thin'},right:{style:'thin'}};
+  });
+  ws.views=[{state:'frozen',ySplit:1}];
+
+  const srMap=computeSRMap();
+  const sums={}; PAYROLL_XLS_SUMCOLS.forEach(c=>sums[c]=0);
+  employees.forEach((e,i)=>{
+    const vals=payrollRowValues(e,i,srMap);
+    const row=ws.addRow(vals);
+    row.eachCell(cell=>{ cell.border={top:{style:'thin',color:{argb:'FFE5E7EB'}},left:{style:'thin',color:{argb:'FFE5E7EB'}},bottom:{style:'thin',color:{argb:'FFE5E7EB'}},right:{style:'thin',color:{argb:'FFE5E7EB'}}}; });
+    PAYROLL_XLS_SUMCOLS.forEach(c=>{ sums[c]+=Number(vals[c-1])||0; });
+  });
+
+  const totalRow=ws.addRow(['','TOTAL','','','','','','','','','','','','','','','','','','','','','','','']);
+  totalRow.getCell(2).value='TOTAL ('+employees.length+' employees)';
+  PAYROLL_XLS_SUMCOLS.forEach(c=>{ totalRow.getCell(c).value=Number(sums[c].toFixed(2)); });
+  totalRow.eachCell(cell=>{
+    cell.font={bold:true};
+    cell.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFFEF3C7'}};
+    cell.border={top:{style:'double'},left:{style:'thin'},bottom:{style:'double'},right:{style:'thin'}};
+  });
+  return {ws,sums,count:employees.length};
+}
+
+// Appends the Company Group Report and Payment Method Report tables below the main
+// sheet's data (with a couple of blank rows as separation).
+function appendSummaryTables(ws,employees){
+  const groupTotals={}, payTotals={};
+  employees.forEach(e=>{
+    const c=calcHPRow(e);
+    const cat=e.cat||'TRC';
+    groupTotals[cat]=groupTotals[cat]||{count:0,sum:0};
+    groupTotals[cat].count++; groupTotals[cat].sum+=c.remaining;
+    payTotals[c.pay]=payTotals[c.pay]||{count:0,sum:0};
+    payTotals[c.pay].count++; payTotals[c.pay].sum+=c.remaining;
+  });
+
+  const addTitledTable=(title,rowsData)=>{
+    ws.addRow([]);
+    const t=ws.addRow([title]);
+    t.getCell(1).font={bold:true,size:13};
+    const hd=ws.addRow(['Type','Employees','Net AED']);
+    hd.eachCell(cell=>{ cell.font={bold:true}; cell.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFF3F4F6'}}; cell.border={top:{style:'thin'},left:{style:'thin'},bottom:{style:'thin'},right:{style:'thin'}}; });
+    let sumCount=0, sumNet=0;
+    rowsData.forEach(([label,count,net])=>{
+      const r=ws.addRow([label,count,Number(net.toFixed(2))]);
+      r.eachCell(cell=>{ cell.border={top:{style:'thin',color:{argb:'FFE5E7EB'}},left:{style:'thin',color:{argb:'FFE5E7EB'}},bottom:{style:'thin',color:{argb:'FFE5E7EB'}},right:{style:'thin',color:{argb:'FFE5E7EB'}}}; });
+      sumCount+=count; sumNet+=net;
+    });
+    const tot=ws.addRow(['TOTAL',sumCount,Number(sumNet.toFixed(2))]);
+    tot.eachCell(cell=>{ cell.font={bold:true}; cell.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFFEF3C7'}}; cell.border={top:{style:'double'},left:{style:'thin'},bottom:{style:'double'},right:{style:'thin'}}; });
+  };
+
+  addTitledTable('Company Group Report',['TRC','RMJ','Others'].map(k=>[k,(groupTotals[k]||{count:0}).count,(groupTotals[k]||{sum:0}).sum]));
+  addTitledTable('Payment Method Report',['Bank-trc','Cash-trc','Al Ansari'].map(k=>[k,(payTotals[k]||{count:0}).count,(payTotals[k]||{sum:0}).sum]));
+}
+
+async function exportExcelHours(){
+  const wb=new ExcelJS.Workbook();
+  wb.creator='TARC DPR'; wb.created=new Date();
+
+  const mainEmployees=filteredHPEmployees();
+  const {ws:mainWs}=buildPayrollSheet(wb,'Salary',mainEmployees);
+  const sh=calcHPStdHours();
+  mainWs.addRow([]);
+  const stdRow=mainWs.addRow(['Total Days',sh.totalDays,'Sundays',sh.sundays,'Public Holidays',Number(hpHolidays)||0,'Hrs/Day',Number(hpHrsPerDay)||10,'Standard Working Hours',sh.std]);
+  stdRow.font={italic:true,color:{argb:'FF6B7280'}};
+  appendSummaryTables(mainWs,mainEmployees);
+
+  // Separate breakout sheets — always built from the FULL roster for that category,
+  // independent of whatever filter is currently applied on screen.
+  ['TRC','RMJ','Others'].forEach(cat=>{
+    const catEmployees=visibleHPEmployees().filter(e=>(e.cat||'TRC')===cat);
+    buildPayrollSheet(wb,cat,catEmployees);
+  });
+
+  const tag = hpCatFilter==='All' ? '' : '_'+hpCatFilter;
+  const buf=await wb.xlsx.writeBuffer();
+  const blob=new Blob([buf],{type:'application/octet-stream'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='TARC_Salary_Hours_'+hpMonth+tag+'.xlsx';
+  a.click();
+}
+
+function cleanSheetName(name){
+  return String(name||'Sheet').replace(/[\\/?*\[\]:]/g,' ').slice(0,31);
+}
+
+/* ====================================================================
+   CONTRACT SALARY COMPLIANCE — compares each employee's earned salary for a
+   chosen month against a manually-entered contract value, flags anyone paid
+   below 80% of contract, and tracks any extra top-up the accountant deposited.
+==================================================================== */
+let contractData={};      // {empId: {contract:number, extra:number}}
+let contractMonth='';     // 'YYYY-MM', independent of Payroll Setup's selected month
+let contractMonthData={}; // that month's hpMonthly-shaped data {empId:{hours,ot,...}}
+let contractMonthHrsPerDay=10, contractMonthHolidays=0;
+let contractFilter='All';
+let contractLoaded=false;
+
+async function initContractPage(){
+  if(!contractLoaded){
+    try{
+      const doc=await db.collection('salary').doc('contractInfo').get();
+      contractData=doc.exists?(doc.data().map||{}):{};
+    } catch(e){ console.error('Could not load contract data',e); }
+    contractLoaded=true;
+  }
+  if(!contractMonth){
+    contractMonth=todayMonthKey();
+    document.getElementById('contract-month').value=contractMonth;
+  }
+  bindContractMonthLiveSync(contractMonth);
+}
+window.initContractPage=initContractPage;
+
+// Live-synced (not a one-time fetch) so Earned/% here update automatically the moment
+// timesheet hours change — whether from "Sync DPR Timesheets", the live auto-sync on
+// Payroll Setup, or any other edit to this month's hours — without needing a reload.
+var unsubContractMonth=null;
+function bindContractMonthLiveSync(month){
+  if(unsubContractMonth){ unsubContractMonth(); unsubContractMonth=null; }
+  unsubContractMonth = db.collection('salary').doc('hp_'+month).onSnapshot(function(doc){
+    if(doc.exists){
+      contractMonthData=doc.data().data||{};
+      contractMonthHrsPerDay=doc.data().hrsPerDay||10;
+      contractMonthHolidays=doc.data().holidays||0;
+    } else {
+      contractMonthData={}; contractMonthHrsPerDay=10; contractMonthHolidays=0;
+    }
+    renderContractPage();
+  }, function(e){
+    console.error('Contract month live sync error',e);
+    contractMonthData={}; contractMonthHrsPerDay=10; contractMonthHolidays=0;
+    renderContractPage();
+  });
+}
+
+function onContractMonthChange(){
+  contractMonth=document.getElementById('contract-month').value||todayMonthKey();
+  bindContractMonthLiveSync(contractMonth);
+}
+window.onContractMonthChange=onContractMonthChange;
+
+// Same formula as calcHPRow (Review Summary), but driven off contractMonthData for
+// an independently-chosen month instead of the live Payroll Setup globals.
+function calcContractEarned(e){
+  const cal=calcCalendar(contractMonth);
+  const std=Math.max(cal.totalDays-cal.sundays-(Number(contractMonthHolidays)||0),0)*(Number(contractMonthHrsPerDay)||10);
+  const r=contractMonthData[e.id]||{};
+  const basic=Number(e.basic)||0, food=Number(e.food)||0, other=Number(e.other)||0;
+  const hours=Number(r.hours)||0, ot=Number(r.ot)||0;
+  const estBasic= std>0 ? basic/std*hours : 0;
+  const otPay= std>0 ? (basic+other)/std*ot : 0;
+  const foAlow= std>0 ? (food+other)/std*hours : 0;
+  const calcTotal= estBasic+otPay+foAlow;
+  const advance=Number(r.advance)||0;
+  const mess=Number(r.mess)||0;
+  const adddiff=Number(r.adddiff)||0;
+  const leaveSalary=Number(r.leaveSalary)||0;
+  const airTicket=Number(r.airTicket)||0;
+  return calcTotal-advance-mess+adddiff+leaveSalary+airTicket;
+}
+
+function contractRow(id){
+  return contractData[id]||{contract:0,extra:0};
+}
+
+async function saveContractData(){
+  await db.collection('salary').doc('contractInfo').set({map:contractData});
+}
+
+async function updContract(id,field,val){
+  const row=Object.assign({contract:0,extra:0},contractData[id]||{});
+  row[field]=Number(val)||0;
+  contractData[id]=row;
+  await saveContractData();
+  renderContractPage();
+}
+window.updContract=updContract;
+
+function setContractFilter(f){
+  contractFilter=f;
+  document.querySelectorAll('#ct-filter-chips .fchip').forEach(b=>b.classList.toggle('on',b.dataset.f===f));
+  renderContractPage();
+}
+window.setContractFilter=setContractFilter;
+
+function renderContractPage(){
+  const tbody=document.getElementById('contract-tbody');
+  if(!tbody) return;
+  let list=visibleHPEmployees();
+  if(contractFilter==='TRC'||contractFilter==='RMJ'||contractFilter==='Others'){
+    list=list.filter(e=>(e.cat||'TRC')===contractFilter);
+  }
+
+  let totalContract=0, totalEarned=0, belowCount=0;
+  const computed=list.map(e=>{
+    const row=contractRow(e.id);
+    // "Earned" is the pure calculated payroll figure — extra deposits must never feed
+    // back into it. The % of Contract and the below-80% flag, however, are meant to
+    // reflect what the employee has actually received in total (earned + any top-up
+    // the accountant deposited), so those two use earned+extra instead.
+    const earned=calcContractEarned(e);
+    const contract=Number(row.contract)||0;
+    const extra=Number(row.extra)||0;
+    const received=earned+extra;
+    const pct= contract>0 ? (received/contract*100) : null;
+    const below80= contract>0 && received < contract*0.8;
+    totalContract+=contract; totalEarned+=earned;
+    if(below80) belowCount++;
+    return {e,row,earned,contract,extra,received,pct,below80};
+  });
+
+  let filtered=computed;
+  if(contractFilter==='Below80') filtered=computed.filter(r=>r.below80);
+  else if(contractFilter==='ExtraDeposited') filtered=computed.filter(r=>r.extra>0);
+
+  document.getElementById('ct-kpi-emp').textContent=list.length;
+  document.getElementById('ct-kpi-contract').textContent=fmtAED(totalContract);
+  document.getElementById('ct-kpi-earned').textContent=fmtAED(totalEarned);
+  document.getElementById('ct-kpi-below').textContent=belowCount;
+
+  filtered.sort((a,b)=>(a.e.name||'').localeCompare(b.e.name||''));
+  tbody.innerHTML=filtered.map(r=>{
+    const cat=r.e.cat||'TRC';
+    const rowStyle=r.below80?'background:#fef2f2':'';
+    const cellStyle=r.below80?'color:#dc2626;font-weight:800':'';
+    // Suggested top-up = Contract − (Earned + Extra already deposited) — the remaining
+    // shortfall, not the original gap, so it doesn't suggest re-adding what's already there.
+    const gap=r.contract-r.received;
+    const suggestedExtra=r.extra+gap; // top up to exactly reach the contract value, on top of whatever's already entered
+    const suggestion=(r.below80&&gap>0)
+      ? `<div style="margin-top:4px"><button type="button" class="act-btn" style="padding:2px 8px;font-size:11px;font-weight:700" onclick="updContract('${r.e.id}','extra',${suggestedExtra.toFixed(2)})">Suggest: +${gap.toFixed(2)} (total ${suggestedExtra.toFixed(2)})</button></div>`
+      : '';
+    return `<tr style="${rowStyle}">
+      <td style="${cellStyle}"><strong>${esc(r.e.name)}</strong></td>
+      <td style="${cellStyle}"><span class="cat-badge cat-${cat}">${cat}</span></td>
+      <td style="${cellStyle}"><input type="number" value="${r.contract||0}" style="width:100px" onchange="updContract('${r.e.id}','contract',this.value)"></td>
+      <td style="${cellStyle}">${r.earned.toFixed(2)}</td>
+      <td style="${cellStyle}">${r.pct!==null?r.pct.toFixed(0)+'%':'—'}</td>
+      <td style="${cellStyle}"><input type="number" value="${r.extra||0}" style="width:100px" onchange="updContract('${r.e.id}','extra',this.value)">${suggestion}</td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:24px">No employees match this filter.</td></tr>';
+}
+window.renderContractPage=renderContractPage;
+
+function fmtAED(n){
+  return Number(n||0).toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:0});
+}
+
+async function loadLogoForWorkbook(workbook){
+  try{
+    const res=await fetch('TRC NEW LOGO.png');
+    if(!res.ok) return null;
+    const blob=await res.blob();
+    const dataUrl=await new Promise(resolve=>{
+      const reader=new FileReader();
+      reader.onload=()=>resolve(reader.result);
+      reader.onerror=()=>resolve(null);
+      reader.readAsDataURL(blob);
+    });
+    if(!dataUrl) return null;
+    return workbook.addImage({base64:dataUrl,extension:'png'});
+  }catch(err){
+    return null;
+  }
+}
+
+function styleSlipCell(cell,opts={}){
+  cell.font=Object.assign({name:'Times New Roman',size:12,bold:false},opts.font||{});
+  cell.alignment=Object.assign({vertical:'middle',wrapText:true},opts.alignment||{});
+  cell.border={
+    top:{style:'thin',color:{argb:'FFD9D9D9'}},
+    left:{style:'thin',color:{argb:'FFD9D9D9'}},
+    bottom:{style:'thin',color:{argb:'FFD9D9D9'}},
+    right:{style:'thin',color:{argb:'FFD9D9D9'}}
+  };
+  if(opts.fill) cell.fill=opts.fill;
+  if(opts.numFmt) cell.numFmt=opts.numFmt;
+}
+
+function setSlipValue(ws,row,col,value,opts){
+  const cell=ws.getCell(row,col);
+  cell.value=value;
+  styleSlipCell(cell,opts);
+  return cell;
+}
+
+function addSalarySlip(ws,startRow,e,c,sr,monthLabel,logoId){
+  const endRow=startRow+19;
+  for(let r=startRow;r<=endRow;r++){
+    ws.getRow(r).height=r===startRow?31:20.25;
+    for(let col=1;col<=8;col++) styleSlipCell(ws.getCell(r,col));
+  }
+  ws.mergeCells(startRow,1,startRow,2);
+  ws.mergeCells(startRow,3,startRow,7);
+  if(logoId!==null) ws.addImage(logoId,{tl:{col:0.05,row:startRow-0.92},ext:{width:120,height:38}});
+  setSlipValue(ws,startRow,1,'', {fill:{type:'pattern',pattern:'solid',fgColor:{argb:'FFFFA726'}}});
+  setSlipValue(ws,startRow,3,'SALARY SLIP',{font:{name:'Times New Roman',size:20,bold:true,italic:true},alignment:{horizontal:'center',vertical:'middle'}});
+  setSlipValue(ws,startRow+1,1,'Name',{font:{bold:true,size:13}});
+  ws.mergeCells(startRow+1,3,startRow+1,4);
+  setSlipValue(ws,startRow+1,3,e.name||'',{font:{bold:true,size:13}});
+  setSlipValue(ws,startRow+1,5,sr,{font:{bold:true,size:13},alignment:{horizontal:'center'}});
+  setSlipValue(ws,startRow+2,1,'Designation:',{font:{bold:true,size:12}});
+  ws.mergeCells(startRow+2,3,startRow+2,4);
+  setSlipValue(ws,startRow+2,3,e.desig||'',{font:{bold:true,size:12}});
+  setSlipValue(ws,startRow+3,1,'Month of:',{font:{bold:true,size:12}});
+  ws.mergeCells(startRow+3,3,startRow+3,4);
+  setSlipValue(ws,startRow+3,3,monthLabel,{font:{bold:true,size:12}});
+  ws.mergeCells(startRow+4,5,startRow+4,8);
+  setSlipValue(ws,startRow+4,5,'DEDUCTIONS',{font:{bold:true,size:13},alignment:{horizontal:'center'}});
+  setSlipValue(ws,startRow+5,4,'AED',{font:{bold:true,size:12},alignment:{horizontal:'center'}});
+  setSlipValue(ws,startRow+5,8,'AED',{font:{bold:true,size:12},alignment:{horizontal:'center'}});
+
+  const std=calcHPStdHours().std||1;
+  const basic=Number(e.basic)||0, food=Number(e.food)||0, other=Number(e.other)||0;
+  const basicEarn=std>0?basic/std*c.hours:0;
+  const foodEarn=std>0?food/std*c.hours:0;
+  const otherEarn=std>0?other/std*c.hours:0;
+  const basicRate=std>0?basic/std:0;
+  const foodRate=std>0?food/std:0;
+  const otherRate=std>0?other/std:0;
+  const otRate=std>0?(basic+other)/std:0;
+  const bonus=Math.max(Number(c.adddiff)||0,0);
+  const addDeduct=Math.max(-(Number(c.adddiff)||0),0);
+  const totalDeductions=c.advance+c.mess+addDeduct;
+  const net=c.calcTotal+bonus+c.benefitPayable-totalDeductions;
+
+  setSlipValue(ws,startRow+6,1,'Basic Salary',{font:{bold:true,size:12}});
+  setSlipValue(ws,startRow+6,4,fmtAED(basic),{alignment:{horizontal:'right'}});
+  setSlipValue(ws,startRow+7,1,'Food Allowance',{font:{bold:true,size:12}});
+  setSlipValue(ws,startRow+7,4,fmtAED(food),{alignment:{horizontal:'right'}});
+  setSlipValue(ws,startRow+8,1,'Other Allowance',{font:{bold:true,size:12}});
+  setSlipValue(ws,startRow+8,4,fmtAED(other),{alignment:{horizontal:'right'}});
+  setSlipValue(ws,startRow+9,4,fmtAED(basic+food+other),{alignment:{horizontal:'right'}});
+  setSlipValue(ws,startRow+7,5,'Advance Salary',{font:{bold:true,size:12}});
+  setSlipValue(ws,startRow+7,8,c.advance?fmtAED(c.advance):'-',{alignment:{horizontal:'right'}});
+  setSlipValue(ws,startRow+9,5,'Mess Expense',{font:{bold:true,size:12}});
+  setSlipValue(ws,startRow+9,8,c.mess?fmtAED(c.mess):'-',{alignment:{horizontal:'right'}});
+  if(addDeduct){
+    setSlipValue(ws,startRow+10,5,'Add-Diff Deduct',{font:{bold:true,size:12}});
+    setSlipValue(ws,startRow+10,8,fmtAED(addDeduct),{alignment:{horizontal:'right'}});
+  }
+
+  setSlipValue(ws,startRow+11,1,'EARNED DURING THE MONTH',{font:{bold:true,size:12}});
+  setSlipValue(ws,startRow+12,3,'Hours',{font:{bold:true,size:12},alignment:{horizontal:'center'}});
+  setSlipValue(ws,startRow+12,4,'Rate per Hour',{font:{bold:true,size:12},alignment:{horizontal:'center'}});
+  setSlipValue(ws,startRow+12,5,'Total',{font:{bold:true,size:12},alignment:{horizontal:'center'}});
+  setSlipValue(ws,startRow+12,6,'Total Deductions',{font:{bold:true,size:12}});
+  setSlipValue(ws,startRow+12,8,totalDeductions?fmtAED(totalDeductions):'-',{alignment:{horizontal:'right'}});
+  setSlipValue(ws,startRow+13,1,'Basic Salary',{font:{bold:true,size:12}});
+  setSlipValue(ws,startRow+13,3,c.hours,{alignment:{horizontal:'center'}});
+  setSlipValue(ws,startRow+13,4,Number(basicRate.toFixed(2)),{alignment:{horizontal:'right'}});
+  setSlipValue(ws,startRow+13,5,Number(basicEarn.toFixed(2)),{alignment:{horizontal:'right'}});
+  setSlipValue(ws,startRow+13,6,'Bonus / Add-Diff',{font:{bold:true,size:12}});
+  setSlipValue(ws,startRow+13,8,bonus?fmtAED(bonus):'-',{alignment:{horizontal:'right'}});
+  setSlipValue(ws,startRow+14,1,'Food Allowance',{font:{bold:true,size:12}});
+  setSlipValue(ws,startRow+14,3,c.hours,{alignment:{horizontal:'center'}});
+  setSlipValue(ws,startRow+14,4,Number(foodRate.toFixed(2)),{alignment:{horizontal:'right'}});
+  setSlipValue(ws,startRow+14,5,Number(foodEarn.toFixed(2)),{alignment:{horizontal:'right'}});
+  setSlipValue(ws,startRow+14,6,'Leave Salary',{font:{bold:true,size:12}});
+  setSlipValue(ws,startRow+14,8,c.leaveSalary?fmtAED(c.leaveSalary):'-',{alignment:{horizontal:'right'}});
+  setSlipValue(ws,startRow+15,1,'Other Allowance',{font:{bold:true,size:12}});
+  setSlipValue(ws,startRow+15,3,c.hours,{alignment:{horizontal:'center'}});
+  setSlipValue(ws,startRow+15,4,Number(otherRate.toFixed(2)),{alignment:{horizontal:'right'}});
+  setSlipValue(ws,startRow+15,5,Number(otherEarn.toFixed(2)),{alignment:{horizontal:'right'}});
+  setSlipValue(ws,startRow+15,6,'Air Ticket',{font:{bold:true,size:12}});
+  setSlipValue(ws,startRow+15,8,c.airTicket?fmtAED(c.airTicket):'-',{alignment:{horizontal:'right'}});
+  setSlipValue(ws,startRow+16,1,'Over Time',{font:{bold:true,size:12}});
+  setSlipValue(ws,startRow+16,3,c.ot,{alignment:{horizontal:'center'}});
+  setSlipValue(ws,startRow+16,4,Number(otRate.toFixed(2)),{alignment:{horizontal:'right'}});
+  setSlipValue(ws,startRow+16,5,c.otPay?Number(c.otPay.toFixed(2)):'-',{alignment:{horizontal:'right'}});
+  setSlipValue(ws,startRow+16,6,'Net Salary Payable',{font:{bold:true,size:12}});
+  setSlipValue(ws,startRow+16,8,Number(net.toFixed(2)),{font:{bold:true,size:12},alignment:{horizontal:'right'}});
+  setSlipValue(ws,startRow+17,1,'Total Gross Salary',{font:{bold:true,size:12}});
+  setSlipValue(ws,startRow+17,5,Number(c.calcTotal.toFixed(2)),{font:{bold:true,size:12},alignment:{horizontal:'right'}});
+  ws.mergeCells(startRow+19,6,startRow+19,8);
+  setSlipValue(ws,startRow+19,6,'Employee Signature',{font:{bold:true,size:12},alignment:{horizontal:'center'}});
+  for(let r=startRow;r<=endRow;r++){
+    ws.getCell(r,1).border.left={style:'medium',color:{argb:'FF1D4ED8'}};
+    ws.getCell(r,8).border.right={style:'medium',color:{argb:'FF1D4ED8'}};
+  }
+  for(let ccol=1;ccol<=8;ccol++){
+    ws.getCell(startRow,ccol).border.top={style:'medium',color:{argb:'FF1D4ED8'}};
+    ws.getCell(endRow,ccol).border.bottom={style:'medium',color:{argb:'FF1D4ED8'}};
+  }
+}
+
+async function exportSalarySlips(){
+  if(typeof ExcelJS==='undefined'){
+    alert('Excel salary slip library is still loading. Please try again in a few seconds.');
+    return;
+  }
+  const visible=filteredHPEmployees();
+  if(!visible.length){ alert('No employees match the current filters.'); return; }
+  const wb=new ExcelJS.Workbook();
+  wb.creator='TARC Accounts';
+  const logoId=await loadLogoForWorkbook(wb);
+  const srMap=computeSRMap();
+  const [y,m]=hpMonth.split('-');
+  const monthLabel=new Date(Number(y),Number(m)-1,1).toLocaleString('en-GB',{month:'long',year:'numeric'});
+  const paymentGroups=['Bank-trc','Cash-trc','Al Ansari'];
+  paymentGroups.forEach(pay=>{
+    const rows=visible.filter(e=>calcHPRow(e).pay===pay);
+    if(!rows.length) return;
+    const ws=wb.addWorksheet(cleanSheetName(pay));
+    ws.columns=[{width:15},{width:10},{width:12},{width:16},{width:12},{width:17},{width:12},{width:14}];
+    rows.forEach((e,i)=>addSalarySlip(ws,1+(i*20),e,calcHPRow(e),srMap[e.id]!==undefined?srMap[e.id]:(i+1),monthLabel,logoId));
+    ws.pageSetup={paperSize:9,orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0,margins:{left:0.25,right:0.25,top:0.25,bottom:0.25,header:0.1,footer:0.1}};
+  });
+  if(!wb.worksheets.length){
+    const ws=wb.addWorksheet('Salary Slips');
+    ws.addRow(['No salary slips matched the current payment filters.']);
+  }
+  const buf=await wb.xlsx.writeBuffer();
+  const blob=new Blob([buf],{type:'application/octet-stream'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  const tag=hpPayFilter==='All'?'All_Payments':hpPayFilter.replace(/\s+/g,'_');
+  a.download=`TARC_Salary_Slips_${hpMonth}_${tag}.xlsx`;
+  a.click();
+}
+
+// initHoursTab() and section routing now happen in unlockAccounts() after PIN entry.
+</script>
+</body>
+</html>

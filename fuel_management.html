@@ -1,0 +1,1770 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#e85d04">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="TRC FUEL">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="fuel-manifest.json">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<title>TRC FUEL</title>
+<style>
+:root{
+  --base:#f4f6f8;
+  --panel:#ffffff;
+  --panel-2:#f8fafc;
+  --ink:#17212b;
+  --muted:#64748b;
+  --line:#d8dee6;
+  --orange:#2563EB;
+  --orange-2:#1D4ED8;
+  --green:#15803d;
+  --blue:#1d4ed8;
+  --danger:#b91c1c;
+  --shadow:0 8px 22px rgba(15,23,42,.07);
+  --sb-bg:#EDE9FE;--sb-border:#ddd6fe;--sb-hover:#e0d8fc;--sb-active-bg:#ffffff;
+  --transition-fast:200ms cubic-bezier(.4,0,.2,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--base);color:var(--ink);font-size:14px;min-height:100vh}
+button{font-family:inherit;cursor:pointer}input,select,textarea{font-family:inherit}
+.screen{display:none;min-height:100vh}.screen.active{display:block}
+#s-login.active,#s-suppick.active,#s-pin.active{display:flex;align-items:center;justify-content:center;background:var(--base)}
+.wrap-c{text-align:center;padding:24px;max-width:680px;margin:0 auto;width:100%}
+.tt{font-size:24px;font-weight:500;color:var(--ink);margin-bottom:6px;letter-spacing:-.3px}
+.ss{font-size:13px;color:var(--muted);margin-bottom:32px}
+.cards{display:flex;gap:18px;justify-content:center;flex-wrap:wrap}
+.card{background:var(--panel);border:1.5px solid var(--line);border-radius:16px;padding:36px 28px;width:200px;cursor:pointer;transition:transform var(--transition-fast),box-shadow var(--transition-fast),border-color var(--transition-fast);box-shadow:var(--shadow)}
+.card:hover{border-color:var(--orange);transform:translateY(-3px) scale(1.03);box-shadow:0 10px 24px rgba(37,99,235,.16)}
+.card .ci{font-size:38px;margin-bottom:14px}
+.card .ct{font-size:17px;font-weight:500;color:var(--ink);margin-bottom:4px}
+.card .cs{font-size:12px;color:var(--muted)}
+.sup-grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;max-width:600px;margin:0 auto}
+.scard2{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:16px 10px;text-align:center;cursor:pointer;transition:all .15s}
+.scard2:hover{border-color:var(--orange)}
+.scard2-nm{font-size:12px;font-weight:500;color:var(--ink)}
+.scard2-rl{font-size:10px;color:var(--muted);margin-top:3px}
+.pin-wrap{text-align:center;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:40px 32px;box-shadow:var(--shadow)}
+.pin-icon{font-size:40px;margin-bottom:16px}
+.pin-title{font-size:22px;font-weight:500;color:var(--ink);margin-bottom:4px}
+.pin-sub{font-size:13px;color:var(--muted);margin-bottom:28px}
+.dots{display:flex;gap:14px;justify-content:center;margin-bottom:28px}
+.dot{width:14px;height:14px;border-radius:50%;border:2px solid var(--line);transition:all .15s}
+.dot.on{background:var(--orange);border-color:var(--orange);transform:scale(1.1)}
+.pin-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:240px;margin:0 auto}
+.pk{background:var(--panel-2);border:1px solid var(--line);border-radius:13px;padding:17px;font-size:22px;font-weight:500;color:var(--ink)}
+.pk:hover{border-color:var(--orange)}
+.pk:active{background:#fff1e8;transform:scale(.94)}
+.pk.del{font-size:17px;color:var(--muted)}
+.pin-err{color:var(--danger);font-size:13px;margin-top:12px;height:20px;font-weight:500}
+.back-link{background:none;border:none;color:var(--muted);font-size:13px;font-weight:500;margin-bottom:18px}
+.back-link:hover{color:var(--ink)}
+/* APP SHELL: left sidebar + main area (matches DPR / Accounts modules) */
+.app-shell{display:flex;min-height:100vh}
+.sidebar{width:260px;flex-shrink:0;background:var(--sb-bg);border-right:1px solid var(--sb-border);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto}
+/* When loaded inside the Admin panel's iframe, the Admin sidebar already provides navigation — hide this page's own sidebar/topbar to avoid a duplicate panel */
+html.embedded .sidebar{display:none}
+html.embedded .main-topbar{display:none}
+.sidebar-brand{display:flex;align-items:center;gap:10px;padding:18px 18px 16px;border-bottom:1px solid var(--line)}
+.logo{width:38px;height:38px;background:var(--orange);border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:16px;color:#fff;flex-shrink:0}
+.brand-text{font-size:15px;font-weight:500;color:var(--ink)}
+.brand-sub{font-size:11px;color:var(--muted)}
+.side-nav{flex:1;padding:14px 12px;overflow-y:auto}
+.nav-group{margin-bottom:18px}
+.nav-group-label{font-size:10.5px;font-weight:500;text-transform:uppercase;letter-spacing:.07em;color:#94a3b8;padding:0 10px;margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.nav-item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 12px;border-radius:10px;border:none;border-left:3px solid transparent;background:transparent;font-size:13.5px;font-weight:500;color:#4c3f75;margin-bottom:2px;transition:background var(--transition-fast),transform var(--transition-fast),color var(--transition-fast);transform-origin:left center}
+.nav-item:hover{background:var(--sb-hover);transform:scale(1.07);box-shadow:0 4px 12px rgba(76,45,145,.16)}
+.nav-item.on{background:var(--sb-active-bg);color:var(--orange);border-left-color:var(--orange);font-weight:600;box-shadow:0 2px 8px rgba(76,45,145,.12)}
+.nav-ic{font-size:15px;width:18px;text-align:center;flex-shrink:0;transition:transform var(--transition-fast)}
+.nav-item:hover .nav-ic{transform:scale(1.1)}
+.sidebar-foot{padding:14px 16px;border-top:1px solid var(--sb-border);display:flex;flex-direction:column;gap:8px}
+.side-btn{background:#fff;border:1px solid var(--sb-border);border-radius:10px;padding:9px 12px;font-size:12.5px;font-weight:500;color:var(--ink);transition:background var(--transition-fast),transform var(--transition-fast);width:100%;text-align:left}
+.side-btn:hover{background:var(--sb-hover);transform:scale(1.06);box-shadow:0 4px 12px rgba(76,45,145,.16)}
+.side-btn.danger{color:var(--danger);border-color:#f3c2c2}
+.side-btn.danger:hover{background:#fef2f2}
+.main-area{flex:1;min-width:0;display:flex;flex-direction:column}
+.main-topbar{background:var(--panel);border-bottom:1px solid var(--line);padding:16px 28px;position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.breadcrumb{font-size:13px;color:#94a3b8;font-weight:500}
+.breadcrumb b{color:var(--ink);font-weight:500}
+.topbar{background:var(--panel);border-bottom:1px solid var(--line);padding:13px 20px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;flex-wrap:wrap;gap:8px}
+.brand{display:flex;align-items:center;gap:10px}
+.logout-btn{background:var(--panel-2);border:1px solid var(--line);border-radius:9px;padding:8px 14px;font-size:12px;font-weight:500;color:var(--ink)}
+.logout-btn:hover{border-color:var(--orange);color:var(--orange)}
+.tabbar{display:none}
+.tb{padding:10px 16px;border-radius:10px;border:none;background:transparent;font-size:13px;font-weight:500;color:var(--muted);white-space:nowrap}
+.tb.on{background:var(--orange);color:#fff}
+.ac{display:none;padding:0;max-width:none;width:100%}.ac.on{display:block}
+.alert-banner{background:#fef2f2;border:2px solid #fca5a5;border-radius:14px;padding:16px 20px;margin-bottom:18px;display:flex;align-items:center;gap:14px}
+.alert-banner .ab-icon{font-size:30px}
+.alert-banner .ab-title{font-size:18px;font-weight:900;color:var(--danger)}
+.alert-banner .ab-sub{font-size:12px;color:#9a3412;margin-top:2px}
+.kpi-row{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:24px}
+@media(max-width:900px){.kpi-row{grid-template-columns:1fr 1fr}}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:16px;box-shadow:var(--shadow)}
+.kpi-n{font-size:24px;font-weight:500;color:var(--ink);letter-spacing:-.3px;line-height:1.12}
+.kpi-l{font-size:11px;color:var(--muted);margin-top:4px;font-weight:500}
+.kpi.warn{border-color:#fca5a5}
+#dash-kpis{grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:14px}
+#dash-kpis .kpi{border:0;border-radius:16px;padding:16px;min-height:104px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 10px 22px rgba(15,23,42,.08);overflow:hidden;position:relative}
+#dash-kpis .kpi:after{content:"";position:absolute;right:-24px;bottom:-24px;width:86px;height:86px;border-radius:50%;background:rgba(255,255,255,.18)}
+#dash-kpis .kpi-n{font-size:24px;font-weight:500;color:#fff;line-height:1.18;position:relative;z-index:1}
+#dash-kpis .kpi-l{font-size:12px;font-weight:500;color:rgba(255,255,255,.9);line-height:1.3;margin-top:10px;position:relative;z-index:1}
+#dash-kpis .kpi:nth-child(1){background:linear-gradient(135deg,#2563eb,#60a5fa)}
+#dash-kpis .kpi:nth-child(2){background:linear-gradient(135deg,#16a34a,#86efac)}
+#dash-kpis .kpi:nth-child(3){background:linear-gradient(135deg,#ea580c,#fdba74)}
+#dash-kpis .kpi:nth-child(4){background:linear-gradient(135deg,#7c3aed,#c4b5fd)}
+#dash-kpis .kpi:nth-child(5){background:linear-gradient(135deg,#0891b2,#67e8f9)}
+#dash-kpis .kpi:nth-child(6){background:linear-gradient(135deg,#0f766e,#5eead4)}
+#dash-kpis .kpi:nth-child(7){background:linear-gradient(135deg,#dc2626,#fca5a5)}
+#dash-kpis .kpi:nth-child(8){background:linear-gradient(135deg,#be123c,#fda4af)}
+.wrap{max-width:none;margin:0;padding:24px 28px;width:100%}
+.sec{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px;box-shadow:var(--shadow)}
+.sec-t{font-size:13px;font-weight:500;color:var(--ink);margin-bottom:12px;text-transform:uppercase;letter-spacing:.05em}
+.form-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.fg{flex:1;min-width:140px}
+.fg label{display:block;font-size:11px;color:var(--muted);margin-bottom:4px;font-weight:500}
+.mf{width:100%;background:#fff;border:1px solid var(--line);border-radius:8px;padding:9px 10px;color:var(--ink);font-size:13px}
+.mf:focus{outline:none;border-color:var(--orange)}
+.mb{background:var(--panel-2);border:1px solid var(--line);border-radius:11px;min-height:38px;padding:0 16px;font-size:13px;font-weight:500;color:var(--ink);transition:background var(--transition-fast),border-color var(--transition-fast),color var(--transition-fast),transform var(--transition-fast),box-shadow var(--transition-fast);cursor:pointer}
+.mb:hover{background:#eef2f6;transform:scale(1.06);box-shadow:var(--shadow)}
+.mb:active{transform:translateY(0) scale(.98)}
+.mb:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(37,99,235,.28)}
+.mb:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.mb.pri{background:var(--orange);border-color:var(--orange);color:#fff;font-weight:700;box-shadow:0 2px 8px rgba(37,99,235,.25)}
+.mb.pri:hover{background:var(--orange-2);border-color:var(--orange-2)}
+.mb.pri:active{background:#1E40AF;border-color:#1E40AF}
+.mb.grn{background:#dcfce7;border-color:#bbf7d0;color:#166534;font-weight:500}
+.mb.grn:hover{background:#c8f7d4}
+.mb.blu{background:#dbeafe;border-color:#bfdbfe;color:#1d4ed8;font-weight:500}
+.mb.blu:hover{background:#c8e0fd}
+.mb.danger{border-color:#f3c2c2;color:var(--danger);background:#fff}
+.mb.danger:hover{background:#fef2f2}
+.rtbl{width:100%;border-collapse:collapse;font-size:12px}
+.rtbl th{background:var(--panel-2);padding:8px 10px;text-align:left;color:var(--muted);font-size:10px;font-weight:500;text-transform:uppercase;white-space:nowrap}
+.rtbl td{padding:8px 10px;border-bottom:1px solid #eef1f6;color:var(--ink);white-space:nowrap}
+.rtbl-wrap{overflow-x:auto}
+.rpt-clickrow{cursor:pointer;transition:background .15s}
+.rpt-clickrow:hover td{background:#eff6ff}
+.badge{display:inline-block;padding:2px 8px;border-radius:5px;font-size:10px;font-weight:500}
+.bg{background:#dcfce7;color:#166534}.br{background:#fee2e2;color:#991b1b}.by{background:#fef3c7;color:#92400e}
+.subtabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.stb{padding:7px 14px;border-radius:8px;border:1px solid var(--line);background:var(--panel);font-size:12px;font-weight:500;color:var(--muted);transition:all .12s}
+.stb.on{background:#ffece0;border-color:#fbcfae;color:#c2410c;font-weight:500}
+#ac-reports{max-width:none}
+#ac-reports .subtabs{margin-bottom:8px;gap:5px}
+#ac-reports .stb{padding:6px 12px;border-radius:999px}
+#ac-reports>.form-row{margin-bottom:8px;align-items:end}
+#ac-reports>.form-row .fg{max-width:180px!important;min-width:160px}
+#ac-reports .rtab{margin-top:0}
+#ac-reports .rtbl th{padding:6px 9px}
+#ac-reports .rtbl td{padding:6px 9px}
+#ac-reports .empty{padding:18px}
+.mgmt-row{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:10px;border:1px solid #eef1f6;margin-bottom:6px;background:var(--panel-2);flex-wrap:wrap}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--green);color:#fff;padding:12px 22px;border-radius:10px;font-size:13px;font-weight:500;z-index:999;display:none}
+.loading-overlay{position:fixed;inset:0;background:var(--base);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:998}
+.loading-overlay.hide{display:none}
+.spinner{width:40px;height:40px;border:3px solid var(--line);border-top-color:var(--orange);border-radius:50%;animation:spin .7s linear infinite;margin-bottom:16px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.chart-box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px;box-shadow:var(--shadow)}
+.chart-box canvas{max-height:280px}
+.empty{text-align:center;padding:30px;color:#94a3b8;font-size:13px}
+.offline-pill{background:#fef3c7;color:#92400e;border-radius:7px;padding:4px 10px;font-size:11px;font-weight:500;display:none}
+.mobile-topbar,.drawer-scrim{display:none}
+.stock-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.stock-card{background:linear-gradient(180deg,#fff,#f8fafc);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:var(--shadow)}
+.stock-card.low{border-color:#fecaca;background:linear-gradient(180deg,#fff,#fff7f7)}
+.stock-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:14px}
+.stock-name{font-size:16px;font-weight:500;color:var(--ink)}
+.stock-project{font-size:12px;color:var(--muted);margin-top:2px}
+.stock-pill{border-radius:999px;padding:5px 9px;background:#dcfce7;color:#166534;font-size:11px;font-weight:500;white-space:nowrap}
+.stock-pill.low{background:#fee2e2;color:#991b1b}
+.stock-metrics{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:12px}
+.stock-metric{background:#fff;border:1px solid #edf1f5;border-radius:13px;padding:11px}
+.stock-metric span{display:block;color:var(--muted);font-size:11px;margin-bottom:5px}
+.stock-value{display:block;color:var(--ink);font-size:18px;font-weight:500;letter-spacing:-.2px}
+.stock-measure{background:#f8fafc;border:1px solid #edf1f5;border-radius:14px;padding:12px}
+.save-note{margin-top:10px;border-radius:10px;padding:10px 12px;font-size:13px;font-weight:500;display:none}
+.save-note.ok{display:block;background:#dcfce7;color:#166534;border:1px solid #bbf7d0}
+.save-note.warn{display:block;background:#fef3c7;color:#92400e;border:1px solid #fde68a}
+
+@media(max-width:760px){
+  body{font-size:15px;overflow-x:hidden}
+  .screen{min-height:100dvh}
+  #s-login.active,#s-suppick.active,#s-pin.active{align-items:flex-start;padding-top:18px}
+  .wrap-c{padding:18px 14px;width:100%;max-width:none}
+  .tt{font-size:22px}
+  .ss{margin-bottom:18px}
+  .cards{display:grid;grid-template-columns:1fr;gap:12px;width:100%}
+  .card{width:100%;padding:18px 16px;border-radius:16px;display:grid;grid-template-columns:44px 1fr;column-gap:12px;text-align:left;align-items:center;box-shadow:0 6px 18px rgba(15,23,42,.06)}
+  .card .ci{font-size:30px;margin:0;grid-row:1 / span 2}
+  .card .ct{font-size:16px;margin:0}
+  .card .cs{font-size:12px}
+  .sup-grid2{grid-template-columns:1fr 1fr;gap:8px}
+  .pin-wrap{padding:24px 18px;border-radius:14px}
+  .pin-pad{max-width:270px}
+  .pk{min-height:54px;padding:12px}
+
+  .topbar{padding:10px 12px}
+  #s-ophome .topbar .brand-text{font-size:14px}
+  #s-ophome .wrap-c{padding-top:18px}
+
+  .app-shell{display:block;min-height:100dvh}
+  .sidebar{position:fixed;left:0;top:0;bottom:0;width:min(86vw,310px);height:100dvh;z-index:220;transform:translateX(-105%);transition:transform .2s ease;box-shadow:18px 0 40px rgba(15,23,42,.18)}
+  body.drawer-open .sidebar,#s-app.drawer-open .sidebar{transform:translateX(0)!important}
+  .drawer-scrim{position:fixed;inset:0;background:rgba(15,23,42,.42);z-index:210}
+  body.drawer-open .drawer-scrim,#s-app.drawer-open .drawer-scrim{display:block}
+  html.embedded .sidebar{display:flex}
+  .main-area{display:block;min-width:0;width:100%}
+  .main-topbar{display:none}
+  html.embedded .main-topbar{display:none}
+  .mobile-topbar{display:flex;position:sticky;top:0;z-index:150;background:#fff;border-bottom:1px solid var(--line);padding:10px 12px;align-items:center;gap:8px;min-height:58px}
+  .mobile-icon-btn{width:40px;height:40px;border-radius:11px;border:1px solid var(--line);background:var(--panel-2);font-size:18px;font-weight:900;color:var(--ink);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .mobile-title{flex:1;min-width:0}
+  .mobile-title strong{display:block;font-size:14px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mobile-title span{display:block;font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .wrap{padding:12px;width:100%;max-width:none}
+  .ac{max-width:none;width:100%}
+  .kpi-row{grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+  .kpi{padding:12px;border-radius:11px}
+  .kpi-n{font-size:20px}
+  #dash-kpis{grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+  #dash-kpis .kpi{min-height:96px;padding:14px}
+  #dash-kpis .kpi-n{font-size:20px}
+  #dash-kpis .kpi-l{font-size:11.5px;margin-top:8px}
+  .sec,.chart-box{border-radius:12px;padding:12px;margin-bottom:12px;box-shadow:0 4px 14px rgba(15,23,42,.05)}
+  .sec-t{font-size:12px;margin-bottom:10px}
+  .form-row{display:grid;grid-template-columns:1fr;gap:9px;margin-bottom:9px}
+  .fg{min-width:0;width:100%}
+  .mf{min-height:44px;font-size:15px;border-radius:10px;padding:10px 11px}
+  .mb,.stb,.logout-btn,.side-btn{min-height:42px;border-radius:10px;font-size:14px}
+  #ac-issue .sec:nth-of-type(2)>.mb{width:100%;margin:6px 0 0!important}
+  .issue-machine-card{padding:10px!important}
+  .issue-machine-card .form-row{gap:8px}
+  .issue-machine-card .fg label{font-size:12px}
+  .stock-grid{grid-template-columns:1fr;gap:12px}
+  .stock-card{border-radius:16px;padding:14px}
+  .stock-metrics{grid-template-columns:1fr 1fr}
+  .stock-metric strong{font-size:17px}
+  .rtbl-wrap{margin:0 -12px;padding:0 12px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .rtbl{font-size:12px;min-width:620px}
+  .subtabs{display:flex;overflow-x:auto;flex-wrap:nowrap;padding-bottom:4px}
+  .stb{white-space:nowrap;flex:0 0 auto}
+  #ac-reports .subtabs{margin-bottom:6px}
+  #ac-reports>.form-row{margin-bottom:6px}
+  #ac-reports>.form-row .fg{max-width:none!important;min-width:0}
+  #ac-reports .rtbl th,#ac-reports .rtbl td{padding:6px 8px}
+  .mgmt-row{display:grid;grid-template-columns:1fr;align-items:stretch}
+  .toast{left:12px;right:12px;bottom:14px;transform:none;text-align:center}
+  .chart-box canvas{max-height:220px}
+  .alert-banner{padding:12px;align-items:flex-start}
+  .sidebar-brand{padding-top:16px}
+  .side-nav{padding-bottom:8px}
+  .nav-item{min-height:44px;font-size:14px}
+}
+
+@media(max-width:390px){
+  .sup-grid2,.kpi-row{grid-template-columns:1fr}
+  #dash-kpis{grid-template-columns:1fr}
+  .mobile-icon-btn{width:38px;height:38px}
+  .wrap{padding:10px}
+  .sec,.chart-box{padding:10px}
+}
+</style>
+</head>
+<body>
+<script>if(window.self!==window.top || /(^|[?&])embed=1/.test(location.search)){document.documentElement.classList.add('embedded');}</script>
+
+<div class="loading-overlay" id="loading"><div class="spinner"></div><div style="color:#6b7280;font-size:13px">Loading Fuel Management…</div></div>
+<div class="toast" id="toast"></div>
+
+<!-- LOGIN -->
+<div id="s-login" class="screen active">
+  <div class="wrap-c">
+    <div class="logo" style="margin:0 auto 16px">F</div>
+    <div class="tt">TARC Fuel Management</div>
+    <div class="ss">Select your role to continue</div>
+    <div class="cards">
+      <div class="card" onclick="selectRole('admin')"><div class="ci">A</div><div class="ct">Admin</div><div class="cs">Full access</div></div>
+      <div class="card" onclick="selectRole('operator')"><div class="ci">F</div><div class="ct">Fuel Operator</div><div class="cs">Pervaiz - Purchase & Issue</div></div>
+      <div class="card" onclick="selectRole('supervisor')"><div class="ci">S</div><div class="ct">Supervisor</div><div class="cs">View only</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- SUPERVISOR PICK -->
+<div id="s-suppick" class="screen">
+  <div class="wrap-c">
+    <button class="back-link" onclick="goTo('s-login')">← Back</button>
+    <div class="tt" style="font-size:18px">Select your name</div>
+    <div class="sup-grid2" id="sup-grid2"></div>
+  </div>
+</div>
+
+<!-- PIN -->
+<div id="s-pin" class="screen">
+  <div class="wrap-c">
+    <button class="back-link" onclick="goTo('s-login')" style="text-align:left">← Back</button>
+    <div class="pin-wrap">
+      <div class="pin-icon" id="pin-icon">🔒</div>
+      <div class="pin-title" id="pin-title">Enter PIN</div>
+      <div class="pin-sub" id="pin-sub">4-digit PIN</div>
+      <div class="dots"><div class="dot" id="d0"></div><div class="dot" id="d1"></div><div class="dot" id="d2"></div><div class="dot" id="d3"></div></div>
+      <div class="pin-pad">
+        <button class="pk" onclick="pinKey('1')">1</button><button class="pk" onclick="pinKey('2')">2</button><button class="pk" onclick="pinKey('3')">3</button>
+        <button class="pk" onclick="pinKey('4')">4</button><button class="pk" onclick="pinKey('5')">5</button><button class="pk" onclick="pinKey('6')">6</button>
+        <button class="pk" onclick="pinKey('7')">7</button><button class="pk" onclick="pinKey('8')">8</button><button class="pk" onclick="pinKey('9')">9</button>
+        <button class="pk" onclick="pinKey('0')">0</button><button class="pk del" onclick="pinDel()">⌫</button><div></div>
+      </div>
+      <div class="pin-err" id="pin-err"></div>
+    </div>
+  </div>
+</div>
+
+<!-- OPERATOR HOME (4 cards) -->
+<div id="s-ophome" class="screen">
+  <div class="topbar">
+    <div class="brand">
+      <div class="logo">F</div>
+      <div><div class="brand-text">TARC Fuel Management</div><div class="brand-sub" id="op-who-am-i"></div></div>
+    </div>
+    <button class="logout-btn" onclick="logout()">Logout</button>
+  </div>
+  <div class="wrap-c" style="padding-top:48px">
+    <div class="tt" style="font-size:18px">Choose a section</div>
+    <div class="cards">
+      <div class="card" onclick="openOpTab('purchase')"><div class="ci">P</div><div class="ct">Purchase</div><div class="cs">Record a fuel purchase</div></div>
+      <div class="card" onclick="openOpTab('issue')"><div class="ci">I</div><div class="ct">Issue</div><div class="cs">Issue fuel to machines</div></div>
+      <div class="card" onclick="openOpTab('stock')"><div class="ci">S</div><div class="ct">Stock</div><div class="cs">Tanker balances</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="s-app" class="screen">
+  <div class="drawer-scrim" onclick="closeMobileDrawer()"></div>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="logo">F</div>
+        <div><div class="brand-text">TARC Fuel</div><div class="brand-sub" id="who-am-i"></div></div>
+      </div>
+      <nav class="side-nav" id="side-nav"></nav>
+      <div class="sidebar-foot">
+        <div class="offline-pill" id="offline-pill">OFFLINE — queued</div>
+        <button class="side-btn" id="op-home-btn" style="display:none" onclick="showOperatorHome()">🏠 Home</button>
+        <button class="side-btn" id="back-to-admin-btn" style="display:none" onclick="window.location.href='TARC_Admin_Firebase.html'">← Back to Admin</button>
+        <button class="side-btn danger" onclick="logout()">Logout</button>
+      </div>
+    </aside>
+    <main class="main-area">
+      <div class="mobile-topbar">
+        <button class="mobile-icon-btn" onclick="mobileBack()" aria-label="Back">‹</button>
+        <div class="mobile-title"><strong id="mobile-page-title">Fuel Management</strong><span id="mobile-page-sub">Ready</span></div>
+        <button class="mobile-icon-btn" onclick="openMobileDrawer()" aria-label="Menu">☰</button>
+      </div>
+      <div class="main-topbar"><div class="breadcrumb" id="fuel-breadcrumb"></div></div>
+      <div class="wrap">
+
+  <!-- DASHBOARD -->
+  <div class="ac" id="ac-dash">
+    <div id="dash-alerts"></div>
+    <div class="kpi-row" id="dash-kpis"></div>
+    <div class="sec"><div class="sec-t">Top Fuel Consuming Machines (This Month)</div><div class="rtbl-wrap"><table class="rtbl" id="top-mach"></table></div></div>
+    <div class="sec"><div class="sec-t">Top Fuel Consuming Projects (This Month)</div><div class="rtbl-wrap"><table class="rtbl" id="top-proj"></table></div></div>
+  </div>
+
+  <!-- PURCHASE -->
+  <div class="ac" id="ac-purchase">
+    <div class="sec">
+      <div class="sec-t">New Fuel Purchase</div>
+      <div class="form-row">
+        <div class="fg"><label>Supplier</label><input class="mf" id="p-supplier" list="supplier-list"><datalist id="supplier-list"></datalist></div>
+        <div class="fg"><label>Invoice Number</label><input class="mf" id="p-invoice"></div>
+        <div class="fg"><label>Invoice Date</label><input type="date" class="mf" id="p-invdate"></div>
+      </div>
+      <div class="form-row">
+        <div class="fg"><label>Fuel Type</label><select class="mf" id="p-fueltype"></select></div>
+        <div class="fg"><label>Tanker</label><select class="mf" id="p-tanker"></select></div>
+        <div class="fg"><label>Gallons Purchased (IG)</label><input type="number" step="0.01" class="mf" id="p-gallons" oninput="calcPurchaseTotal()"></div>
+      </div>
+      <div class="form-row">
+        <div class="fg"><label>Rate per Gallon</label><input type="number" step="0.01" class="mf" id="p-rate" oninput="calcPurchaseTotal()"></div>
+        <div class="fg"><label>Subtotal</label><input type="number" step="0.01" class="mf" id="p-total" readonly></div>
+        <div class="fg"><label>VAT 5%</label><input type="number" step="0.01" class="mf" id="p-vat" readonly></div>
+        <div class="fg"><label>Net Total</label><input type="number" step="0.01" class="mf" id="p-nettotal" readonly></div>
+      </div>
+      <div class="form-row">
+        <div class="fg"><label>Bill Photo</label><input type="file" accept="image/*" capture="environment" class="mf" id="p-photo"></div>
+        <div class="fg" style="flex:2"><label>Remarks</label><input class="mf" id="p-remarks"></div>
+      </div>
+      <button class="mb pri" id="purchase-save-btn" onclick="savePurchase()">Save Purchase</button>
+      <div id="purchase-msg" class="save-note"></div>
+    </div>
+  </div>
+
+  <!-- ISSUE -->
+  <div class="ac" id="ac-issue">
+    <div class="sec">
+      <div class="sec-t">Issue Fuel — Project & Tanker</div>
+      <div class="form-row">
+        <div class="fg"><label>Date</label><input type="date" class="mf" id="i-date"></div>
+        <div class="fg" style="flex:2"><label>Project</label><select class="mf" id="i-project"></select></div>
+        <div class="fg"><label>Tanker</label><select class="mf" id="i-tanker"></select></div>
+      </div>
+      <div class="form-row">
+        <div class="fg"><label>Received By (Name)</label><input class="mf" id="i-recv-name" placeholder="Receiver's name"></div>
+        <div class="fg"><label>Mobile Number</label><input class="mf" id="i-recv-mobile" placeholder="e.g. 9715xxxxxxx"></div>
+      </div>
+    </div>
+    <div class="sec">
+      <div class="sec-t">Machines</div>
+      <div id="i-machine-rows"></div>
+      <datalist id="all-plates-list"></datalist>
+      <button class="mb" onclick="addIssueRow()">+ Add Another Machine</button>
+      <button class="mb" onclick="showQrInfo()">📷 Scan QR (coming soon)</button>
+      <button class="mb pri" onclick="saveIssue()" style="margin-left:8px">Save All Issues</button>
+      <div id="issue-msg" style="margin-top:8px;font-size:12px;color:#16a34a"></div>
+    </div>
+  </div>
+
+  <!-- STOCK -->
+  <div class="ac" id="ac-stock">
+    <div id="stock-cards"></div>
+  </div>
+
+  <!-- REPORTS -->
+  <div class="ac" id="ac-reports">
+    <div class="subtabs">
+      <button class="stb on" data-rtab="project" onclick="showRTab('project')">Project Report</button>
+      <button class="stb" data-rtab="machine" onclick="showRTab('machine')">Machine Report</button>
+      <button class="stb" data-rtab="supplier" onclick="showRTab('supplier')">Supplier Report</button>
+      <button class="stb" data-rtab="ledger" onclick="showRTab('ledger')">Fuel Ledger</button>
+    </div>
+    <div class="form-row" style="flex-wrap:wrap;gap:10px;align-items:end">
+      <div class="fg" style="max-width:160px"><label>From</label><input type="date" class="mf" id="rpt-from" onchange="renderReports()"></div>
+      <div class="fg" style="max-width:160px"><label>To</label><input type="date" class="mf" id="rpt-to" onchange="renderReports()"></div>
+      <div class="fg" style="max-width:180px"><label>Project</label><select class="mf" id="rpt-filter-project" onchange="renderReports()"><option value="">All Projects</option></select></div>
+      <div class="fg" style="max-width:180px"><label>Machine</label><select class="mf" id="rpt-filter-machine" onchange="renderReports()"><option value="">All Machines</option></select></div>
+      <div class="fg" style="max-width:180px"><label>Supplier</label><select class="mf" id="rpt-filter-supplier" onchange="renderReports()"><option value="">All Suppliers</option></select></div>
+      <div class="fg" style="max-width:150px"><label>Owned / Rental</label><select class="mf" id="rpt-filter-ownership" onchange="renderReports()"><option value="">All</option><option value="TRC">Owned</option><option value="Rental">Rental</option></select></div>
+      <div class="fg" style="max-width:none">
+        <label>&nbsp;</label>
+        <div style="display:flex;gap:8px">
+          <button class="mb" onclick="clearReportFilters()">Clear</button>
+          <button class="mb pri" onclick="exportReportExcel()">⬇ Export Excel</button>
+          <button class="mb pri" onclick="printReport()">🖨 Print</button>
+        </div>
+      </div>
+    </div>
+    <div id="rtab-project" class="rtab">
+      <div class="form-row"><div class="fg"><label>Search</label><input class="mf" id="rpt-search-project" oninput="filterReportTable('project')" placeholder="Search project…"></div></div>
+      <div id="rtab-project-table"></div>
+    </div>
+    <div id="rtab-machine" class="rtab" style="display:none">
+      <div class="form-row"><div class="fg"><label>Search</label><input class="mf" id="rpt-search-machine" oninput="filterReportTable('machine')" placeholder="Search machine, plate, project…"></div></div>
+      <div id="rtab-machine-table"></div>
+    </div>
+    <div id="rtab-supplier" class="rtab" style="display:none">
+      <div class="form-row"><div class="fg"><label>Search</label><input class="mf" id="rpt-search-supplier" oninput="filterReportTable('supplier')" placeholder="Search supplier…"></div></div>
+      <div id="rtab-supplier-table"></div>
+    </div>
+    <div id="rtab-ledger" class="rtab" style="display:none">
+      <div class="form-row">
+        <div class="fg"><label>Search</label><input class="mf" id="ledger-search" oninput="renderLedger()" placeholder="date, supplier, machine, plate, project..."></div>
+      </div>
+      <div id="ledger-out"></div>
+    </div>
+  </div>
+
+  <!-- ANALYTICS -->
+  <div class="ac" id="ac-analytics">
+    <div class="chart-box"><div class="sec-t">Monthly Fuel Trend</div><canvas id="ch-trend"></canvas></div>
+    <div class="chart-box"><div class="sec-t">Fuel Cost by Project</div><canvas id="ch-projcost"></canvas></div>
+    <div class="chart-box"><div class="sec-t">Fuel Cost by Machine</div><canvas id="ch-machcost"></canvas></div>
+    <div class="chart-box"><div class="sec-t">Fuel Purchase by Supplier</div><canvas id="ch-supplier"></canvas></div>
+    <div class="chart-box"><div class="sec-t">Monthly Gallons Consumed</div><canvas id="ch-gallons"></canvas></div>
+  </div>
+
+  <!-- SETTINGS (admin only) -->
+  <div class="ac" id="ac-settings">
+    <div class="subtabs">
+      <button class="stb on" data-stab="tankers" onclick="showSTab('tankers')">Tankers</button>
+      <button class="stb" data-stab="suppliers" onclick="showSTab('suppliers')">Suppliers</button>
+      <button class="stb" data-stab="machines" onclick="showSTab('machines')">Machine Expected Consumption</button>
+      <button class="stb" data-stab="operator" onclick="showSTab('operator')">Operator PIN</button>
+      <button class="stb" data-stab="adminpin" onclick="showSTab('adminpin')">Admin PIN</button>
+    </div>
+    <div id="stab-tankers" class="stab"></div>
+    <div id="stab-suppliers" class="stab" style="display:none"></div>
+    <div id="stab-machines" class="stab" style="display:none"></div>
+    <div id="stab-operator" class="stab" style="display:none"></div>
+    <div id="stab-adminpin" class="stab" style="display:none"></div>
+  </div>
+
+  <!-- AUDIT -->
+  <div class="ac" id="ac-audit">
+    <div class="form-row"><div class="fg"><label>Search</label><input class="mf" id="audit-search" oninput="renderAudit()"></div></div>
+    <div class="rtbl-wrap"><table class="rtbl" id="audit-tbl"></table></div>
+  </div>
+
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- Report drill-down modal (Project → Machines → Date-wise) -->
+<div id="rpt-modal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,.6);z-index:9999;align-items:center;justify-content:center;padding:20px">
+  <div style="background:#fff;border-radius:14px;max-width:720px;width:100%;max-height:85vh;overflow:auto;box-shadow:0 24px 70px rgba(0,0,0,.35)">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--line)">
+      <div style="display:flex;align-items:center;gap:10px">
+        <button class="mb" id="rpt-modal-back" style="display:none" onclick="rptModalBack()">← Back</button>
+        <div style="font-size:15px;font-weight:800;color:var(--ink)" id="rpt-modal-title"></div>
+      </div>
+      <button class="mb" onclick="closeRptModal()">✕</button>
+    </div>
+    <div style="padding:16px 20px" id="rpt-modal-body"></div>
+  </div>
+</div>
+
+<!-- Delivery Note modal -->
+<div id="dn-modal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,.65);z-index:10000;align-items:center;justify-content:center;padding:20px">
+  <div style="background:#fff;border-radius:14px;max-width:460px;width:100%;max-height:90vh;overflow:auto;box-shadow:0 24px 70px rgba(0,0,0,.4)">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--line)">
+      <div style="font-size:15px;font-weight:800;color:var(--ink)">🧾 Fuel Delivery Note</div>
+      <button class="mb" onclick="closeDeliveryNote()">✕</button>
+    </div>
+    <div style="padding:16px 20px">
+      <img id="dn-modal-img" style="width:100%;border:1px solid var(--line);border-radius:8px;margin-bottom:14px">
+      <div class="fg" style="margin-bottom:12px"><label>WhatsApp Number (with country code, no +)</label><input class="mf" id="dn-mobile-input" placeholder="e.g. 9715xxxxxxx"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="mb" onclick="downloadDeliveryNote()">⬇ Download</button>
+        <button class="mb pri" onclick="sendDeliveryNoteWhatsapp()" style="background:#25D366;border-color:#25D366">💬 Send via WhatsApp</button>
+      </div>
+      <div style="font-size:11px;color:var(--muted);margin-top:10px" id="dn-hint">This downloads the note image and opens WhatsApp directly to that number's chat, ready to send. WhatsApp doesn't allow any website to auto-attach a file, so tap 📎 once inside the chat to attach the image that was just downloaded — then hit Send.</div>
+    </div>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
+<script>
+firebase.initializeApp({
+  apiKey: "AIzaSyARjDSTlZH4zNTyNoFoRg_CYXvL52rekVk",
+  authDomain: "dpr-tarc.firebaseapp.com",
+  projectId: "dpr-tarc",
+  storageBucket: "dpr-tarc.firebasestorage.app",
+  messagingSenderId: "532864783365",
+  appId: "1:532864783365:web:b586e477ff901c3d14786c"
+});
+var db = firebase.firestore();
+var GAL_TO_L = 4.54609;
+
+var adminPin='0000', sups=[], machs=[], projs=[];
+var fuelSettings={operatorName:'Pervaiz',operatorPin:'7766',tankers:[],suppliers:[],fuelTypes:['Diesel','Petrol'],machineExpected:{}};
+var purchases=[], issues=[], auditLog=[];
+var purchaseSaving=false;
+var pinBuf='', pinMode=null, pickedSup=null;
+var curUser=null, curRole=null;
+var charts={};
+
+function todayStr(){return new Date().toISOString().split('T')[0];}
+function thisMonthStr(){return todayStr().slice(0,7);}
+function toast(msg){var t=document.getElementById('toast');t.textContent=msg;t.style.display='block';setTimeout(function(){t.style.display='none';},2200);}
+function escHtml(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function goTo(id){document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('active');});document.getElementById(id).classList.add('active');}
+function fmtMoney(n){return (n||0).toFixed(2);}
+function fmtGal(n){return (n||0).toFixed(2);}
+
+// ───── INIT ─────
+async function init(){
+  try{
+    var docs = await Promise.all([
+      db.collection('config').doc('settings').get(),
+      db.collection('config').doc('fuel_settings').get(),
+      db.collection('config').doc('supervisors').get(),
+      db.collection('config').doc('machines').get(),
+      db.collection('config').doc('projects').get()
+    ]);
+    adminPin = docs[0].exists ? (docs[0].data().adminPin||'0000') : '0000';
+    if(docs[1].exists){
+      var fs=docs[1].data();
+      fuelSettings.operatorName=fs.operatorName||'Pervaiz';
+      fuelSettings.operatorPin=fs.operatorPin||'7766';
+      fuelSettings.tankers=fs.tankers||[];
+      fuelSettings.suppliers=fs.suppliers||[];
+      fuelSettings.fuelTypes=fs.fuelTypes||['Diesel','Petrol'];
+      fuelSettings.machineExpected=fs.machineExpected||{};
+    } else {
+      fuelSettings.tankers=[{id:'TK-01',name:'Main Tanker',project:'Yard',capacity:5000,minLevel:500,opening:0,measuredBalance:null,measuredAt:null}];
+      await db.collection('config').doc('fuel_settings').set(fuelSettings);
+    }
+    sups = docs[2].exists ? docs[2].data().list : [];
+    machs = docs[3].exists ? docs[3].data().list : [];
+    projs = docs[4].exists ? docs[4].data().list : [];
+
+    db.collection('fuel_purchases').orderBy('date','desc').onSnapshot(function(snap){
+      purchases = snap.docs.map(function(d){return Object.assign({id:d.id},d.data());});
+      renderAll();
+    });
+    db.collection('fuel_issues').orderBy('date','desc').onSnapshot(function(snap){
+      issues = snap.docs.map(function(d){return Object.assign({id:d.id},d.data());});
+      renderAll();
+    });
+    db.collection('fuel_audit').orderBy('createdAt','desc').limit(500).onSnapshot(function(snap){
+      auditLog = snap.docs.map(function(d){return Object.assign({id:d.id},d.data());});
+      renderAudit();
+    });
+
+    renderSupPick();
+    renderFuelSideNav();
+    populateSelects();
+    resetIssueRows();
+    document.getElementById('loading').classList.add('hide');
+    if(sessionStorage.getItem('tarc_fuel_admin')==='1'){
+      curUser='Admin'; curRole='admin';
+      document.getElementById('who-am-i').textContent='Admin · Admin';
+      applyRoleVisibility();
+      goTo('s-app');
+      applyFuelHash();
+    }
+  }catch(e){
+    console.error(e);
+    document.getElementById('loading').innerHTML='<div style="color:#ef4444;text-align:center;padding:20px">⚠ Connection failed. Check internet.</div>';
+  }
+  flushQueue();
+}
+window.addEventListener('online',function(){document.getElementById('offline-pill').style.display='none';flushQueue();});
+window.addEventListener('offline',function(){document.getElementById('offline-pill').style.display='inline-block';});
+function applyFuelHash(){
+  var valid=['dash','purchase','issue','stock','reports','analytics','settings','audit'];
+  var hash=(location.hash||'').replace('#','');
+  showTab(valid.indexOf(hash)>=0 ? hash : 'dash');
+}
+window.addEventListener('hashchange',function(){
+  if(document.getElementById('s-app').classList.contains('active') && curRole==='admin') applyFuelHash();
+});
+init();
+
+// ───── LOGIN / PIN ─────
+function selectRole(role){
+  pinMode=role;
+  if(role==='supervisor'){ goTo('s-suppick'); return; }
+  document.getElementById('pin-title').textContent = role==='admin' ? 'Admin Login' : (fuelSettings.operatorName+' — Fuel Operator');
+  document.getElementById('pin-icon').textContent = role==='admin' ? '⚙' : '⛽';
+  pinBuf=''; updDots(0); document.getElementById('pin-err').textContent='';
+  goTo('s-pin');
+}
+window.selectRole=selectRole;
+function renderSupPick(){
+  var html = sups.map(function(s){
+    return '<div class="scard2" onclick="pickSup(\''+s.id+'\')"><div class="scard2-nm">'+s.name+'</div><div class="scard2-rl">'+(s.role||'')+'</div></div>';
+  }).join('');
+  document.getElementById('sup-grid2').innerHTML = html || '<div class="empty">No supervisors found</div>';
+}
+function pickSup(id){
+  pickedSup = sups.find(function(s){return s.id===id;});
+  if(!pickedSup) return;
+  document.getElementById('pin-title').textContent = pickedSup.name+' — Supervisor';
+  document.getElementById('pin-icon').textContent='👁';
+  pinBuf=''; updDots(0); document.getElementById('pin-err').textContent='';
+  goTo('s-pin');
+}
+window.pickSup=pickSup;
+function pinKey(k){if(pinBuf.length>=4)return;pinBuf+=k;updDots(pinBuf.length);if(pinBuf.length===4)setTimeout(checkPin,150);}
+function pinDel(){if(pinBuf.length>0){pinBuf=pinBuf.slice(0,-1);updDots(pinBuf.length);}}
+function updDots(n){for(var i=0;i<4;i++)document.getElementById('d'+i).classList.toggle('on',i<n);}
+window.pinKey=pinKey; window.pinDel=pinDel;
+function checkPin(){
+  var ok=false, name='';
+  if(pinMode==='admin'){ ok = pinBuf===adminPin; name='Admin'; }
+  else if(pinMode==='operator'){ ok = pinBuf===fuelSettings.operatorPin; name=fuelSettings.operatorName; }
+  else if(pinMode==='supervisor' && pickedSup){ ok = pinBuf===pickedSup.pin; name=pickedSup.name; }
+  if(ok){
+    curUser=name; curRole=pinMode;
+    if(pinMode==='admin') sessionStorage.setItem('tarc_fuel_admin','1');
+    document.getElementById('who-am-i').textContent = name+' · '+(pinMode==='admin'?'Admin':pinMode==='operator'?'Fuel Operator':'Supervisor (View Only)');
+    document.getElementById('op-who-am-i').textContent = document.getElementById('who-am-i').textContent;
+    applyRoleVisibility();
+    if(pinMode==='operator'){ showOperatorHome(); } else { goTo('s-app'); applyFuelHash(); }
+  } else {
+    document.getElementById('pin-err').textContent='Wrong PIN.';
+    pinBuf=''; updDots(0);
+  }
+}
+function logout(){ sessionStorage.removeItem('tarc_fuel_admin'); curUser=null; curRole=null; goTo('s-login'); }
+window.logout=logout;
+
+function openMobileDrawer(){ document.body.classList.add('drawer-open'); var app=document.getElementById('s-app'); if(app) app.classList.add('drawer-open'); }
+function closeMobileDrawer(){ document.body.classList.remove('drawer-open'); var app=document.getElementById('s-app'); if(app) app.classList.remove('drawer-open'); }
+function mobileBack(){
+  closeMobileDrawer();
+  var active=document.querySelector('.nav-item.on');
+  var tab=active?active.dataset.tab:'';
+  if(curRole==='operator' && tab!=='dash'){ showOperatorHome(); return; }
+  if(tab && tab!=='dash'){ showTab('dash'); return; }
+  if(curRole==='operator'){ showOperatorHome(); return; }
+  logout();
+}
+window.openMobileDrawer=openMobileDrawer;
+window.closeMobileDrawer=closeMobileDrawer;
+window.mobileBack=mobileBack;
+
+// Sidebar grouped to match standard UAE site-operations structure:
+// Overview → Fuel Operations (purchase/issue/stock) → Reports & Analytics → Administration.
+const FUEL_SECTIONS={
+  overview:{label:'Overview',icon:'📊',items:[['dash','📊','Dashboard']]},
+  ops:{label:'Fuel Operations',icon:'⛽',items:[['purchase','🛢','Purchase'],['issue','⛽','Issue'],['stock','🛢','Stock']]},
+  reports:{label:'Reports & Analytics',icon:'📑',items:[['reports','📑','Reports'],['analytics','📈','Analytics']]},
+  admin:{label:'Administration',icon:'⚙',items:[['settings','⚙','Settings'],['audit','🧾','Audit Log']]}
+};
+function renderFuelSideNav(){
+  document.getElementById('side-nav').innerHTML = Object.keys(FUEL_SECTIONS).map(function(key){
+    var sec=FUEL_SECTIONS[key];
+    return '<div class="nav-group"><div class="nav-group-label">'+sec.label+'</div>'+
+      sec.items.map(function(it){return '<button class="nav-item" data-tab="'+it[0]+'" onclick="showTab(\''+it[0]+'\')">'+it[2]+'</button>';}).join('')+
+    '</div>';
+  }).join('');
+}
+function breadcrumbForFuel(t){
+  for(var key in FUEL_SECTIONS){
+    var item=FUEL_SECTIONS[key].items.find(function(it){return it[0]===t;});
+    if(item) return FUEL_SECTIONS[key].label+' <span>›</span> <b>'+item[2]+'</b>';
+  }
+  return '';
+}
+function applyRoleVisibility(){
+  var perms = {
+    admin: ['dash','purchase','issue','stock','reports','analytics','settings','audit'],
+    operator: ['dash','purchase','issue','stock'],
+    supervisor: ['dash','reports','analytics']
+  };
+  var allowed = perms[curRole]||[];
+  document.querySelectorAll('.nav-item').forEach(function(btn){
+    btn.style.display = allowed.indexOf(btn.dataset.tab)>=0 ? '' : 'none';
+  });
+  document.getElementById('back-to-admin-btn').style.display = curRole==='admin' ? '' : 'none';
+  document.getElementById('op-home-btn').style.display = curRole==='operator' ? '' : 'none';
+}
+function showOperatorHome(){ goTo('s-ophome'); }
+window.showOperatorHome=showOperatorHome;
+function openOpTab(name){ goTo('s-app'); showTab(name); }
+window.openOpTab=openOpTab;
+
+// ───── TABS ─────
+function showTab(name){
+  document.querySelectorAll('.nav-item').forEach(function(b){b.classList.toggle('on',b.dataset.tab===name);});
+  document.querySelectorAll('.ac').forEach(function(a){a.classList.remove('on');});
+  document.getElementById('ac-'+name).classList.add('on');
+  var crumb=breadcrumbForFuel(name);
+  document.getElementById('fuel-breadcrumb').innerHTML=crumb;
+  var active=document.querySelector('.nav-item[data-tab="'+name+'"]');
+  var title=active?active.textContent.trim():'Fuel Management';
+  var titleEl=document.getElementById('mobile-page-title');
+  var subEl=document.getElementById('mobile-page-sub');
+  if(titleEl) titleEl.textContent=title;
+  if(subEl) subEl.textContent=(curUser||'')+(curRole?' · '+curRole:'');
+  closeMobileDrawer();
+  if(name==='dash') renderDashboard();
+  if(name==='stock') renderStock();
+  if(name==='reports') renderReports();
+  if(name==='analytics') renderAnalytics();
+  if(name==='settings') renderSettings();
+  if(name==='audit') renderAudit();
+}
+window.showTab=showTab;
+function renderAll(){
+  var active = document.querySelector('.nav-item.on');
+  if(active) showTab(active.dataset.tab);
+}
+
+// ───── SELECTS ─────
+function populateSelects(){
+  document.getElementById('supplier-list').innerHTML = fuelSettings.suppliers.map(function(s){return '<option value="'+s+'">';}).join('');
+  ['p-fueltype'].forEach(function(id){
+    document.getElementById(id).innerHTML = fuelSettings.fuelTypes.map(function(f){return '<option>'+f+'</option>';}).join('');
+  });
+  ['p-tanker','i-tanker'].forEach(function(id){
+    document.getElementById(id).innerHTML = fuelSettings.tankers.map(function(t){return '<option value="'+t.id+'">'+t.name+'</option>';}).join('');
+  });
+  document.getElementById('i-project').innerHTML = projs.map(function(p){return '<option value="'+p+'">'+p+'</option>';}).join('');
+  var plateList=document.getElementById('all-plates-list');
+  if(plateList) plateList.innerHTML = machs.filter(function(m){return m.plate;}).map(function(m){return '<option value="'+m.plate+'">'+m.name+'</option>';}).join('');
+  document.getElementById('p-invdate').value = todayStr();
+  document.getElementById('i-date').value = todayStr();
+  document.getElementById('rpt-from').value = _rptDefaultFrom();
+}
+
+// ───── ISSUE: multi-machine rows ─────
+var issueRows=[];
+var issueRowSeq=0;
+function machineOptionsHtml(selId){
+  return '<option value="">— Select Machine —</option>'+machs.map(function(m){return '<option value="'+m.id+'"'+(m.id===selId?' selected':'')+'>'+m.name+' ('+m.plate+')</option>';}).join('');
+}
+function syncIssueRowsFromDom(){
+  issueRows.forEach(function(r){
+    var machEl=document.getElementById('i-machine-'+r.rid);
+    if(!machEl) return;
+    r.machineId=machEl.value;
+    r.machtype=document.getElementById('i-machtype-'+r.rid).value;
+    r.plate=document.getElementById('i-plate-'+r.rid).value;
+    r.machineName=document.getElementById('i-machname-'+r.rid).value;
+    r.gallons=document.getElementById('i-gallons-'+r.rid).value;
+  });
+}
+function resetIssueRows(){ issueRows=[{rid:++issueRowSeq}]; renderIssueRows(); }
+function addIssueRow(){ syncIssueRowsFromDom(); issueRows.push({rid:++issueRowSeq}); renderIssueRows(); }
+window.addIssueRow=addIssueRow;
+function removeIssueRow(rid){
+  if(issueRows.length<=1) return;
+  syncIssueRowsFromDom();
+  issueRows=issueRows.filter(function(r){return r.rid!==rid;});
+  renderIssueRows();
+}
+window.removeIssueRow=removeIssueRow;
+function renderIssueRows(){
+  document.getElementById('i-machine-rows').innerHTML = issueRows.map(function(r){
+    var selected=machs.find(function(m){return m.id===r.machineId;});
+    var displayName=selected ? selected.name : (r.machineName||'');
+    return '<div class="sec issue-machine-card" style="background:#f8fafc;margin-bottom:10px">'+
+      '<div class="form-row">'+
+        '<div class="fg" style="flex:2"><label>Machine</label><select class="mf" id="i-machine-'+r.rid+'" onchange="onMachinePick('+r.rid+')">'+machineOptionsHtml(r.machineId)+'</select></div>'+
+        '<div class="fg"><label>Machine Type</label><select class="mf" id="i-machtype-'+r.rid+'"><option'+(r.machtype==='TRC'?' selected':'')+'>TRC</option><option'+(r.machtype==='Rental'?' selected':'')+'>Rental</option></select></div>'+
+        '<div class="fg"><label>Plate Number</label><input class="mf" id="i-plate-'+r.rid+'" list="all-plates-list" autocomplete="off" placeholder="Type plate to find machine" value="'+(r.plate||'')+'" oninput="onPlateInput('+r.rid+')"></div>'+
+        '<div class="fg" style="flex:2"><label>Machine Name</label><input class="mf" id="i-machname-'+r.rid+'" value="'+escHtml(displayName)+'" readonly placeholder="Machine name appears from plate" style="background:#eef2ff;font-weight:500;color:#111827"></div>'+
+      '</div>'+
+      '<div class="form-row">'+
+        '<div class="fg"><label>Gallons Issued (IG)</label><input type="number" step="0.01" class="mf" id="i-gallons-'+r.rid+'" value="'+(r.gallons||'')+'"></div>'+
+        (issueRows.length>1?'<div class="fg" style="align-self:flex-end;flex:0"><button class="mb danger" onclick="removeIssueRow('+r.rid+')">Remove</button></div>':'')+
+      '</div>'+
+    '</div>';
+  }).join('');
+}
+function onMachinePick(rid){
+  var id = document.getElementById('i-machine-'+rid).value;
+  var m = machs.find(function(x){return x.id===id;});
+  if(m){
+    document.getElementById('i-plate-'+rid).value = m.plate||'';
+    document.getElementById('i-machname-'+rid).value = m.name||'';
+    document.getElementById('i-machtype-'+rid).value = m.type==='Rental' ? 'Rental' : 'TRC';
+  } else {
+    document.getElementById('i-machname-'+rid).value = '';
+  }
+}
+window.onMachinePick=onMachinePick;
+function onPlateInput(rid){
+  var plateEl=document.getElementById('i-plate-'+rid);
+  var machineEl=document.getElementById('i-machine-'+rid);
+  var nameEl=document.getElementById('i-machname-'+rid);
+  var plateVal=(plateEl.value||'').trim().toLowerCase();
+  if(!plateVal){
+    machineEl.value='';
+    nameEl.value='';
+    return;
+  }
+  var match=machs.find(function(x){return (x.plate||'').trim().toLowerCase()===plateVal;});
+  if(!match){
+    var partial=machs.filter(function(x){
+      var p=(x.plate||'').trim().toLowerCase();
+      return p.indexOf(plateVal)===0 || p.indexOf(plateVal)>-1;
+    });
+    if(partial.length===1) match=partial[0];
+    else if(partial.length>1){
+      machineEl.value='';
+      nameEl.value=partial.length+' matching plates - type more';
+      return;
+    }
+  }
+  if(match){
+    machineEl.value=match.id;
+    nameEl.value=match.name||'';
+    plateEl.value=match.plate||plateEl.value;
+    document.getElementById('i-machtype-'+rid).value=match.type==='Rental' ? 'Rental' : 'TRC';
+  } else {
+    machineEl.value='';
+    nameEl.value='No machine found for this plate';
+  }
+}
+window.onPlateInput=onPlateInput;
+function calcPurchaseTotal(){
+  var g=parseFloat(document.getElementById('p-gallons').value)||0;
+  var r=parseFloat(document.getElementById('p-rate').value)||0;
+  var subtotal=g*r;
+  var vat=subtotal*0.05;
+  document.getElementById('p-total').value = subtotal.toFixed(2);
+  document.getElementById('p-vat').value = vat.toFixed(2);
+  document.getElementById('p-nettotal').value = (subtotal+vat).toFixed(2);
+}
+window.calcPurchaseTotal=calcPurchaseTotal;
+function showQrInfo(){ toast('QR scanning will be available in a future update.'); }
+window.showQrInfo=showQrInfo;
+
+// ───── OFFLINE QUEUE ─────
+function queueWrite(coll,data){
+  var q = JSON.parse(localStorage.getItem('fuelQueue')||'[]');
+  q.push({coll:coll,data:data,ts:Date.now()});
+  localStorage.setItem('fuelQueue',JSON.stringify(q));
+  document.getElementById('offline-pill').style.display='inline-block';
+}
+function flushQueue(){
+  var q = JSON.parse(localStorage.getItem('fuelQueue')||'[]');
+  if(!q.length) return;
+  var remaining=[];
+  var done=0;
+  q.forEach(function(item){
+    db.collection(item.coll).add(item.data).then(function(){
+      done++;
+      if(done+remaining.length>=q.length){
+        localStorage.setItem('fuelQueue',JSON.stringify(remaining));
+        if(!remaining.length) document.getElementById('offline-pill').style.display='none';
+      }
+    }).catch(function(){ remaining.push(item); });
+  });
+}
+function writeAndQueue(coll,data){
+  return db.collection(coll).add(data).catch(function(e){ queueWrite(coll,data); throw e; });
+}
+
+// ───── AUDIT ─────
+function writeAudit(action,target,oldVal,newVal,proj){
+  db.collection('fuel_audit').add({
+    user:curUser, role:curRole, date:todayStr(), time:new Date().toLocaleTimeString(),
+    device:navigator.userAgent.slice(0,60), project:proj||'', action:action, target:target,
+    oldValue: oldVal!=null? JSON.stringify(oldVal):'', newValue: newVal!=null? JSON.stringify(newVal):'',
+    createdAt: firebase.firestore.FieldValue.serverTimestamp()
+  }).catch(function(){});
+}
+function renderAudit(){
+  var tbl=document.getElementById('audit-tbl'); if(!tbl) return;
+  var q=(document.getElementById('audit-search')||{}).value||'';
+  q=q.toLowerCase();
+  var rows = auditLog.filter(function(a){
+    return !q || (a.user+a.action+a.target+a.date+a.project).toLowerCase().indexOf(q)>=0;
+  });
+  tbl.innerHTML = '<tr><th>Date</th><th>Time</th><th>User</th><th>Role</th><th>Action</th><th>Target</th><th>Old</th><th>New</th><th>Device</th></tr>'+
+    rows.map(function(a){
+      return '<tr><td>'+a.date+'</td><td>'+a.time+'</td><td>'+a.user+'</td><td>'+a.role+'</td><td>'+a.action+'</td><td>'+a.target+'</td><td>'+(a.oldValue||'')+'</td><td>'+(a.newValue||'')+'</td><td>'+(a.device||'')+'</td></tr>';
+    }).join('') || '<tr><td class="empty" colspan="9">No audit records</td></tr>';
+}
+window.renderAudit=renderAudit;
+
+// ───── PURCHASE ─────
+function setPurchaseSaving(isSaving,msg,cls){
+  purchaseSaving=isSaving;
+  var btn=document.getElementById('purchase-save-btn');
+  if(btn){
+    btn.disabled=isSaving;
+    btn.textContent=isSaving?'Saving...':'Save Purchase';
+  }
+  var box=document.getElementById('purchase-msg');
+  if(box){
+    box.className='save-note'+(cls?' '+cls:'');
+    box.textContent=msg||'';
+    box.style.display=msg?'block':'none';
+  }
+}
+function clearPurchaseForm(photoInput){
+  ['p-supplier','p-invoice','p-gallons','p-rate','p-total','p-vat','p-nettotal','p-remarks'].forEach(function(id){
+    var el=document.getElementById(id);
+    if(el) el.value='';
+  });
+  if(photoInput) photoInput.value='';
+}
+function savePurchase(){
+  if(purchaseSaving){ toast('Purchase is already saving. Please wait.'); return; }
+  var supplier=document.getElementById('p-supplier').value.trim();
+  var gallons=parseFloat(document.getElementById('p-gallons').value)||0;
+  var tankerId=document.getElementById('p-tanker').value;
+  if(!supplier || !gallons || !tankerId){ toast('Supplier, gallons and tanker are required'); return; }
+  setPurchaseSaving(true,'Saving purchase...','warn');
+  var subtotal=parseFloat(document.getElementById('p-total').value)||0;
+  var vat=parseFloat(document.getElementById('p-vat').value)||0;
+  var netTotal=parseFloat(document.getElementById('p-nettotal').value)||(subtotal+vat);
+  var data={
+    date:document.getElementById('p-invdate').value||todayStr(),
+    supplier:supplier, invoiceNo:document.getElementById('p-invoice').value,
+    invoiceDate:document.getElementById('p-invdate').value,
+    fuelType:document.getElementById('p-fueltype').value,
+    gallons:gallons, rate:parseFloat(document.getElementById('p-rate').value)||0,
+    total:subtotal, vat:vat, netTotal:netTotal,
+    tankerId:tankerId,
+    remarks:document.getElementById('p-remarks').value, billPhoto:'',
+    locked:true,
+    createdBy:curUser, createdByRole:curRole, device:navigator.userAgent.slice(0,60),
+    createdAt:firebase.firestore.FieldValue.serverTimestamp()
+  };
+  var photoInput=document.getElementById('p-photo');
+  var finish=function(){
+    writeAndQueue('fuel_purchases',data).then(function(){
+      writeAudit('create','fuel_purchase',null,data,'');
+      clearPurchaseForm(photoInput);
+      setPurchaseSaving(false,'Purchase saved successfully. Tanker stock updated.','ok');
+      toast('Purchase saved');
+    }).catch(function(){
+      clearPurchaseForm(photoInput);
+      setPurchaseSaving(false,'Purchase saved offline. It will sync when internet is available.','warn');
+      toast('Saved offline - will sync when online');
+    });
+  };
+  if(photoInput.files[0]){
+    var r=new FileReader();
+    r.onload=function(ev){ data.billPhoto=ev.target.result; finish(); };
+    r.onerror=function(){
+      setPurchaseSaving(false,'Could not read bill photo. Please try again.','warn');
+      toast('Photo read failed');
+    };
+    r.readAsDataURL(photoInput.files[0]);
+  } else finish();
+}
+window.savePurchase=savePurchase;
+
+// ───── ISSUE ─────
+function nextDeliveryNoteNo(){
+  var ref=db.collection('config').doc('fuel_settings');
+  return db.runTransaction(function(tx){
+    return tx.get(ref).then(function(doc){
+      var cur=(doc.exists && doc.data().deliveryNoteSeq) || 499;
+      var next=cur+1;
+      tx.set(ref,{deliveryNoteSeq:next},{merge:true});
+      return next;
+    });
+  }).catch(function(){
+    var local=(parseInt(localStorage.getItem('dnSeqFallback')||'499',10))+1;
+    localStorage.setItem('dnSeqFallback',local);
+    return local;
+  });
+}
+function buildIssueRowData(r,date,project,tankerId,recvName,recvMobile,noteNo){
+  var machineId=document.getElementById('i-machine-'+r.rid).value;
+  var gallons=parseFloat(document.getElementById('i-gallons-'+r.rid).value)||0;
+  if(!machineId || !gallons) return null;
+  var m=machs.find(function(x){return x.id===machineId;});
+  return {
+    date:date, machineId:machineId, machineName:m?m.name:'', plate:document.getElementById('i-plate-'+r.rid).value,
+    machineType:document.getElementById('i-machtype-'+r.rid).value, project:project,
+    tankerId:tankerId, gallons:gallons,
+    recvName:recvName, recvMobile:recvMobile, noteNo:noteNo,
+    locked:true,
+    createdBy:curUser, createdByRole:curRole, device:navigator.userAgent.slice(0,60),
+    createdAt:firebase.firestore.FieldValue.serverTimestamp()
+  };
+}
+function saveIssue(){
+  var date=document.getElementById('i-date').value||todayStr();
+  var project=document.getElementById('i-project').value;
+  var tankerId=document.getElementById('i-tanker').value;
+  if(!tankerId){ toast('Tanker is required'); return; }
+  var recvName=(document.getElementById('i-recv-name').value||'').trim();
+  var recvMobile=(document.getElementById('i-recv-mobile').value||'').trim();
+  nextDeliveryNoteNo().then(function(noteNo){
+    var rowsData = issueRows.map(function(r){ return buildIssueRowData(r,date,project,tankerId,recvName,recvMobile,noteNo); }).filter(Boolean);
+    if(!rowsData.length){ toast('Add at least one machine with gallons issued'); return; }
+    return Promise.all(rowsData.map(function(data){
+      return writeAndQueue('fuel_issues',data).then(function(ref){ writeAudit('create','fuel_issue',null,data,data.project); data.id=ref.id; return data; });
+    })).then(function(saved){
+      window._lastSavedIssues=saved;
+      var msg = (saved.length>1 ? saved.length+' issues saved.' : 'Issue saved.') + ' Tanker stock updated.';
+      // One combined delivery note per batch — not one per machine — since they all went
+      // to the same project, same receiver, same delivery.
+      var btn='<button class="mb pri" style="margin-top:6px" onclick="openDeliveryNoteFromSavedBatch()">📄 Delivery Note ('+saved.length+' machine'+(saved.length>1?'s':'')+')</button>';
+      document.getElementById('issue-msg').innerHTML = '<div>'+msg+'</div><div style="margin-top:4px">'+btn+'</div>';
+      toast(saved.length>1 ? saved.length+' issues saved' : 'Issue saved');
+      resetIssueRows();
+    }).catch(function(){ toast('Saved offline — will sync when online'); resetIssueRows(); });
+  });
+}
+function openDeliveryNoteFromSavedBatch(){
+  openDeliveryNoteForBatch(window._lastSavedIssues||[]);
+}
+window.openDeliveryNoteFromSavedBatch=openDeliveryNoteFromSavedBatch;
+window.openDeliveryNoteFromSaved=openDeliveryNoteFromSaved;
+window.saveIssue=saveIssue;
+
+// ───── STOCK / ALERTS ─────
+function tankerStats(t){
+  var purchased = purchases.filter(function(p){return p.tankerId===t.id;}).reduce(function(s,p){return s+(p.gallons||0);},0);
+  var issued = issues.filter(function(i){return i.tankerId===t.id;}).reduce(function(s,i){return s+(i.gallons||0);},0);
+  var balance = (t.opening||0)+purchased-issued;
+  var measured = t.measuredBalance!=null ? t.measuredBalance : null;
+  var variance = measured!=null ? (measured-balance) : null;
+  return {opening:t.opening||0, purchased:purchased, issued:issued, balance:balance, measured:measured, variance:variance, low: balance < (t.minLevel||0)};
+}
+function computeAlerts(){
+  var low = fuelSettings.tankers.filter(function(t){return tankerStats(t).low;});
+  var high = issues.filter(function(i){return i.overLimit;}).slice(0,20);
+  return {low:low, high:high};
+}
+function renderDashboard(){
+  var al = computeAlerts();
+  var banner='';
+  if(al.low.length) banner += '<div class="alert-banner"><div class="ab-icon">🔴</div><div><div class="ab-title">LOW FUEL LEVEL</div><div class="ab-sub">'+al.low.map(function(t){return t.name;}).join(', ')+' below minimum balance</div></div></div>';
+  if(al.high.length) banner += '<div class="alert-banner"><div class="ab-icon">🔴</div><div><div class="ab-title">HIGH FUEL CONSUMPTION</div><div class="ab-sub">'+al.high.length+' issue(s) exceeded expected consumption</div></div></div>';
+  document.getElementById('dash-alerts').innerHTML = banner;
+
+  var month = thisMonthStr();
+  var today = todayStr();
+  var monthPurch = purchases.filter(function(p){return p.date.slice(0,7)===month;});
+  var monthIss = issues.filter(function(i){return i.date.slice(0,7)===month;});
+  var todayPurch = purchases.filter(function(p){return p.date===today;}).reduce(function(s,p){return s+(p.gallons||0);},0);
+  var todayIss = issues.filter(function(i){return i.date===today;}).reduce(function(s,i){return s+(i.gallons||0);},0);
+  var totalBalance = fuelSettings.tankers.reduce(function(s,t){return s+tankerStats(t).balance;},0);
+  var monthCost = monthIss.length ? 0 : 0;
+  var monthFuelCost = monthPurch.reduce(function(s,p){return s+(p.total||0);},0);
+
+  var kpis=[
+    ['Current Tanker Balance', fmtGal(totalBalance)+' Gal IG'],
+    ["Today's Purchased", fmtGal(todayPurch)+' Gal IG'],
+    ["Today's Issued", fmtGal(todayIss)+' Gal IG'],
+    ['Monthly Purchase', fmtGal(monthPurch.reduce(function(s,p){return s+p.gallons;},0))+' Gal IG'],
+    ['Monthly Issue', fmtGal(monthIss.reduce(function(s,i){return s+i.gallons;},0))+' Gal IG'],
+    ['Monthly Fuel Cost', fmtMoney(monthFuelCost)],
+    ['Low Fuel Alerts', al.low.length],
+    ['High Consumption Alerts', al.high.length]
+  ];
+  document.getElementById('dash-kpis').innerHTML = kpis.map(function(k){
+    return '<div class="kpi'+((k[0].indexOf('Alert')>=0 && k[1]>0)?' warn':'')+'"><div class="kpi-n">'+k[1]+'</div><div class="kpi-l">'+k[0]+'</div></div>';
+  }).join('');
+
+  var byMach={};
+  monthIss.forEach(function(i){ byMach[i.machineId]=(byMach[i.machineId]||0)+i.gallons; });
+  var topMach=Object.keys(byMach).map(function(id){var m=machs.find(function(x){return x.id===id;});return {name:m?m.name:id, gal:byMach[id]};}).sort(function(a,b){return b.gal-a.gal;}).slice(0,5);
+  document.getElementById('top-mach').innerHTML='<tr><th>Machine</th><th>Gallons</th></tr>'+(topMach.map(function(r){return '<tr><td>'+r.name+'</td><td>'+fmtGal(r.gal)+'</td></tr>';}).join('')||'<tr><td class="empty" colspan="2">No data</td></tr>');
+
+  var byProj={};
+  monthIss.forEach(function(i){ byProj[i.project]=(byProj[i.project]||0)+i.gallons; });
+  var topProj=Object.keys(byProj).map(function(p){return {name:p, gal:byProj[p]};}).sort(function(a,b){return b.gal-a.gal;}).slice(0,5);
+  document.getElementById('top-proj').innerHTML='<tr><th>Project</th><th>Gallons</th></tr>'+(topProj.map(function(r){return '<tr><td>'+r.name+'</td><td>'+fmtGal(r.gal)+'</td></tr>';}).join('')||'<tr><td class="empty" colspan="2">No data</td></tr>');
+}
+function renderStock(){
+  var html = fuelSettings.tankers.map(function(t){
+    var s = tankerStats(t);
+    return '<div class="stock-card'+(s.low?' low':'')+'">'+
+      '<div class="stock-head"><div><div class="stock-name">'+escHtml(t.name||'Tanker')+'</div><div class="stock-project">'+escHtml(t.project||'No project')+'</div></div>'+
+      '<span class="stock-pill'+(s.low?' low':'')+'">'+(s.low?'Low stock':'OK')+'</span></div>'+
+      '<div class="stock-metrics">'+
+        '<div class="stock-metric"><span>Opening</span><span class="stock-value">'+fmtGal(s.opening)+'</span></div>'+
+        '<div class="stock-metric"><span>Purchased</span><span class="stock-value">'+fmtGal(s.purchased)+'</span></div>'+
+        '<div class="stock-metric"><span>Issued</span><span class="stock-value">'+fmtGal(s.issued)+'</span></div>'+
+        '<div class="stock-metric"><span>Balance</span><span class="stock-value">'+fmtGal(s.balance)+'</span></div>'+
+        '<div class="stock-metric"><span>Measured</span><span class="stock-value">'+(s.measured!=null?fmtGal(s.measured):'-')+'</span></div>'+
+        '<div class="stock-metric"><span>Variance</span><span class="stock-value">'+(s.variance!=null?fmtGal(s.variance):'-')+'</span></div>'+
+      '</div>'+
+      '<div class="stock-measure"><div class="form-row" style="margin-bottom:0"><div class="fg"><label>Actual Measured Balance (Gal IG)</label><input type="number" step="0.01" class="mf" id="meas-'+t.id+'" value="'+(t.measuredBalance!=null?t.measuredBalance:'')+'"></div>'+
+      '<div class="fg" style="align-self:flex-end"><button class="mb pri" onclick="saveMeasured(\''+t.id+'\')">Save Measured Balance</button></div></div></div>'+
+    '</div>';
+  }).join('');
+  document.getElementById('stock-cards').innerHTML = html ? '<div class="stock-grid">'+html+'</div>' : '<div class="empty">No tankers configured. Add one in Settings.</div>';
+}
+function saveMeasured(tankerId){
+  var v=parseFloat(document.getElementById('meas-'+tankerId).value);
+  var t=fuelSettings.tankers.find(function(x){return x.id===tankerId;});
+  if(!t) return;
+  var old=t.measuredBalance;
+  t.measuredBalance=isNaN(v)?null:v; t.measuredAt=todayStr();
+  db.collection('config').doc('fuel_settings').set(fuelSettings).then(function(){
+    writeAudit('update','tanker_measured_balance',old,t.measuredBalance,t.project);
+    toast('Measured balance saved'); renderStock();
+  });
+}
+window.saveMeasured=saveMeasured;
+
+// ───── REPORTS ─────
+function showRTab(name){
+  document.querySelectorAll('#ac-reports .stb').forEach(function(b){b.classList.toggle('on',b.dataset.rtab===name);});
+  document.querySelectorAll('.rtab').forEach(function(r){r.style.display='none';});
+  document.getElementById('rtab-'+name).style.display='block';
+}
+window.showRTab=showRTab;
+function monthFilter(arr,month){ return arr.filter(function(x){return x.date.slice(0,7)===month;}); }
+function rangeFilter(arr,from,to){ return arr.filter(function(x){return (!from||x.date>=from)&&(!to||x.date<=to);}); }
+function _rptDefaultFrom(){ var d=new Date(); return new Date(d.getFullYear(),d.getMonth(),1).toISOString().slice(0,10); }
+function clearReportFilters(){
+  document.getElementById('rpt-from').value='';
+  document.getElementById('rpt-to').value='';
+  document.getElementById('rpt-filter-project').value='';
+  document.getElementById('rpt-filter-machine').value='';
+  document.getElementById('rpt-filter-supplier').value='';
+  renderReports();
+}
+window.clearReportFilters=clearReportFilters;
+var _rptLast={mp:[],mi:[],byProj:{},byMach:{},bySup:{},avgRate:0}; // cache for export/print/drill-down
+function renderReports(){
+  var fromEl=document.getElementById('rpt-from'), toEl=document.getElementById('rpt-to');
+  if(!fromEl.value && !toEl.value) fromEl.value=_rptDefaultFrom();
+  var from=fromEl.value, to=toEl.value;
+  var projF=document.getElementById('rpt-filter-project').value;
+  var machF=document.getElementById('rpt-filter-machine').value;
+  var supF=document.getElementById('rpt-filter-supplier').value;
+  var ownF=document.getElementById('rpt-filter-ownership').value;
+
+  var mp=rangeFilter(purchases,from,to), mi=rangeFilter(issues,from,to);
+  if(projF) mi=mi.filter(function(i){return i.project===projF;});
+  if(machF) mi=mi.filter(function(i){return i.machineId===machF;});
+  if(ownF) mi=mi.filter(function(i){return (ownF==='Rental'?i.machineType==='Rental':i.machineType!=='Rental');});
+  if(supF) mp=mp.filter(function(p){return p.supplier===supF;});
+
+  // populate filter dropdowns (preserve current selection)
+  var projSel=document.getElementById('rpt-filter-project'), machSel=document.getElementById('rpt-filter-machine'), supSel=document.getElementById('rpt-filter-supplier');
+  var allProjects=Array.from(new Set(issues.map(function(i){return i.project;}).filter(Boolean))).sort();
+  var allSuppliers=Array.from(new Set(purchases.map(function(p){return p.supplier;}).filter(Boolean))).sort();
+  projSel.innerHTML='<option value="">All Projects</option>'+allProjects.map(function(p){return '<option value="'+p+'"'+(p===projF?' selected':'')+'>'+p+'</option>';}).join('');
+  supSel.innerHTML='<option value="">All Suppliers</option>'+allSuppliers.map(function(s){return '<option value="'+s+'"'+(s===supF?' selected':'')+'>'+s+'</option>';}).join('');
+  machSel.innerHTML='<option value="">All Machines</option>'+machs.map(function(m){return '<option value="'+m.id+'"'+(m.id===machF?' selected':'')+'>'+m.name+' ('+(m.plate||'')+')</option>';}).join('');
+
+  var byProj={};
+  mi.forEach(function(i){ byProj[i.project]=byProj[i.project]||{gal:0,machines:{}}; byProj[i.project].gal+=i.gallons; byProj[i.project].machines[i.machineId]=1; });
+  var avgRate = mp.length ? mp.reduce(function(s,p){return s+p.rate;},0)/mp.length : 0;
+  document.getElementById('rtab-project-table').innerHTML = '<div class="rtbl-wrap"><table class="rtbl"><tr><th>Project</th><th>Gallons</th><th>Cost</th><th>Machines Used</th></tr>'+
+    (Object.keys(byProj).map(function(p){var d=byProj[p];return '<tr class="rpt-clickrow" onclick="openProjectModal(\''+p.replace(/'/g,"\\'")+'\')"><td>'+p+'</td><td>'+fmtGal(d.gal)+'</td><td>'+fmtMoney(d.gal*avgRate)+'</td><td>'+Object.keys(d.machines).length+'</td></tr>';}).join('')||'<tr><td class="empty" colspan="4">No data</td></tr>')+'</table></div>';
+
+  var byMach={};
+  mi.forEach(function(i){ byMach[i.machineId]=byMach[i.machineId]||{gal:0,hrs:0,plate:i.plate,type:i.machineType,alerts:0,projects:{}}; byMach[i.machineId].gal+=i.gallons; byMach[i.machineId].hrs+=(i.hoursWorked||0); if(i.overLimit)byMach[i.machineId].alerts++; if(i.project)byMach[i.machineId].projects[i.project]=1; });
+  document.getElementById('rtab-machine-table').innerHTML = '<div class="rtbl-wrap"><table class="rtbl"><tr><th>Machine</th><th>Plate</th><th>Project</th><th>Owned/Rental</th><th>Hours</th><th>Gallons</th><th>Gal/Hr</th><th>Fuel Cost</th><th>Alert</th></tr>'+
+    (Object.keys(byMach).map(function(id){var d=byMach[id];var m=machs.find(function(x){return x.id===id;});var gph=d.hrs?d.gal/d.hrs:0;var isRental=d.type==='Rental';
+      return '<tr class="rpt-clickrow"'+(isRental?' style="color:#dc2626"':'')+' onclick="openMachineReportModal(\''+id+'\')"><td>'+(m?m.name:id)+'</td><td>'+d.plate+'</td><td>'+Object.keys(d.projects).join(', ')+'</td><td'+(isRental?' style="color:#dc2626;font-weight:800"':'')+'>'+d.type+'</td><td>'+d.hrs.toFixed(1)+'</td><td>'+fmtGal(d.gal)+'</td><td>'+gph.toFixed(2)+'</td><td>'+fmtMoney(d.gal*avgRate)+'</td><td>'+(d.alerts?'<span class="badge br">'+d.alerts+' Alert</span>':'<span class="badge bg">OK</span>')+'</td></tr>';
+    }).join('')||'<tr><td class="empty" colspan="9">No data</td></tr>')+'</table></div>';
+
+  var bySup={};
+  mp.forEach(function(p){ bySup[p.supplier]=bySup[p.supplier]||{gal:0,val:0,n:0}; bySup[p.supplier].gal+=p.gallons; bySup[p.supplier].val+=p.total; bySup[p.supplier].n++; });
+  document.getElementById('rtab-supplier-table').innerHTML = '<div class="rtbl-wrap"><table class="rtbl"><tr><th>Supplier</th><th>Total Gallons</th><th>Average Rate</th><th>Total Purchase Value</th></tr>'+
+    (Object.keys(bySup).map(function(s){var d=bySup[s];return '<tr class="rpt-clickrow" onclick="openSupplierModal(\''+s.replace(/'/g,"\\'")+'\')"><td>'+s+'</td><td>'+fmtGal(d.gal)+'</td><td>'+fmtMoney(d.val/d.gal||0)+'</td><td>'+fmtMoney(d.val)+'</td></tr>';}).join('')||'<tr><td class="empty" colspan="4">No data</td></tr>')+'</table></div>';
+
+  _rptLast={mp:mp,mi:mi,byProj:byProj,byMach:byMach,bySup:bySup,avgRate:avgRate,from:from,to:to};
+  renderLedger();
+}
+window.renderReports=renderReports;
+
+// ── Project → Machines → Date-wise drill-down modal ──
+var _rptModalProject=null;
+function openProjectModal(project){
+  _rptModalProject=project;
+  var rows=_rptLast.mi.filter(function(i){return i.project===project;});
+  var byMach={};
+  rows.forEach(function(i){ byMach[i.machineId]=byMach[i.machineId]||{gal:0,plate:i.plate}; byMach[i.machineId].gal+=i.gallons; });
+  document.getElementById('rpt-modal-title').textContent=project+' — Machines';
+  document.getElementById('rpt-modal-back').style.display='none';
+  document.getElementById('rpt-modal-body').innerHTML='<table class="rtbl"><tr><th>Machine</th><th>Plate Number</th><th>Gallons</th></tr>'+
+    (Object.keys(byMach).map(function(id){var d=byMach[id];var m=machs.find(function(x){return x.id===id;});
+      return '<tr class="rpt-clickrow" onclick="openMachineDateModal(\''+id+'\')"><td>'+(m?m.name:id)+'</td><td>'+d.plate+'</td><td>'+fmtGal(d.gal)+'</td></tr>';
+    }).join('')||'<tr><td class="empty" colspan="3">No data</td></tr>')+'</table>';
+  document.getElementById('rpt-modal').style.display='flex';
+}
+window.openProjectModal=openProjectModal;
+function openMachineDateModal(machineId){
+  var rows=_rptLast.mi.filter(function(i){return i.project===_rptModalProject && i.machineId===machineId;}).slice().sort(function(a,b){return b.date.localeCompare(a.date);});
+  var m=machs.find(function(x){return x.id===machineId;});
+  document.getElementById('rpt-modal-title').textContent=(m?m.name:machineId)+' — Date-wise ('+_rptModalProject+')';
+  document.getElementById('rpt-modal-back').style.display='';
+  document.getElementById('rpt-modal-body').innerHTML='<table class="rtbl"><tr><th>Date</th><th>Gallons</th><th>Hours</th></tr>'+
+    (rows.map(function(i){return '<tr><td>'+i.date+'</td><td>'+fmtGal(i.gallons)+'</td><td>'+(i.hoursWorked||'—')+'</td></tr>';}).join('')||'<tr><td class="empty" colspan="3">No data</td></tr>')+'</table>';
+}
+window.openMachineDateModal=openMachineDateModal;
+function rptModalBack(){ if(_rptModalProject) openProjectModal(_rptModalProject); }
+window.rptModalBack=rptModalBack;
+function closeRptModal(){ document.getElementById('rpt-modal').style.display='none'; _rptModalProject=null; }
+window.closeRptModal=closeRptModal;
+
+// ── Supplier → full date-wise purchase report ──
+function openSupplierModal(supplier){
+  var rows=_rptLast.mp.filter(function(p){return p.supplier===supplier;}).slice().sort(function(a,b){return b.date.localeCompare(a.date);});
+  document.getElementById('rpt-modal-title').textContent=supplier+' — Purchase History';
+  document.getElementById('rpt-modal-back').style.display='none';
+  document.getElementById('rpt-modal-body').innerHTML='<table class="rtbl"><tr><th>Date</th><th>Invoice #</th><th>Gallons</th><th>Rate</th><th>Net Total</th></tr>'+
+    (rows.map(function(p){return '<tr><td>'+p.date+'</td><td>'+(p.invoiceNo||'—')+'</td><td>'+fmtGal(p.gallons)+'</td><td>'+fmtMoney(p.rate)+'</td><td>'+fmtMoney(p.netTotal||p.total)+'</td></tr>';}).join('')||'<tr><td class="empty" colspan="5">No data</td></tr>')+'</table>';
+  document.getElementById('rpt-modal').style.display='flex';
+}
+window.openSupplierModal=openSupplierModal;
+
+// ── Machine Report → full date-wise detail (independent of any project) ──
+function openMachineReportModal(machineId){
+  var rows=_rptLast.mi.filter(function(i){return i.machineId===machineId;}).slice().sort(function(a,b){return b.date.localeCompare(a.date);});
+  var m=machs.find(function(x){return x.id===machineId;});
+  document.getElementById('rpt-modal-title').textContent=(m?m.name:machineId)+' — Date-wise Detail';
+  document.getElementById('rpt-modal-back').style.display='none';
+  document.getElementById('rpt-modal-body').innerHTML='<table class="rtbl"><tr><th>Date</th><th>Project</th><th>Gallons</th><th>Hours</th><th>Status</th></tr>'+
+    (rows.map(function(i){return '<tr><td>'+i.date+'</td><td>'+(i.project||'—')+'</td><td>'+fmtGal(i.gallons)+'</td><td>'+(i.hoursWorked||'—')+'</td><td>'+(i.overLimit?'<span class="badge br">Alert</span>':'<span class="badge bg">OK</span>')+'</td></tr>';}).join('')||'<tr><td class="empty" colspan="5">No data</td></tr>')+'</table>';
+  document.getElementById('rpt-modal').style.display='flex';
+}
+window.openMachineReportModal=openMachineReportModal;
+
+// ── Per-tab live search (filters already-rendered rows, no data recompute) ──
+function filterReportTable(name){
+  var q=(document.getElementById('rpt-search-'+name).value||'').toLowerCase();
+  var rows=document.querySelectorAll('#rtab-'+name+'-table table tr');
+  rows.forEach(function(tr){
+    if(tr.querySelector('th') || tr.querySelector('.empty')) return;
+    tr.style.display = !q || tr.textContent.toLowerCase().indexOf(q)>=0 ? '' : 'none';
+  });
+}
+window.filterReportTable=filterReportTable;
+
+// ── Export / Print ──
+async function exportReportExcel(){
+  var wb=new ExcelJS.Workbook();
+  var wsP=wb.addWorksheet('Project Report');
+  wsP.addRow(['Project','Gallons','Cost','Machines Used']).font={bold:true};
+  Object.keys(_rptLast.byProj).forEach(function(p){var d=_rptLast.byProj[p]; wsP.addRow([p,d.gal,Number((d.gal*_rptLast.avgRate).toFixed(2)),Object.keys(d.machines).length]);});
+  var wsM=wb.addWorksheet('Machine Report');
+  wsM.addRow(['Machine','Plate','Project','Type','Hours','Gallons','Gal/Hr','Fuel Cost']).font={bold:true};
+  Object.keys(_rptLast.byMach).forEach(function(id){var d=_rptLast.byMach[id];var m=machs.find(function(x){return x.id===id;});var gph=d.hrs?d.gal/d.hrs:0;
+    wsM.addRow([m?m.name:id,d.plate,Object.keys(d.projects||{}).join(', '),d.type,Number(d.hrs.toFixed(1)),d.gal,Number(gph.toFixed(2)),Number((d.gal*_rptLast.avgRate).toFixed(2))]);});
+  var wsS=wb.addWorksheet('Supplier Report');
+  wsS.addRow(['Supplier','Total Gallons','Average Rate','Total Purchase Value']).font={bold:true};
+  Object.keys(_rptLast.bySup).forEach(function(s){var d=_rptLast.bySup[s]; wsS.addRow([s,d.gal,Number((d.val/d.gal||0).toFixed(2)),Number(d.val.toFixed(2))]);});
+  var buf=await wb.xlsx.writeBuffer();
+  var blob=new Blob([buf],{type:'application/octet-stream'});
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='Fuel_Reports_'+(_rptLast.from||'')+'_to_'+(_rptLast.to||'')+'.xlsx';
+  a.click();
+}
+window.exportReportExcel=exportReportExcel;
+function printReport(){
+  var active=document.querySelector('#ac-reports .stb.on');
+  var name=active?active.dataset.rtab:'project';
+  var tableEl=document.getElementById('rtab-'+name+'-table')||document.getElementById('rtab-'+name);
+  var tableHtml=tableEl.innerHTML;
+  var win=window.open('','_blank');
+  win.document.write('<!doctype html><html><head><title>Fuel Report</title><style>'+
+    'body{font-family:Arial,sans-serif;padding:20px;color:#111}'+
+    'table{width:100%;border-collapse:collapse;font-size:12px}th,td{border:1px solid #999;padding:6px 8px;text-align:left}th{background:#f0f0f0}'+
+    '</style></head><body><h2>Fuel Report — '+name.charAt(0).toUpperCase()+name.slice(1)+'</h2><p>'+(_rptLast.from||'')+' to '+(_rptLast.to||'')+'</p>'+tableHtml+'</body></html>');
+  win.document.close();
+  setTimeout(function(){win.print();},300);
+}
+window.printReport=printReport;
+function renderLedger(){
+  var q=(document.getElementById('ledger-search').value||'').toLowerCase();
+  // Ledger shares the same date range / Project / Machine / Supplier / Owned-Rental
+  // filters as the rest of the Reports page — it must not silently ignore them.
+  var from=document.getElementById('rpt-from')?document.getElementById('rpt-from').value:'';
+  var to=document.getElementById('rpt-to')?document.getElementById('rpt-to').value:'';
+  var projF=document.getElementById('rpt-filter-project')?document.getElementById('rpt-filter-project').value:'';
+  var machF=document.getElementById('rpt-filter-machine')?document.getElementById('rpt-filter-machine').value:'';
+  var supF=document.getElementById('rpt-filter-supplier')?document.getElementById('rpt-filter-supplier').value:'';
+  var ownF=document.getElementById('rpt-filter-ownership')?document.getElementById('rpt-filter-ownership').value:'';
+
+  var fp=rangeFilter(purchases,from,to);
+  if(supF) fp=fp.filter(function(p){return p.supplier===supF;});
+  var fi=rangeFilter(issues,from,to);
+  if(projF) fi=fi.filter(function(i){return i.project===projF;});
+  if(machF) fi=fi.filter(function(i){return i.machineId===machF;});
+  if(ownF) fi=fi.filter(function(i){return (ownF==='Rental'?i.machineType==='Rental':i.machineType!=='Rental');});
+  var rows=[];
+  fp.forEach(function(p){ rows.push({type:'Purchase',coll:'fuel_purchases',date:p.date,who:p.supplier,detail:'Invoice '+p.invoiceNo+' · Net '+fmtMoney(p.netTotal||p.total),gal:p.gallons,proj:'',id:p.id,locked:p.locked!==false,_raw:p}); });
+  fi.forEach(function(i){ rows.push({type:'Issue',coll:'fuel_issues',date:i.date,who:i.machineName+' ('+i.plate+')',detail:'',gal:i.gallons,proj:i.project,id:i.id,locked:i.locked!==false,_raw:i}); });
+  rows.sort(function(a,b){return b.date.localeCompare(a.date);});
+  if(q) rows=rows.filter(function(r){return (r.type+r.date+r.who+r.proj+r.detail).toLowerCase().indexOf(q)>=0;});
+  var isAdmin=curRole==='admin';
+  document.getElementById('ledger-out').innerHTML='<div class="rtbl-wrap"><table class="rtbl"><tr><th>Date</th><th>Type</th><th>Detail</th><th>Gallons</th><th>Project</th><th>Status</th><th>Delivery Note</th>'+(isAdmin?'<th>Action</th>':'')+'</tr>'+
+    (rows.map(function(r){
+      var statusBadge = r.locked ? '<span class="badge br">🔒 Locked</span>' : '<span class="badge bg">🔓 Unlocked</span>';
+      var actions='';
+      if(isAdmin){
+        actions = r.locked
+          ? '<button class="mb" onclick="unlockRecord(\''+r.coll+'\',\''+r.id+'\')">🔓 Unlock</button>'
+          : '<button class="mb pri" onclick="editRecord(\''+r.coll+'\',\''+r.id+'\')">✏ Edit</button> <button class="mb" onclick="lockRecord(\''+r.coll+'\',\''+r.id+'\')">🔒 Lock</button>';
+        actions += ' <button class="mb danger" onclick="deleteRecord(\''+r.coll+'\',\''+r.id+'\')">Delete</button>';
+      }
+      var dnBtn = r.type==='Issue' ? '<button class="mb pri" onclick="openDeliveryNote(\''+r.id+'\')">📄 Note</button>' : '';
+      return '<tr><td>'+r.date+'</td><td>'+r.type+'</td><td>'+r.who+' '+r.detail+'</td><td>'+fmtGal(r.gal)+'</td><td>'+r.proj+'</td><td>'+statusBadge+'</td><td>'+dnBtn+'</td>'+
+        (isAdmin?'<td>'+actions+'</td>':'')+'</tr>';
+    }).join('')||'<tr><td class="empty" colspan="8">No records</td></tr>')+'</table></div>';
+}
+window.renderLedger=renderLedger;
+function deleteRecord(coll,id){
+  if(!confirm('Delete this record? This cannot be undone.')) return;
+  var rec=(coll==='fuel_purchases'?purchases:issues).find(function(x){return x.id===id;});
+  db.collection(coll).doc(id).delete().then(function(){
+    writeAudit('delete',coll,rec,null,rec?rec.project:'');
+    toast('Record deleted');
+  });
+}
+window.deleteRecord=deleteRecord;
+
+// ───── DELIVERY NOTE (image, with WhatsApp send) ─────
+function buildDeliveryNoteCanvas(rec,cb){
+  var W=800,H=1050;
+  var canvas=document.createElement('canvas');
+  canvas.width=W; canvas.height=H;
+  var ctx=canvas.getContext('2d');
+  ctx.fillStyle='#ffffff'; ctx.fillRect(0,0,W,H);
+  var logo=new Image();
+  var done=false;
+  function draw(){
+    if(done) return; done=true;
+    ctx.strokeStyle='#e2e8f0'; ctx.lineWidth=2; ctx.strokeRect(20,20,W-40,H-40);
+    ctx.textAlign='right'; ctx.font='bold 14px Arial'; ctx.fillStyle='#2563EB';
+    ctx.fillText('Note No: '+(rec.noteNo||'—'),W-40,45);
+    var y=60;
+    if(logo.complete && logo.naturalWidth){
+      var logoW=170, logoH=logo.naturalHeight/logo.naturalWidth*logoW;
+      ctx.drawImage(logo,(W-logoW)/2,y,logoW,logoH);
+      y+=logoH+30;
+    } else { y+=20; }
+    ctx.fillStyle='#111827'; ctx.font='bold 32px Arial'; ctx.textAlign='center';
+    ctx.fillText('FUEL DELIVERY NOTE',W/2,y);
+    y+=18;
+    ctx.strokeStyle='#2563EB'; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(W/2-110,y); ctx.lineTo(W/2+110,y); ctx.stroke();
+    y+=55;
+
+    var vType = rec.machineType==='Rental' ? 'Rental' : 'TRC (Owned)';
+    var rows=[
+      ['Date', rec.date||'—'],
+      ['Project', rec.project||'—'],
+      ['Vehicle / Machine', rec.machineName||'—'],
+      ['Plate Number', rec.plate||'—'],
+      ['Vehicle Type', vType],
+      ['Gallons Issued', fmtGal(rec.gallons||0)],
+      ['Received By', rec.recvName||'—'],
+      ['Mobile Number', rec.recvMobile||'—']
+    ];
+    ctx.textAlign='left';
+    rows.forEach(function(r){
+      ctx.font='bold 15px Arial'; ctx.fillStyle='#64748b';
+      ctx.fillText(r[0].toUpperCase(),70,y);
+      ctx.font='600 24px Arial';
+      ctx.fillStyle = (r[0]==='Vehicle Type') ? (rec.machineType==='Rental'?'#dc2626':'#16a34a') : '#111827';
+      ctx.fillText(String(r[1]),70,y+30);
+      ctx.strokeStyle='#f1f5f9'; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(70,y+46); ctx.lineTo(W-70,y+46); ctx.stroke();
+      y+=82;
+    });
+
+    ctx.font='13px Arial'; ctx.fillStyle='#94a3b8'; ctx.textAlign='center';
+    ctx.fillText('Generated via TARC Fuel Management System',W/2,H-40);
+    cb(canvas);
+  }
+  logo.onload=draw; logo.onerror=draw;
+  logo.src='TRC NEW LOGO.png';
+  setTimeout(draw,1500); // safety net in case the image never fires either event
+}
+
+// Combined note for a whole Issue batch (multiple machines, one project, one receiver) —
+// one note listing every machine in a table, instead of one image per machine.
+function buildDeliveryNoteCanvasMulti(records,cb){
+  var W=800;
+  var tableRowH=48;
+  var H=60+170+30+18+50 + 4*58+15 + 40 + records.length*tableRowH + 65 + 60;
+  var canvas=document.createElement('canvas');
+  canvas.width=W; canvas.height=H;
+  var ctx=canvas.getContext('2d');
+  ctx.fillStyle='#ffffff'; ctx.fillRect(0,0,W,H);
+  var logo=new Image();
+  var done=false;
+  function draw(){
+    if(done) return; done=true;
+    ctx.strokeStyle='#e2e8f0'; ctx.lineWidth=2; ctx.strokeRect(20,20,W-40,H-40);
+    ctx.textAlign='right'; ctx.font='bold 14px Arial'; ctx.fillStyle='#2563EB';
+    ctx.fillText('Note No: '+((records[0]&&records[0].noteNo)||'—'),W-40,45);
+    var y=60;
+    if(logo.complete && logo.naturalWidth){
+      var logoW=170, logoH=logo.naturalHeight/logo.naturalWidth*logoW;
+      ctx.drawImage(logo,(W-logoW)/2,y,logoW,logoH);
+      y+=logoH+30;
+    } else { y+=20; }
+    ctx.fillStyle='#111827'; ctx.font='bold 32px Arial'; ctx.textAlign='center';
+    ctx.fillText('FUEL DELIVERY NOTE',W/2,y);
+    y+=18;
+    ctx.strokeStyle='#2563EB'; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(W/2-110,y); ctx.lineTo(W/2+110,y); ctx.stroke();
+    y+=50;
+
+    var first=records[0]||{};
+    var infoRowsData=[
+      ['Date', first.date||'—'],
+      ['Project', first.project||'—'],
+      ['Received By', first.recvName||'—'],
+      ['Mobile Number', first.recvMobile||'—']
+    ];
+    ctx.textAlign='left';
+    infoRowsData.forEach(function(r){
+      ctx.font='bold 15px Arial'; ctx.fillStyle='#64748b';
+      ctx.fillText(r[0].toUpperCase(),70,y);
+      ctx.font='600 22px Arial'; ctx.fillStyle='#111827';
+      ctx.fillText(String(r[1]),70,y+28);
+      y+=58;
+    });
+    y+=15;
+
+    var colX=[70,270,500,650];
+    ctx.fillStyle='#f1f5f9'; ctx.fillRect(60,y-28,W-120,40);
+    ctx.font='bold 13px Arial'; ctx.fillStyle='#334155';
+    ctx.fillText('PLATE',colX[0],y);
+    ctx.fillText('MACHINE',colX[1],y);
+    ctx.fillText('TYPE',colX[2],y);
+    ctx.fillText('GALLONS',colX[3],y);
+    y+=32;
+
+    var totalGal=0;
+    records.forEach(function(rec,i){
+      totalGal+=Number(rec.gallons)||0;
+      if(i%2===1){ ctx.fillStyle='#fafbfc'; ctx.fillRect(60,y-22,W-120,tableRowH); }
+      ctx.font='600 16px Arial'; ctx.fillStyle='#111827';
+      ctx.fillText(rec.plate||'—',colX[0],y);
+      ctx.fillText(String(rec.machineName||'—').substring(0,18),colX[1],y);
+      ctx.font='bold 16px Arial'; ctx.fillStyle = rec.machineType==='Rental' ? '#dc2626' : '#16a34a';
+      ctx.fillText(rec.machineType==='Rental'?'Rental':'TRC',colX[2],y);
+      ctx.font='600 16px Arial'; ctx.fillStyle='#111827';
+      ctx.fillText(fmtGal(rec.gallons||0),colX[3],y);
+      y+=tableRowH;
+    });
+    ctx.strokeStyle='#cbd5e1'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(60,y-16); ctx.lineTo(W-60,y-16); ctx.stroke();
+    y+=22;
+    ctx.font='bold 20px Arial'; ctx.fillStyle='#111827'; ctx.textAlign='right';
+    ctx.fillText('TOTAL: '+fmtGal(totalGal),W-70,y);
+    y+=45;
+
+    ctx.font='13px Arial'; ctx.fillStyle='#94a3b8'; ctx.textAlign='center';
+    ctx.fillText('Generated via TARC Fuel Management System',W/2,H-40);
+    cb(canvas);
+  }
+  logo.onload=draw; logo.onerror=draw;
+  logo.src='TRC NEW LOGO.png';
+  setTimeout(draw,1500);
+}
+
+var _dnCanvas=null, _dnRec=null;
+function openDeliveryNoteForRecord(rec){
+  if(!rec){ toast('Record not found'); return; }
+  document.getElementById('dn-modal').style.display='flex';
+  document.getElementById('dn-modal-img').src='';
+  document.getElementById('dn-mobile-input').value=rec.recvMobile||'';
+  buildDeliveryNoteCanvas(rec,function(canvas){
+    _dnCanvas=canvas; _dnRec=rec;
+    document.getElementById('dn-modal-img').src=canvas.toDataURL('image/png');
+  });
+}
+window.openDeliveryNoteForRecord=openDeliveryNoteForRecord;
+function openDeliveryNoteForBatch(records){
+  if(!records || !records.length){ toast('Record not found'); return; }
+  document.getElementById('dn-modal').style.display='flex';
+  document.getElementById('dn-modal-img').src='';
+  document.getElementById('dn-mobile-input').value=records[0].recvMobile||'';
+  buildDeliveryNoteCanvasMulti(records,function(canvas){
+    _dnCanvas=canvas;
+    var totalGal=records.reduce(function(s,r){return s+(Number(r.gallons)||0);},0);
+    _dnRec={plate:records.length+'_machines', date:records[0].date, gallons:totalGal, project:records[0].project, recvMobile:records[0].recvMobile, noteNo:records[0].noteNo};
+    document.getElementById('dn-modal-img').src=canvas.toDataURL('image/png');
+  });
+}
+window.openDeliveryNoteForBatch=openDeliveryNoteForBatch;
+function openDeliveryNote(id){
+  var rec=issues.find(function(x){return x.id===id;});
+  openDeliveryNoteForRecord(rec);
+}
+window.openDeliveryNote=openDeliveryNote;
+function closeDeliveryNote(){ document.getElementById('dn-modal').style.display='none'; }
+window.closeDeliveryNote=closeDeliveryNote;
+function downloadDeliveryNote(){
+  if(!_dnCanvas) return;
+  var a=document.createElement('a');
+  a.href=_dnCanvas.toDataURL('image/png');
+  a.download='Delivery_Note_'+(_dnRec.plate||'vehicle')+'_'+(_dnRec.date||'')+'.png';
+  a.click();
+}
+window.downloadDeliveryNote=downloadDeliveryNote;
+function sendDeliveryNoteWhatsapp(){
+  if(!_dnCanvas || !_dnRec) return;
+  var mobile=(document.getElementById('dn-mobile-input').value||'').replace(/[^0-9]/g,'');
+  if(!mobile){ toast('Enter a WhatsApp number'); return; }
+  var rec=_dnRec;
+  // WhatsApp's chat-link API (wa.me) can open a specific number's chat pre-filled and
+  // ready to send with one tap — but it can never auto-attach a file (no website can;
+  // that's a WhatsApp-enforced restriction, not something we can code around). So the
+  // number/chat is opened directly (matches "auto-select number, just press send"), and
+  // the image is downloaded at the same moment so it's the top item in Downloads/Gallery
+  // ready to attach with one extra tap inside that already-open chat.
+  _dnCanvas.toBlob(function(blob){
+    var a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download='Delivery_Note_'+(rec.plate||'vehicle')+'.png';
+    a.click();
+    var text=encodeURIComponent('Fuel Delivery Note — '+(rec.plate||'')+' — '+fmtGal(rec.gallons||0)+' — '+(rec.date||'')+'. (Image saved to your device — tap 📎 and attach it here.)');
+    setTimeout(function(){ window.open('https://wa.me/'+mobile+'?text='+text,'_blank'); },300);
+  },'image/png');
+}
+window.sendDeliveryNoteWhatsapp=sendDeliveryNoteWhatsapp;
+function unlockRecord(coll,id){
+  if(curRole!=='admin') return;
+  db.collection(coll).doc(id).update({locked:false}).then(function(){
+    writeAudit('unlock',coll,{locked:true},{locked:false});
+    toast('Unlocked — now editable');
+  });
+}
+window.unlockRecord=unlockRecord;
+function lockRecord(coll,id){
+  if(curRole!=='admin') return;
+  db.collection(coll).doc(id).update({locked:true}).then(function(){
+    writeAudit('lock',coll,{locked:false},{locked:true});
+    toast('Locked');
+  });
+}
+window.lockRecord=lockRecord;
+function editRecord(coll,id){
+  if(curRole!=='admin') return;
+  var rec=(coll==='fuel_purchases'?purchases:issues).find(function(x){return x.id===id;});
+  if(!rec) return;
+  var old=Object.assign({},rec);
+  var updates;
+  if(coll==='fuel_purchases'){
+    var g=prompt('Gallons Purchased (IG):',rec.gallons); if(g===null) return;
+    var rate=prompt('Rate per Gallon:',rec.rate); if(rate===null) return;
+    g=parseFloat(g)||0; rate=parseFloat(rate)||0;
+    var subtotal=g*rate, vat=subtotal*0.05;
+    updates={gallons:g,rate:rate,total:subtotal,vat:vat,netTotal:subtotal+vat,locked:true};
+  } else {
+    var ig=prompt('Gallons Issued (IG):',rec.gallons); if(ig===null) return;
+    updates={gallons:parseFloat(ig)||0,locked:true};
+  }
+  db.collection(coll).doc(id).update(updates).then(function(){
+    writeAudit('edit',coll,old,updates,rec.project||'');
+    toast('Record updated and re-locked');
+  });
+}
+window.editRecord=editRecord;
+
+// ───── ANALYTICS ─────
+function last6Months(){
+  var arr=[]; var d=new Date();
+  for(var i=5;i>=0;i--){ var x=new Date(d.getFullYear(),d.getMonth()-i,1); arr.push(x.toISOString().slice(0,7)); }
+  return arr;
+}
+function mkChart(id,cfg){
+  if(charts[id]) charts[id].destroy();
+  charts[id]=new Chart(document.getElementById(id).getContext('2d'),cfg);
+}
+function renderAnalytics(){
+  var months=last6Months();
+  var purchG=months.map(function(m){return monthFilter(purchases,m).reduce(function(s,p){return s+p.gallons;},0);});
+  var issG=months.map(function(m){return monthFilter(issues,m).reduce(function(s,i){return s+i.gallons;},0);});
+  mkChart('ch-trend',{type:'line',data:{labels:months,datasets:[{label:'Purchased',data:purchG,borderColor:'#e85d04'},{label:'Issued',data:issG,borderColor:'#b91c1c'}]},options:{plugins:{legend:{labels:{color:'#475569'}}},scales:{x:{ticks:{color:'#64748b'}},y:{ticks:{color:'#64748b'}}}}});
+
+  var month=thisMonthStr();
+  var mp=monthFilter(purchases,month), mi=monthFilter(issues,month);
+  var avgRate = mp.length ? mp.reduce(function(s,p){return s+p.rate;},0)/mp.length : 0;
+  var byProj={}; mi.forEach(function(i){byProj[i.project]=(byProj[i.project]||0)+i.gallons*avgRate;});
+  mkChart('ch-projcost',{type:'bar',data:{labels:Object.keys(byProj),datasets:[{label:'Cost',data:Object.values(byProj),backgroundColor:'#e85d04'}]},options:{plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#64748b'}},y:{ticks:{color:'#64748b'}}}}});
+
+  var byMach={}; mi.forEach(function(i){var m=machs.find(function(x){return x.id===i.machineId;});var nm=m?m.name:i.machineId;byMach[nm]=(byMach[nm]||0)+i.gallons*avgRate;});
+  mkChart('ch-machcost',{type:'bar',data:{labels:Object.keys(byMach),datasets:[{label:'Cost',data:Object.values(byMach),backgroundColor:'#15803d'}]},options:{plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#64748b'}},y:{ticks:{color:'#64748b'}}}}});
+
+  var bySup={}; mp.forEach(function(p){bySup[p.supplier]=(bySup[p.supplier]||0)+p.gallons;});
+  mkChart('ch-supplier',{type:'pie',data:{labels:Object.keys(bySup),datasets:[{data:Object.values(bySup),backgroundColor:['#e85d04','#15803d','#b91c1c','#1d4ed8','#6d4cc2','#f59e0b']}]},options:{plugins:{legend:{labels:{color:'#475569'}}}}});
+
+  mkChart('ch-gallons',{type:'bar',data:{labels:months,datasets:[{label:'Gallons Consumed',data:issG,backgroundColor:'#1d4ed8'}]},options:{plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#64748b'}},y:{ticks:{color:'#64748b'}}}}});
+}
+window.renderAnalytics=renderAnalytics;
+
+// ───── SETTINGS ─────
+function showSTab(name){
+  document.querySelectorAll('#ac-settings .stb').forEach(function(b){b.classList.toggle('on',b.dataset.stab===name);});
+  document.querySelectorAll('.stab').forEach(function(s){s.style.display='none';});
+  document.getElementById('stab-'+name).style.display='block';
+}
+window.showSTab=showSTab;
+function renderSettings(){ renderTankerSettings(); renderSupplierSettings(); renderMachineExpected(); renderOperatorSettings(); renderAdminPinSettings(); }
+function saveFuelSettings(){ return db.collection('config').doc('fuel_settings').set(fuelSettings); }
+function renderTankerSettings(){
+  var html = fuelSettings.tankers.map(function(t,idx){
+    return '<div class="mgmt-row">'+
+      '<input class="mf" style="max-width:160px" value="'+t.name+'" onchange="editTanker('+idx+',\'name\',this.value)" placeholder="Name">'+
+      '<input class="mf" style="max-width:140px" value="'+(t.project||'')+'" onchange="editTanker('+idx+',\'project\',this.value)" placeholder="Project/Location">'+
+      '<input type="number" class="mf" style="max-width:110px" value="'+t.capacity+'" onchange="editTanker('+idx+',\'capacity\',parseFloat(this.value))" placeholder="Capacity">'+
+      '<input type="number" class="mf" style="max-width:110px" value="'+t.minLevel+'" onchange="editTanker('+idx+',\'minLevel\',parseFloat(this.value))" placeholder="Min Level">'+
+      '<input type="number" class="mf" style="max-width:110px" value="'+t.opening+'" onchange="editTanker('+idx+',\'opening\',parseFloat(this.value))" placeholder="Opening">'+
+      '<button class="mb danger" onclick="deleteTanker('+idx+')">Delete</button>'+
+    '</div>';
+  }).join('');
+  document.getElementById('stab-tankers').innerHTML = '<div class="sec"><div class="sec-t">Tankers (Name / Project / Capacity / Min Level / Opening Gallons)</div>'+html+
+    '<button class="mb pri" onclick="addTanker()">+ Add Tanker</button></div>';
+}
+function addTanker(){
+  fuelSettings.tankers.push({id:'TK-'+Date.now(),name:'New Tanker',project:'',capacity:1000,minLevel:100,opening:0,measuredBalance:null,measuredAt:null});
+  saveFuelSettings().then(function(){ writeAudit('create','tanker',null,'new tanker'); populateSelects(); renderTankerSettings(); });
+}
+window.addTanker=addTanker;
+function editTanker(idx,field,val){
+  var old=fuelSettings.tankers[idx][field];
+  fuelSettings.tankers[idx][field]=val;
+  saveFuelSettings().then(function(){ writeAudit('update','tanker.'+field,old,val,fuelSettings.tankers[idx].project); populateSelects(); });
+}
+window.editTanker=editTanker;
+function deleteTanker(idx){
+  if(!confirm('Delete this tanker?')) return;
+  var t=fuelSettings.tankers[idx];
+  fuelSettings.tankers.splice(idx,1);
+  saveFuelSettings().then(function(){ writeAudit('delete','tanker',t,null); populateSelects(); renderTankerSettings(); });
+}
+window.deleteTanker=deleteTanker;
+function renderSupplierSettings(){
+  var html = fuelSettings.suppliers.map(function(s,idx){
+    return '<div class="mgmt-row"><input class="mf" value="'+s+'" onchange="editSupplier('+idx+',this.value)"><button class="mb danger" onclick="deleteSupplier('+idx+')">Delete</button></div>';
+  }).join('');
+  document.getElementById('stab-suppliers').innerHTML='<div class="sec"><div class="sec-t">Suppliers</div>'+html+'<button class="mb pri" onclick="addSupplier()">+ Add Supplier</button></div>';
+}
+function addSupplier(){ fuelSettings.suppliers.push('New Supplier'); saveFuelSettings().then(function(){ populateSelects(); renderSupplierSettings(); }); }
+window.addSupplier=addSupplier;
+function editSupplier(idx,val){ var old=fuelSettings.suppliers[idx]; fuelSettings.suppliers[idx]=val; saveFuelSettings().then(function(){ writeAudit('update','supplier',old,val); populateSelects(); }); }
+window.editSupplier=editSupplier;
+function deleteSupplier(idx){ var old=fuelSettings.suppliers[idx]; fuelSettings.suppliers.splice(idx,1); saveFuelSettings().then(function(){ writeAudit('delete','supplier',old,null); populateSelects(); renderSupplierSettings(); }); }
+window.deleteSupplier=deleteSupplier;
+function renderMachineExpected(){
+  var html = machs.map(function(m){
+    return '<div class="mgmt-row"><div style="flex:2">'+m.name+' ('+m.plate+')</div><input type="number" step="0.1" class="mf" style="max-width:140px" value="'+(fuelSettings.machineExpected[m.id]||'')+'" placeholder="Gal/Hr" onchange="editExpected(\''+m.id+'\',this.value)"></div>';
+  }).join('');
+  document.getElementById('stab-machines').innerHTML='<div class="sec"><div class="sec-t">Expected Consumption (Gallons/Hour) per Machine</div>'+html+'</div>';
+}
+function editExpected(id,val){
+  var old=fuelSettings.machineExpected[id];
+  fuelSettings.machineExpected[id]=parseFloat(val)||0;
+  saveFuelSettings().then(function(){ writeAudit('update','machine_expected_gph.'+id,old,fuelSettings.machineExpected[id]); });
+}
+window.editExpected=editExpected;
+function renderOperatorSettings(){
+  document.getElementById('stab-operator').innerHTML='<div class="sec"><div class="sec-t">Fuel Operator</div>'+
+    '<div class="form-row"><div class="fg"><label>Name</label><input class="mf" id="op-name" value="'+fuelSettings.operatorName+'"></div>'+
+    '<div class="fg"><label>4-digit PIN</label><input class="mf" id="op-pin" value="'+fuelSettings.operatorPin+'" maxlength="4"></div></div>'+
+    '<button class="mb pri" onclick="saveOperator()">Save</button></div>';
+}
+function saveOperator(){
+  var oldPin=fuelSettings.operatorPin;
+  fuelSettings.operatorName=document.getElementById('op-name').value||'Pervaiz';
+  fuelSettings.operatorPin=document.getElementById('op-pin').value||'7766';
+  if(!/^\d{4}$/.test(fuelSettings.operatorPin)){ toast('Operator PIN must be 4 digits'); return; }
+  saveFuelSettings().then(function(){ writeAudit('update','operator_pin',oldPin,fuelSettings.operatorPin); toast('Operator settings saved'); });
+}
+window.saveOperator=saveOperator;
+function renderAdminPinSettings(){
+  document.getElementById('stab-adminpin').innerHTML='<div class="sec"><div class="sec-t">Admin PIN Settings</div>'+
+    '<div class="form-row"><div class="fg" style="max-width:260px"><label>Current Admin PIN</label><input class="mf" id="admin-pin-current" value="'+adminPin+'" readonly></div>'+
+    '<div class="fg" style="max-width:260px"><label>New 4-digit Admin PIN</label><input class="mf" id="admin-pin-new" inputmode="numeric" maxlength="4" placeholder="Enter new PIN"></div></div>'+
+    '<button class="mb pri" onclick="saveAdminPin()">Save Admin PIN</button>'+
+    '<div class="save-note" id="admin-pin-msg"></div></div>';
+}
+function saveAdminPin(){
+  var pin=(document.getElementById('admin-pin-new').value||'').trim();
+  if(!/^\d{4}$/.test(pin)){ toast('Admin PIN must be 4 digits'); return; }
+  var oldPin=adminPin;
+  db.collection('config').doc('settings').set({adminPin:pin},{merge:true}).then(function(){
+    adminPin=pin;
+    document.getElementById('admin-pin-current').value=adminPin;
+    document.getElementById('admin-pin-new').value='';
+    var msg=document.getElementById('admin-pin-msg');
+    if(msg){ msg.className='save-note ok'; msg.textContent='Admin PIN saved successfully.'; msg.style.display='block'; }
+    writeAudit('update','admin_pin',oldPin,adminPin,'');
+    toast('Admin PIN saved');
+  }).catch(function(){
+    toast('Admin PIN not saved. Check internet and try again.');
+  });
+}
+window.saveAdminPin=saveAdminPin;
+
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('fuel-sw.js').catch(function(){});
+}
+</script>
+</body>
+</html>

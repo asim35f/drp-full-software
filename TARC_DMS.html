@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>TARC — Document Management System</title>
+<style>
+:root{
+  --base:#f4f6f8;--panel:#ffffff;--panel-2:#f8fafc;--ink:#17212b;--muted:#64748b;--line:#d8dee6;
+  --black:#17212b;--black-2:#334155;--orange:#2563EB;--orange-2:#1D4ED8;--green:#15803d;--blue:#1d4ed8;
+  --purple:#6d4cc2;--danger:#b91c1c;--amber:#b45309;--shadow:0 8px 22px rgba(15,23,42,.07);
+  --sb-bg:#EDE9FE;--sb-border:#ddd6fe;--sb-hover:#e0d8fc;--sb-active-bg:#ffffff;
+  --transition-fast:200ms cubic-bezier(.4,0,.2,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;background:var(--base);color:var(--ink);font-size:14px;line-height:1.4;min-height:100vh}
+button{font-family:inherit;cursor:pointer}
+.screen{display:none}.screen.active{display:block}
+#s-pin.active{display:flex;align-items:center;justify-content:center;min-height:100vh;background:var(--base)}
+.pin-wrap{text-align:center;padding:40px 32px;max-width:320px;margin:0 auto;width:100%;background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+.pin-icon{font-size:38px;margin-bottom:14px}
+.pin-title{font-size:21px;font-weight:800;margin-bottom:4px}
+.pin-sub{font-size:13px;color:var(--muted);margin-bottom:26px}
+.pin-dots{display:flex;gap:14px;justify-content:center;margin-bottom:26px}
+.pin-dot{width:13px;height:13px;border-radius:50%;border:2px solid var(--line);transition:all .15s}
+.pin-dot.on{background:var(--orange);border-color:var(--orange);transform:scale(1.1)}
+.pin-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:240px;margin:0 auto}
+.pin-key{background:var(--panel-2);border:1px solid var(--line);border-radius:13px;padding:16px;font-size:21px;font-weight:600;color:var(--ink)}
+.pin-key:hover{border-color:var(--orange)}
+.pin-key.del{font-size:16px;color:var(--muted)}
+.pin-err{color:var(--danger);font-size:13px;margin-top:12px;height:20px;font-weight:700}
+input,select,textarea{font-family:inherit;background:#fff;border:1px solid var(--line);border-radius:6px;color:var(--ink);padding:9px 10px;font-size:14px;min-height:38px;width:100%}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--orange);box-shadow:0 0 0 3px rgba(232,93,4,.12)}
+label{font-size:12px;font-weight:700;color:var(--muted);display:block;margin-bottom:4px}
+.field{margin-bottom:12px}
+.topbar{background:#fff;border-bottom:1px solid var(--line);padding:10px 20px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;flex-wrap:wrap;gap:10px;box-shadow:0 4px 14px rgba(15,23,42,.05)}
+.brand{display:flex;align-items:center;gap:12px}
+.brand-text{font-size:16px;font-weight:800}
+.brand-sub{font-size:12px;color:var(--muted)}
+.act-btn{background:#fff;border:1px solid var(--line);border-radius:11px;padding:9px 14px;min-height:38px;font-size:13px;font-weight:700;color:var(--ink);transition:background var(--transition-fast),border-color var(--transition-fast),color var(--transition-fast),transform var(--transition-fast),box-shadow var(--transition-fast);cursor:pointer}
+.act-btn:hover{background:#f8fafc;border-color:#b8c2cf;transform:scale(1.06);box-shadow:0 6px 16px rgba(15,23,42,.12)}
+.act-btn:active{transform:translateY(0) scale(.98)}
+.act-btn:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(37,99,235,.28)}
+.act-btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.act-btn.pri{background:var(--orange);color:#fff;border-color:var(--orange);font-weight:800}
+.act-btn.pri:hover{background:var(--orange-2);border-color:var(--orange-2)}
+.act-btn.pri:active{background:#1E40AF;border-color:#1E40AF}
+.act-btn.orange{background:var(--orange);color:#fff;border-color:var(--orange)}
+.app-shell{display:flex;flex-direction:column;width:100%;max-width:none;margin:0}
+.sidebar{width:100%;display:flex;flex-wrap:wrap;align-items:center;gap:14px;position:sticky;top:57px;z-index:30;background:var(--sb-bg);border-bottom:1px solid var(--sb-border);padding:12px 24px}
+.side-group{display:flex;flex-direction:row;flex-wrap:wrap;gap:4px;margin-bottom:0}
+.side-nav-item{display:flex;align-items:center;gap:8px;width:auto;text-align:left;background:none;border:none;border-radius:8px;padding:9px 14px;font-size:13px;font-weight:700;color:#4c3f75;transition:background var(--transition-fast),transform var(--transition-fast);transform-origin:center}
+.side-nav-item span:first-of-type{flex:0}
+.side-nav-item:hover{background:var(--sb-hover);transform:scale(1.05);box-shadow:0 4px 12px rgba(76,45,145,.16)}
+.side-nav-item.on{background:var(--sb-active-bg);color:var(--orange);box-shadow:0 2px 8px rgba(76,45,145,.12)}
+.side-badge{margin-left:2px;background:var(--danger);color:#fff;font-size:10px;font-weight:800;padding:2px 6px;border-radius:8px;display:none}
+.side-badge.show{display:inline-block}
+.side-label{font-size:11px;text-transform:uppercase;color:#8b7cb8;font-weight:800;letter-spacing:.4px;margin:0 10px;display:flex;align-items:center;flex-shrink:0}
+.side-stats{display:flex;flex-direction:row;flex-wrap:wrap;gap:16px;padding:0 10px}
+.side-stat-row{display:flex;align-items:center;gap:6px;font-size:12px;padding:4px 0}
+.side-stat-row .n{font-weight:900;font-size:14px}
+.side-stat-row.warn .n{color:var(--amber)}
+.side-stat-row.bad .n{color:var(--danger)}
+.side-cat-item{display:flex;align-items:center;gap:8px;width:auto;text-align:left;background:none;border:none;border-radius:8px;padding:9px 12px;font-size:13px;font-weight:700;color:#4c3f75;transition:background var(--transition-fast),transform var(--transition-fast);transform-origin:center}
+.side-cat-item:hover{background:var(--sb-hover);transform:scale(1.05);box-shadow:0 4px 12px rgba(76,45,145,.16)}
+.side-cat-item.on{background:var(--orange);color:#fff}
+.side-cat-item .cnt{margin-left:2px;font-size:11px;font-weight:800;color:var(--muted);background:var(--panel-2);border-radius:8px;padding:2px 7px}
+.side-cat-item.on .cnt{background:rgba(255,255,255,.18);color:#fff}
+.side-cat-item .cnt.bad{background:#fee2e2;color:#991b1b}
+.main-content{flex:1;min-width:0;width:100%;padding:18px 24px 60px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+.toolbar input,.toolbar select{width:auto;min-width:160px}
+.toolbar input[type=text]{min-width:220px}
+.entity-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.entity-card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;cursor:pointer;box-shadow:var(--shadow);position:relative;transition:transform var(--transition-fast),box-shadow var(--transition-fast),border-color var(--transition-fast)}
+.entity-card:hover{border-color:var(--orange);transform:translateY(-3px) scale(1.03);box-shadow:0 10px 24px rgba(76,45,145,.16)}
+.entity-card .nm{font-weight:800;font-size:14px;margin-bottom:2px}
+.entity-card .sub{font-size:12px;color:var(--muted)}
+.entity-card .stats{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.pill{font-size:11px;font-weight:800;padding:3px 8px;border-radius:10px}
+.pill.ok{background:#dcfce7;color:#166534}
+.pill.warn{background:#fef3c7;color:#92400e}
+.pill.bad{background:#fee2e2;color:#991b1b}
+.pill.muted{background:#eef2f6;color:#64748b}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;box-shadow:var(--shadow)}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line);font-size:13px}
+th{background:var(--panel-2);font-size:11px;text-transform:uppercase;color:var(--muted);font-weight:800}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#fafcfe}
+.doc-actions{display:flex;gap:6px;flex-wrap:wrap}
+.mini-btn{background:#fff;border:1px solid var(--line);border-radius:5px;padding:5px 9px;font-size:12px;font-weight:700;color:var(--ink)}
+.mini-btn:hover{border-color:var(--orange)}
+.mini-btn.danger{color:var(--danger);border-color:#fca5a5}
+.modal-bg{position:fixed;inset:0;background:rgba(15,23,42,.5);z-index:9000;display:none;align-items:center;justify-content:center;padding:20px}
+.modal-bg.open{display:flex}
+.modal{background:#fff;border-radius:14px;max-width:560px;width:100%;max-height:88vh;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.25);display:flex;flex-direction:column}
+.modal-hdr{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.modal-hdr h3{font-size:16px;font-weight:800}
+.modal-body{padding:18px 20px;overflow-y:auto;flex:1;min-height:0}
+.modal-ftr{padding:14px 20px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:10px;flex-shrink:0}
+.close-x{background:none;border:none;font-size:20px;color:var(--muted);line-height:1}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.back-btn{background:#fff;border:1px solid var(--line);border-radius:6px;padding:9px 12px;font-weight:700;font-size:13px}
+.section-title{font-size:15px;font-weight:800;margin:22px 0 10px}
+.badge-exp{font-size:11px;font-weight:800;padding:2px 7px;border-radius:8px}
+.progress-bar{height:6px;background:#e5e9ef;border-radius:4px;overflow:hidden;margin-top:8px}
+.progress-fill{height:100%;background:var(--green)}
+.upload-drop{border:2px dashed var(--line);border-radius:10px;padding:24px;text-align:center;color:var(--muted);cursor:pointer;font-size:13px}
+.upload-drop.drag{border-color:var(--orange);background:#fff7ed;color:var(--orange)}
+.file-preview-modal .modal{max-width:820px}
+.file-frame{width:100%;height:60vh;border:1px solid var(--line);border-radius:8px}
+.ver-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
+.ver-row:last-child{border-bottom:none}
+.toast{position:fixed;bottom:20px;right:20px;background:var(--ink);color:#fff;padding:12px 18px;border-radius:8px;font-size:13px;font-weight:700;z-index:9999;box-shadow:var(--shadow);display:none}
+.toast.show{display:block}
+.empty-state{text-align:center;padding:50px 20px;color:var(--muted)}
+.empty-state .ic{font-size:40px;margin-bottom:10px}
+</style>
+</head>
+<body>
+
+<!-- PIN -->
+<div class="screen active" id="s-pin">
+  <div class="pin-wrap">
+    <div class="pin-icon">🗂️</div>
+    <div class="pin-title">Document Management System</div>
+    <div class="pin-sub">Enter PIN to continue</div>
+    <div class="pin-dots"><div class="pin-dot" id="pd0"></div><div class="pin-dot" id="pd1"></div><div class="pin-dot" id="pd2"></div><div class="pin-dot" id="pd3"></div></div>
+    <div class="pin-pad">
+      <button class="pin-key" onclick="dmsPk('1')">1</button><button class="pin-key" onclick="dmsPk('2')">2</button><button class="pin-key" onclick="dmsPk('3')">3</button>
+      <button class="pin-key" onclick="dmsPk('4')">4</button><button class="pin-key" onclick="dmsPk('5')">5</button><button class="pin-key" onclick="dmsPk('6')">6</button>
+      <button class="pin-key" onclick="dmsPk('7')">7</button><button class="pin-key" onclick="dmsPk('8')">8</button><button class="pin-key" onclick="dmsPk('9')">9</button>
+      <button class="pin-key" onclick="dmsPk('0')">0</button><button class="pin-key del" onclick="dmsPdel()">⌫</button><div></div>
+    </div>
+    <div class="pin-err" id="dms-pin-err"></div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="screen" id="s-main">
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-text">📁 Document Management System</div>
+      <div class="brand-sub" id="role-label">Role: Administrator</div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="act-btn orange" onclick="openUploadModal()">⬆ Upload Document</button>
+      <button class="act-btn" onclick="location.reload()">🔒 Lock</button>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <!-- SIDE PANEL -->
+    <div class="sidebar">
+      <div class="side-group">
+        <button class="side-nav-item" id="nav-dashboard" onclick="showDashboard()">📊 <span>Dashboard</span></button>
+        <button class="side-nav-item" id="nav-alldocs" onclick="openAllDocs()">📄 <span>All Documents</span></button>
+        <button class="side-nav-item" onclick="openReminderCenter()">🔔 <span>Reminders</span> <span class="side-badge" id="side-rem-count"></span></button>
+      </div>
+
+      <div class="side-label">Overview</div>
+      <div class="side-stats" id="side-stats"></div>
+
+      <div class="side-label">Categories</div>
+      <div class="side-group" id="side-cats"></div>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="main-content">
+      <!-- Dashboard -->
+      <div id="view-dashboard">
+        <div class="section-title" style="margin-top:0">Recent Uploads</div>
+        <table><thead><tr><th>Document</th><th>Entity</th><th>Category</th><th>Uploaded</th><th></th></tr></thead><tbody id="dash-recent"></tbody></table>
+      </div>
+
+      <!-- All Documents (global filter across every category/entity) -->
+      <div id="view-alldocs" style="display:none">
+        <div class="section-title" style="margin-top:0">All Documents</div>
+        <div class="toolbar">
+          <select id="ad-category" onchange="onAdCategoryChange()">
+            <option value="">All Categories</option>
+          </select>
+          <select id="ad-doctype" onchange="renderAllDocs()">
+            <option value="">All Document Types</option>
+          </select>
+          <select id="ad-expiry" onchange="renderAllDocs()">
+            <option value="">Any Expiry</option>
+            <option value="expired">Expired</option>
+            <option value="30">Expiring within 30 days</option>
+            <option value="60">Expiring within 60 days</option>
+            <option value="90">Expiring within 90 days</option>
+            <option value="180">Expiring within 180 days</option>
+          </select>
+          <input type="text" id="ad-search" placeholder="Search entity or doc #..." oninput="renderAllDocs()">
+        </div>
+        <table><thead><tr><th>Type</th><th>Entity</th><th>Category</th><th>Doc #</th><th>Expiry</th><th>Status</th><th>Actions</th></tr></thead><tbody id="ad-tbody"></tbody></table>
+      </div>
+
+      <!-- Category / Entity browse -->
+      <div id="view-browse" style="display:none">
+        <div class="section-title" style="margin-top:0" id="browse-title"></div>
+        <div class="toolbar">
+          <input type="text" id="entity-search" placeholder="Search..." oninput="renderEntityList()">
+          <select id="entity-filter-status" onchange="renderEntityList()">
+            <option value="">All Status</option>
+            <option value="ok">Complete</option>
+            <option value="warn">Expiring Soon</option>
+            <option value="bad">Has Expired Docs</option>
+          </select>
+          <select id="entity-filter-doctype" onchange="renderEntityList()">
+            <option value="">All Document Types</option>
+          </select>
+          <select id="entity-filter-dochas" onchange="renderEntityList()">
+            <option value="has">Has this document</option>
+            <option value="missing">Missing this document</option>
+          </select>
+          <select id="entity-filter-expiry" onchange="renderEntityList()">
+            <option value="">Any Expiry</option>
+            <option value="expired">Expired</option>
+            <option value="30">Expiring within 30 days</option>
+            <option value="60">Expiring within 60 days</option>
+            <option value="90">Expiring within 90 days</option>
+            <option value="180">Expiring within 180 days</option>
+          </select>
+        </div>
+        <div class="entity-grid" id="entity-grid"></div>
+      </div>
+
+      <!-- Entity document list -->
+      <div id="view-entity-docs" style="display:none">
+        <button class="back-btn" onclick="backToBrowse()">← Back</button>
+        <div class="section-title" id="entity-docs-title"></div>
+        <div class="toolbar">
+          <select id="doc-filter-type" onchange="renderEntityDocs()"><option value="">All Document Types</option></select>
+          <button class="act-btn orange" onclick="openUploadModal(currentEntityType,currentEntityId)">⬆ Upload for this record</button>
+          <button class="act-btn" id="download-all-btn" onclick="downloadAllEntityDocs()">⬇ Download All (ZIP)</button>
+        </div>
+        <table><thead><tr><th>Type</th><th>Doc #</th><th>Issue</th><th>Expiry</th><th>Status</th><th>Version</th><th>Actions</th></tr></thead><tbody id="entity-docs-tbody"></tbody></table>
+      </div>
+
+      <!-- Global search results -->
+      <div id="view-search" style="display:none">
+        <div class="section-title" style="margin-top:0">Search Results</div>
+        <table><thead><tr><th>Document</th><th>Entity</th><th>Category</th><th>Expiry</th><th>Status</th><th>Actions</th></tr></thead><tbody id="search-tbody"></tbody></table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Upload Modal -->
+<div class="modal-bg" id="upload-modal">
+  <div class="modal">
+    <div class="modal-hdr"><h3>Upload Document</h3><button class="close-x" onclick="closeModal('upload-modal')">✕</button></div>
+    <div class="modal-body">
+      <div class="grid2">
+        <div class="field"><label>Category</label>
+          <select id="up-entityType" onchange="onUpEntityTypeChange()">
+            <option value="staff">Staff</option>
+            <option value="machinery">Machinery</option>
+            <option value="vehicle">Vehicle</option>
+            <option value="project">Project</option>
+            <option value="company">Company</option>
+            <option value="supplier">Supplier</option>
+            <option value="client">Client</option>
+          </select>
+        </div>
+        <div class="field"><label>Entity</label>
+          <select id="up-entityId"></select>
+        </div>
+      </div>
+      <div class="field"><label>Document Type</label>
+        <select id="up-docType"></select>
+      </div>
+      <div class="grid2">
+        <div class="field"><label>Issue Date</label><input type="date" id="up-issueDate"></div>
+        <div class="field"><label>Expiry Date (leave blank if N/A)</label><input type="date" id="up-expiryDate"></div>
+      </div>
+      <div class="grid2">
+        <div class="field"><label>Document Number</label><input type="text" id="up-docNumber" placeholder="e.g. passport / plate no."></div>
+        <div class="field"><label>Status</label>
+          <select id="up-status"><option value="active">Active</option><option value="pending">Pending Renewal</option><option value="expired">Expired</option></select>
+        </div>
+      </div>
+      <div class="field"><label>Notes</label><textarea id="up-notes" rows="2"></textarea></div>
+      <div class="field">
+        <label>File</label>
+        <div class="upload-drop" id="up-drop" onclick="document.getElementById('up-file').click()">
+          <div id="up-drop-text">Click to choose a file, or drag & drop (PDF, image, doc)</div>
+        </div>
+        <input type="file" id="up-file" style="display:none">
+      </div>
+      <div class="field" id="up-progress-wrap" style="display:none">
+        <div class="progress-bar"><div class="progress-fill" id="up-progress-fill" style="width:0%"></div></div>
+      </div>
+    </div>
+    <div class="modal-ftr">
+      <button class="act-btn" onclick="closeModal('upload-modal')">Cancel</button>
+      <button class="act-btn orange" id="up-submit-btn" onclick="submitUpload()">Upload</button>
+    </div>
+  </div>
+</div>
+
+<!-- Preview Modal -->
+<div class="modal-bg file-preview-modal" id="preview-modal">
+  <div class="modal">
+    <div class="modal-hdr"><h3 id="preview-title">Document</h3><button class="close-x" onclick="closeModal('preview-modal')">✕</button></div>
+    <div class="modal-body">
+      <div id="preview-body"></div>
+      <div class="section-title">Version History</div>
+      <div id="preview-versions"></div>
+    </div>
+    <div class="modal-ftr">
+      <button class="act-btn" onclick="replaceFromPreview()">🔁 Replace / New Version</button>
+      <a class="act-btn orange" id="preview-download" href="#" target="_blank">⬇ Download</a>
+    </div>
+  </div>
+</div>
+
+<!-- Reminder Center -->
+<div class="modal-bg" id="reminder-modal">
+  <div class="modal" style="max-width:640px">
+    <div class="modal-hdr"><h3>Expiry Reminders</h3><button class="close-x" onclick="closeModal('reminder-modal')">✕</button></div>
+    <div class="modal-body">
+      <div class="field"><label>Notify Recipients (email, comma separated)</label><input type="text" id="rem-emails" placeholder="hr@company.com, pm@company.com"></div>
+      <div class="field"><label>WhatsApp Number (with country code, no +)</label><input type="text" id="rem-whatsapp" placeholder="9715xxxxxxx"></div>
+      <div class="section-title" style="margin-top:6px">Expiring / Expired Documents</div>
+      <div id="rem-list"></div>
+    </div>
+    <div class="modal-ftr">
+      <button class="act-btn" onclick="closeModal('reminder-modal')">Close</button>
+      <button class="act-btn" onclick="sendWhatsappReminder()">💬 Send WhatsApp</button>
+      <button class="act-btn orange" onclick="sendEmailReminder()">✉ Send Email</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+firebase.initializeApp({
+  apiKey: "AIzaSyARjDSTlZH4zNTyNoFoRg_CYXvL52rekVk",
+  authDomain: "dpr-tarc.firebaseapp.com",
+  projectId: "dpr-tarc",
+  storageBucket: "dpr-tarc.firebasestorage.app",
+  messagingSenderId: "532864783365",
+  appId: "1:532864783365:web:b586e477ff901c3d14786c"
+});
+var db = firebase.firestore();
+
+// ───── Cloudinary (file storage — unsigned client-side upload) ─────
+var CLOUDINARY_CLOUD_NAME = 'cndbsips';
+var CLOUDINARY_UPLOAD_PRESET = 'TRC STAFF DOCS';
+function cloudinaryUpload(file, folder, onProgress){
+  return new Promise(function(resolve,reject){
+    var fd = new FormData();
+    fd.append('file', file);
+    fd.append('upload_preset', CLOUDINARY_UPLOAD_PRESET);
+    fd.append('folder', 'dms/'+folder);
+    // PDFs (and any non-image file) must go through the "raw" endpoint, not "auto" — Cloudinary
+    // blocks in-browser delivery of PDFs uploaded as "image" resource type by default (security
+    // policy against PDF-based XSS), which is why preview/view/download were failing for PDFs.
+    var isImage=/^image\//.test(file.type||'') && !/pdf/i.test(file.type||'');
+    var resourceType = isImage ? 'image' : 'raw';
+    var xhr = new XMLHttpRequest();
+    xhr.open('POST', 'https://api.cloudinary.com/v1_1/'+CLOUDINARY_CLOUD_NAME+'/'+resourceType+'/upload');
+    xhr.upload.onprogress = function(e){ if(e.lengthComputable && onProgress) onProgress(Math.round(e.loaded/e.total*100)); };
+    xhr.onload = function(){
+      if(xhr.status>=200 && xhr.status<300){ resolve(JSON.parse(xhr.responseText)); }
+      else { reject(new Error('Cloudinary upload failed ('+xhr.status+'): '+xhr.responseText)); }
+    };
+    xhr.onerror = function(){ reject(new Error('Network error during upload')); };
+    xhr.send(fd);
+  });
+}
+
+// ───── PIN GATE ─────
+var dmsPin='3010', pinBuf='';
+db.collection('config').doc('accounts_settings').get().then(function(snap){
+  if(snap.exists && snap.data().dmsPin) dmsPin=snap.data().dmsPin;
+}).catch(function(){});
+function dmsUpdDots(n){for(var i=0;i<4;i++)document.getElementById('pd'+i).classList.toggle('on',i<n);}
+function dmsPk(k){ if(pinBuf.length>=4) return; pinBuf+=k; dmsUpdDots(pinBuf.length); if(pinBuf.length===4) setTimeout(checkDmsPin,150); }
+function dmsPdel(){ if(pinBuf.length>0){ pinBuf=pinBuf.slice(0,-1); dmsUpdDots(pinBuf.length); } }
+window.dmsPk=dmsPk; window.dmsPdel=dmsPdel;
+function checkDmsPin(){
+  if(pinBuf===dmsPin){ unlockDms(); }
+  else{ document.getElementById('dms-pin-err').textContent='Wrong PIN.'; pinBuf=''; dmsUpdDots(0); }
+}
+function unlockDms(){
+  document.getElementById('s-pin').classList.remove('active');
+  document.getElementById('s-main').classList.add('active');
+  initDms();
+}
+
+// ───── Document type catalogs per category ─────
+var DOC_TYPES = {
+  staff: ["Passport","Emirates ID","Visa Copy","Driving License","Pakistani CNIC","Photograph","Labour Card","Medical","Educational Certificates","Experience Certificates","Employment Contract","Offer Letter","Insurance Card","Training Certificates","Other"],
+  machinery: ["Registration (Mulkiya)","Insurance","VCC","Purchase Invoice","Import Documents","Warranty","Maintenance Records","Service History","Calibration Certificates","Operator Manual","Photos","Other"],
+  vehicle: ["Registration","Insurance","Passing Certificate","Salik","Fuel Card","Lease Agreement","Purchase Invoice","Maintenance Records","Photos","Other"],
+  project: ["Contract","LOA","LPO","BOQ","Drawings","Approvals","Variation Orders","Municipality Approvals","RTA Approvals","DEWA Approvals","Inspection Reports","Completion Certificates","Photos","Invoices","Specifications","Other"],
+  company: ["Trade License","Ejari","Establishment Card","MOA","VAT Certificate","Corporate Tax Certificate","Bank Documents","Office Insurance","Office Lease","ISO Certificates","Company Profile","Letterhead","Logo Files","Company Stamp","Power of Attorney","Other"],
+  supplier: ["Trade License","VAT Certificate","Bank Letter","Catalogue","Agreements","Price Lists","Insurance","Invoices","Other"],
+  client: ["Contracts","Trade License","VAT Certificate","Agreements","Contact Documents","Correspondence","Other"]
+};
+var CAT_LABEL = {staff:"Staff",machinery:"Machinery",vehicle:"Vehicles",project:"Projects",company:"Company",supplier:"Suppliers",client:"Clients"};
+var CAT_ICON = {staff:"👤",machinery:"🚜",vehicle:"🚗",project:"📁",company:"🏢",supplier:"📦",client:"🤝"};
+
+// ───── State ─────
+var allDocs=[]; // dmsDocuments
+var entities={staff:[],machinery:[],vehicle:[],project:[],company:[{id:'company',name:'Company Records'}],supplier:[],client:[]};
+var currentCat='staff', currentEntityType=null, currentEntityId=null;
+var unsubDocs=null;
+
+function toast(msg){var t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2600);}
+
+async function initDms(){
+  await Promise.all([loadCoreEntities(), loadRegistry()]);
+  bindDocs();
+  showDashboard();
+}
+
+async function loadCoreEntities(){
+  var snaps = await Promise.all([
+    db.collection('config').doc('labour').get(),
+    db.collection('config').doc('machines').get(),
+    db.collection('config').doc('projects').get()
+  ]);
+  entities.staff = (snaps[0].exists && snaps[0].data().list)||[];
+  entities.machinery = (snaps[1].exists && snaps[1].data().list)||[];
+  entities.project = (snaps[2].exists && snaps[2].data().list)||[];
+}
+
+// vehicle/supplier/client have no existing module — DMS keeps a lightweight registry of its own
+async function loadRegistry(){
+  var snap = await db.collection('dms').doc('registry').get();
+  var reg = (snap.exists && snap.data()) || {};
+  entities.vehicle = reg.vehicle || [];
+  entities.supplier = reg.supplier || [];
+  entities.client = reg.client || [];
+}
+function saveRegistry(){
+  return db.collection('dms').doc('registry').set({vehicle:entities.vehicle,supplier:entities.supplier,client:entities.client},{merge:true});
+}
+async function addRegistryEntity(type,name){
+  var id = type+'_'+Date.now();
+  entities[type].push({id:id,name:name});
+  await saveRegistry();
+  return id;
+}
+
+function bindDocs(){
+  if(unsubDocs) unsubDocs();
+  unsubDocs = db.collection('dmsDocuments').where('archived','==',false).onSnapshot(function(snap){
+    allDocs = snap.docs.map(d=>({id:d.id,...d.data()}));
+    refreshCurrentView();
+  });
+}
+
+function refreshCurrentView(){
+  renderSidebar();
+  if(document.getElementById('view-dashboard').style.display!=='none') renderDashboard();
+  if(document.getElementById('view-alldocs').style.display==='block') renderAllDocs();
+  if(document.getElementById('view-browse').style.display==='block') renderEntityList();
+  if(document.getElementById('view-entity-docs').style.display==='block') renderEntityDocs();
+}
+
+// ───── Expiry helpers ─────
+function daysUntil(dateStr){ if(!dateStr) return null; var d=new Date(dateStr+'T00:00:00'); var now=new Date(); now.setHours(0,0,0,0); return Math.round((d-now)/86400000); }
+function expiryState(doc){
+  if(!doc.expiryDate) return 'ok';
+  var d=daysUntil(doc.expiryDate);
+  if(d<0) return 'bad';
+  if(d<=30) return 'warn';
+  return 'ok';
+}
+function expiryBadge(doc){
+  var st=expiryState(doc);
+  if(!doc.expiryDate) return '<span class="pill muted">No Expiry</span>';
+  var d=daysUntil(doc.expiryDate);
+  if(st==='bad') return '<span class="pill bad">Expired '+Math.abs(d)+'d ago</span>';
+  if(st==='warn') return '<span class="pill warn">Expires in '+d+'d</span>';
+  return '<span class="pill ok">Valid</span>';
+}
+
+// ───── Views ─────
+function hideAllViews(){ ['view-dashboard','view-alldocs','view-browse','view-entity-docs','view-search'].forEach(id=>document.getElementById(id).style.display='none'); }
+function showDashboard(){ hideAllViews(); document.getElementById('view-dashboard').style.display='block'; renderDashboard(); updateSideActive(); }
+
+function renderDashboard(){
+  renderSidebar();
+  var recent = allDocs.slice().sort((a,b)=>(b.uploadedAt||0)-(a.uploadedAt||0)).slice(0,10);
+  document.getElementById('dash-recent').innerHTML = recent.length? recent.map(d=>
+    '<tr><td>'+d.docType+'</td><td>'+(entityName(d.entityType,d.entityId)||'—')+'</td><td>'+CAT_LABEL[d.entityType]+'</td><td>'+fmtDate(d.uploadedAt)+'</td><td><button class="mini-btn" onclick="openPreview(\''+d.id+'\')">View</button></td></tr>'
+  ).join('') : '<tr><td colspan="5" style="color:var(--muted);text-align:center;padding:24px">No documents uploaded yet</td></tr>';
+}
+function fmtDate(ts){ if(!ts) return '—'; var d=new Date(ts); return d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}); }
+
+function entityName(type,id){
+  if(type==='company') return 'Company Records';
+  var list = entities[type]||[];
+  var e = list.find(x=>x.id===id);
+  return e ? (e.name||e.fullName||e.id) : id;
+}
+
+// ───── Side panel: overview stats + category nav (replaces old card-grid dashboard) ─────
+function renderSidebar(){
+  var total=allDocs.length;
+  var expired=allDocs.filter(d=>expiryState(d)==='bad').length;
+  var soon=allDocs.filter(d=>expiryState(d)==='warn').length;
+  var recentCount=allDocs.filter(d=>d.uploadedAt && (Date.now()-d.uploadedAt)<7*86400000).length;
+
+  document.getElementById('side-stats').innerHTML =
+    statRow('Total Documents',total,'') +
+    statRow('Expired',expired,'bad') +
+    statRow('Expiring Soon (30d)',soon,'warn') +
+    statRow('Recent Uploads (7d)',recentCount,'');
+  function statRow(l,n,cls){ return '<div class="side-stat-row '+cls+'"><span>'+l+'</span><span class="n">'+n+'</span></div>'; }
+
+  var remBadge=document.getElementById('side-rem-count');
+  var remCount=expired+soon;
+  remBadge.textContent=remCount; remBadge.classList.toggle('show',remCount>0);
+
+  var catsHtml='';
+  Object.keys(CAT_LABEL).forEach(function(cat){
+    var n = allDocs.filter(d=>d.entityType===cat).length;
+    var bad = allDocs.some(d=>d.entityType===cat && expiryState(d)==='bad');
+    catsHtml += '<button class="side-cat-item" id="side-cat-'+cat+'" onclick="openCategory(\''+cat+'\')">'+CAT_ICON[cat]+' <span>'+CAT_LABEL[cat]+'</span><span class="cnt'+(bad?' bad':'')+'">'+n+'</span></button>';
+  });
+  document.getElementById('side-cats').innerHTML = catsHtml;
+  updateSideActive();
+}
+function updateSideActive(){
+  var onDash = document.getElementById('view-dashboard').style.display!=='none';
+  var onAllDocs = document.getElementById('view-alldocs').style.display!=='none';
+  document.getElementById('nav-dashboard').classList.toggle('on',onDash);
+  document.getElementById('nav-alldocs').classList.toggle('on',onAllDocs);
+  Object.keys(CAT_LABEL).forEach(function(cat){
+    var el=document.getElementById('side-cat-'+cat);
+    if(el) el.classList.toggle('on', !onDash && !onAllDocs && currentCat===cat);
+  });
+}
+
+// ───── All Documents: global filter across every category/entity ─────
+function openAllDocs(){
+  hideAllViews();
+  document.getElementById('view-alldocs').style.display='block';
+  var catSel=document.getElementById('ad-category');
+  if(!catSel.dataset.built){
+    catSel.innerHTML='<option value="">All Categories</option>'+Object.keys(CAT_LABEL).map(c=>'<option value="'+c+'">'+CAT_LABEL[c]+'</option>').join('');
+    catSel.dataset.built='1';
+  }
+  onAdCategoryChange();
+  updateSideActive();
+}
+function onAdCategoryChange(){
+  var cat=document.getElementById('ad-category').value;
+  var types = cat ? DOC_TYPES[cat] : Array.from(new Set(Object.values(DOC_TYPES).flat()));
+  var sel=document.getElementById('ad-doctype');
+  var prev=sel.value;
+  sel.innerHTML='<option value="">All Document Types</option>'+types.map(t=>'<option value="'+t+'">'+t+'</option>').join('');
+  if(types.indexOf(prev)!==-1) sel.value=prev;
+  renderAllDocs();
+}
+function renderAllDocs(){
+  var cat=document.getElementById('ad-category').value;
+  var docType=document.getElementById('ad-doctype').value;
+  var expiryFilter=document.getElementById('ad-expiry').value;
+  var q=(document.getElementById('ad-search').value||'').toLowerCase();
+
+  var rows = allDocs.filter(function(d){
+    if(cat && d.entityType!==cat) return false;
+    if(docType && d.docType!==docType) return false;
+    if(expiryFilter){
+      if(!d.expiryDate) return false;
+      var days=daysUntil(d.expiryDate);
+      if(expiryFilter==='expired'){ if(days>=0) return false; }
+      else{ var maxDays=parseInt(expiryFilter,10); if(days<0 || days>maxDays) return false; }
+    }
+    if(q){
+      var hay=(entityName(d.entityType,d.entityId)+' '+(d.docNumber||'')).toLowerCase();
+      if(hay.indexOf(q)===-1) return false;
+    }
+    return true;
+  }).sort((a,b)=>(daysUntil(a.expiryDate)===null?Infinity:daysUntil(a.expiryDate))-(daysUntil(b.expiryDate)===null?Infinity:daysUntil(b.expiryDate)));
+
+  document.getElementById('ad-tbody').innerHTML = rows.length ? rows.map(d=>
+    '<tr><td>'+d.docType+'</td><td>'+(entityName(d.entityType,d.entityId)||'—')+'</td><td>'+CAT_LABEL[d.entityType]+'</td><td>'+(d.docNumber||'—')+'</td><td>'+(d.expiryDate||'—')+'</td>'+
+    '<td>'+expiryBadge(d)+'</td>'+
+    '<td class="doc-actions"><button class="mini-btn" onclick="openPreview(\''+d.id+'\')">Preview</button><a class="mini-btn" href="'+d.fileUrl+'" target="_blank">Download</a></td></tr>'
+  ).join('') : '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:24px">No documents match this filter</td></tr>';
+}
+
+function openCategory(cat){
+  currentCat=cat;
+  hideAllViews();
+  document.getElementById('view-browse').style.display='block';
+  document.getElementById('browse-title').textContent = CAT_ICON[cat]+' '+CAT_LABEL[cat];
+  updateSideActive();
+  document.getElementById('entity-search').value='';
+  var dtSel=document.getElementById('entity-filter-doctype');
+  dtSel.innerHTML='<option value="">All Document Types</option>'+DOC_TYPES[cat].map(t=>'<option value="'+t+'">'+t+'</option>').join('');
+  renderEntityList();
+}
+
+function docsForEntity(type,id){ return allDocs.filter(d=>d.entityType===type && d.entityId===id); }
+function entityCompleteness(type,id){
+  var required = DOC_TYPES[type].filter(t=>t!=='Other');
+  var docs = docsForEntity(type,id);
+  var have = new Set(docs.map(d=>d.docType));
+  var haveCount = required.filter(t=>have.has(t)).length;
+  var hasExpired = docs.some(d=>expiryState(d)==='bad');
+  var hasWarn = docs.some(d=>expiryState(d)==='warn');
+  var status = hasExpired ? 'bad' : (hasWarn ? 'warn' : 'ok');
+  return {haveCount:haveCount, total:required.length, status:status, docCount:docs.length};
+}
+
+function renderEntityList(){
+  if(currentCat==='company'){ currentEntityType='company'; currentEntityId='company'; openEntityDocs('company','company'); return; }
+  var q=(document.getElementById('entity-search').value||'').toLowerCase();
+  var statusFilter=document.getElementById('entity-filter-status').value;
+  var docTypeFilter=document.getElementById('entity-filter-doctype').value;
+  var docHasFilter=document.getElementById('entity-filter-dochas').value;
+  var expiryFilter=document.getElementById('entity-filter-expiry').value;
+  var list = entities[currentCat]||[];
+  var html='';
+  list.forEach(function(e){
+    var nm = e.name||e.fullName||e.id;
+    if(q && nm.toLowerCase().indexOf(q)===-1) return;
+    var comp = entityCompleteness(currentCat,e.id);
+    if(statusFilter && comp.status!==statusFilter) return;
+    var docs = docsForEntity(currentCat,e.id);
+    if(docTypeFilter){
+      var hasType = docs.some(function(d){return d.docType===docTypeFilter;});
+      if(docHasFilter==='missing' ? hasType : !hasType) return;
+    }
+    if(expiryFilter){
+      var matchesExpiry = docs.some(function(d){
+        if(!d.expiryDate) return false;
+        var days=daysUntil(d.expiryDate);
+        if(expiryFilter==='expired') return days<0;
+        return days>=0 && days<=parseInt(expiryFilter,10);
+      });
+      if(!matchesExpiry) return;
+    }
+    html += '<div class="entity-card" onclick="openEntityDocs(\''+currentCat+'\',\''+e.id+'\')">'+
+      '<div class="nm">'+nm+'</div>'+
+      '<div class="sub">'+(e.category||e.type||e.designation||'')+'</div>'+
+      '<div class="stats">'+
+        '<span class="pill '+comp.status+'">'+comp.docCount+' docs</span>'+
+        '<span class="pill muted">'+comp.haveCount+'/'+comp.total+' required</span>'+
+      '</div>'+
+      '<div class="progress-bar"><div class="progress-fill" style="width:'+Math.round(comp.haveCount/comp.total*100)+'%;background:'+(comp.status==='bad'?'var(--danger)':comp.status==='warn'?'var(--amber)':'var(--green)')+'"></div></div>'+
+    '</div>';
+  });
+  if(['vehicle','supplier','client'].indexOf(currentCat)!==-1){
+    html += '<div class="entity-card" style="border-style:dashed;text-align:center;color:var(--muted)" onclick="promptAddRegistryEntity(\''+currentCat+'\')">+ Add '+CAT_LABEL[currentCat].slice(0,-1)+'</div>';
+  }
+  document.getElementById('entity-grid').innerHTML = html || '<div class="empty-state"><div class="ic">📭</div>No records found</div>';
+}
+
+function promptAddRegistryEntity(type){
+  var nm = prompt('Enter name for new '+type+':');
+  if(!nm) return;
+  addRegistryEntity(type,nm).then(()=>{ toast('Added'); renderEntityList(); });
+}
+
+function backToBrowse(){
+  hideAllViews();
+  if(currentEntityType==='company'){ showDashboard(); return; }
+  document.getElementById('view-browse').style.display='block';
+}
+
+function openEntityDocs(type,id){
+  currentEntityType=type; currentEntityId=id;
+  hideAllViews();
+  document.getElementById('view-entity-docs').style.display='block';
+  document.getElementById('entity-docs-title').textContent = CAT_ICON[type]+' '+entityName(type,id)+' — Documents';
+  var typeSel=document.getElementById('doc-filter-type');
+  typeSel.innerHTML='<option value="">All Document Types</option>'+DOC_TYPES[type].map(t=>'<option value="'+t+'">'+t+'</option>').join('');
+  renderEntityDocs();
+}
+
+function renderEntityDocs(){
+  var filterType=document.getElementById('doc-filter-type').value;
+  var docs = docsForEntity(currentEntityType,currentEntityId).filter(d=>!filterType||d.docType===filterType);
+  document.getElementById('entity-docs-tbody').innerHTML = docs.length ? docs.map(d=>
+    '<tr><td>'+d.docType+'</td><td>'+(d.docNumber||'—')+'</td><td>'+(d.issueDate||'—')+'</td><td>'+(d.expiryDate||'—')+'</td>'+
+    '<td>'+expiryBadge(d)+'</td><td>v'+((d.versions&&d.versions.length)||1)+'</td>'+
+    '<td class="doc-actions">'+
+      '<button class="mini-btn" onclick="openPreview(\''+d.id+'\')">Preview</button>'+
+      '<a class="mini-btn" href="'+d.fileUrl+'" target="_blank">Download</a>'+
+      '<button class="mini-btn danger" onclick="archiveDoc(\''+d.id+'\')">Archive</button>'+
+      '<button class="mini-btn danger" onclick="deleteDoc(\''+d.id+'\')">Delete</button>'+
+    '</td></tr>'
+  ).join('') : '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:24px">No documents yet for this record</td></tr>';
+}
+
+function archiveDoc(id){
+  if(!confirm('Archive this document? It will be hidden but not permanently deleted.')) return;
+  db.collection('dmsDocuments').doc(id).update({archived:true, archivedAt:Date.now()}).then(()=>toast('Archived'));
+}
+
+function deleteDoc(id){
+  var d=allDocs.find(x=>x.id===id);
+  var label=d?(d.docType+(d.fileName?' — '+d.fileName:'')):'this document';
+  if(!confirm('Permanently delete '+label+'? This removes it from the library and cannot be undone (the file itself stays on Cloudinary, but it will no longer be tracked or shown here).')) return;
+  db.collection('dmsDocuments').doc(id).delete().then(()=>toast('Deleted'));
+}
+window.deleteDoc=deleteDoc;
+
+function safeFileName(name){ return String(name||'file').replace(/[\\/:*?"<>|]/g,'_'); }
+async function downloadAllEntityDocs(){
+  var docs = docsForEntity(currentEntityType,currentEntityId);
+  if(!docs.length){ toast('No documents to download'); return; }
+  var btn=document.getElementById('download-all-btn');
+  var originalText=btn.textContent;
+  btn.disabled=true; btn.textContent='Zipping 0/'+docs.length+'…';
+  try{
+    var zip=new JSZip();
+    var used={};
+    for(var i=0;i<docs.length;i++){
+      var d=docs[i];
+      btn.textContent='Zipping '+(i+1)+'/'+docs.length+'…';
+      try{
+        var res=await fetch(d.fileUrl);
+        var blob=await res.blob();
+        var base=safeFileName(d.docType)+'_'+safeFileName(d.fileName||('doc'+i));
+        var name=base;
+        var n=1;
+        while(used[name]){ name=base+'_'+(++n); }
+        used[name]=true;
+        zip.file(name,blob);
+      }catch(fileErr){
+        console.error('Failed to fetch '+d.fileName,fileErr);
+      }
+    }
+    var content=await zip.generateAsync({type:'blob'});
+    var a=document.createElement('a');
+    a.href=URL.createObjectURL(content);
+    a.download=safeFileName(entityName(currentEntityType,currentEntityId))+'_documents.zip';
+    a.click();
+    toast('Downloaded '+docs.length+' document(s)');
+  }catch(e){
+    console.error(e);
+    toast('Download failed: '+e.message);
+  }finally{
+    btn.disabled=false; btn.textContent=originalText;
+  }
+}
+window.downloadAllEntityDocs=downloadAllEntityDocs;
+
+// ───── Upload ─────
+function openUploadModal(presetType,presetId){
+  document.getElementById('upload-modal').classList.add('open');
+  var typeSel=document.getElementById('up-entityType');
+  typeSel.value = presetType||currentCat||'staff';
+  onUpEntityTypeChange();
+  if(presetId){ document.getElementById('up-entityId').value=presetId; }
+  document.getElementById('up-file').value='';
+  document.getElementById('up-drop-text').textContent='Click to choose a file, or drag & drop (PDF, image, doc)';
+  document.getElementById('up-docNumber').value='';
+  document.getElementById('up-notes').value='';
+  document.getElementById('up-issueDate').value='';
+  document.getElementById('up-expiryDate').value='';
+  document.getElementById('up-progress-wrap').style.display='none';
+}
+function onUpEntityTypeChange(){
+  var type=document.getElementById('up-entityType').value;
+  var idSel=document.getElementById('up-entityId');
+  if(type==='company'){ idSel.innerHTML='<option value="company">Company Records</option>'; }
+  else{ idSel.innerHTML=(entities[type]||[]).map(e=>'<option value="'+e.id+'">'+(e.name||e.fullName||e.id)+'</option>').join(''); }
+  document.getElementById('up-docType').innerHTML = DOC_TYPES[type].map(t=>'<option value="'+t+'">'+t+'</option>').join('');
+}
+document.getElementById('up-file').addEventListener('change',function(){
+  var f=this.files[0]; if(f) document.getElementById('up-drop-text').textContent=f.name;
+});
+var dropEl=document.getElementById('up-drop');
+dropEl.addEventListener('dragover',e=>{e.preventDefault();dropEl.classList.add('drag');});
+dropEl.addEventListener('dragleave',()=>dropEl.classList.remove('drag'));
+dropEl.addEventListener('drop',e=>{
+  e.preventDefault(); dropEl.classList.remove('drag');
+  var f=e.dataTransfer.files[0];
+  if(f){ document.getElementById('up-file').files=e.dataTransfer.files; document.getElementById('up-drop-text').textContent=f.name; }
+});
+
+var replaceTargetDoc=null; // set when uploading a new version for an existing doc
+function replaceFromPreview(){
+  if(!replaceTargetDoc) return;
+  var d=replaceTargetDoc;
+  closeModal('preview-modal');
+  openUploadModal(d.entityType,d.entityId);
+  document.getElementById('up-docType').value=d.docType;
+  document.getElementById('up-docNumber').value=d.docNumber||'';
+  document.getElementById('up-notes').value=d.notes||'';
+  document.getElementById('up-issueDate').value=d.issueDate||'';
+  document.getElementById('up-expiryDate').value=d.expiryDate||'';
+  document.getElementById('upload-modal').dataset.replaceId=d.id;
+}
+
+async function submitUpload(){
+  var file=document.getElementById('up-file').files[0];
+  if(!file){ toast('Please choose a file'); return; }
+  var entityType=document.getElementById('up-entityType').value;
+  var entityId=document.getElementById('up-entityId').value;
+  var docType=document.getElementById('up-docType').value;
+  var issueDate=document.getElementById('up-issueDate').value;
+  var expiryDate=document.getElementById('up-expiryDate').value;
+  var docNumber=document.getElementById('up-docNumber').value;
+  var status=document.getElementById('up-status').value;
+  var notes=document.getElementById('up-notes').value;
+  var replaceId=document.getElementById('upload-modal').dataset.replaceId;
+
+  var btn=document.getElementById('up-submit-btn'); btn.disabled=true; btn.textContent='Uploading...';
+  document.getElementById('up-progress-wrap').style.display='block';
+
+  try{
+    var folder=entityType+'/'+entityId;
+    var result = await cloudinaryUpload(file, folder, function(pct){
+      document.getElementById('up-progress-fill').style.width=pct+'%';
+    });
+    var url=result.secure_url;
+    var versionEntry={url:url,path:result.public_id,fileName:file.name,uploadedAt:Date.now(),note:notes};
+
+    if(replaceId){
+      var docRef=db.collection('dmsDocuments').doc(replaceId);
+      var snap=await docRef.get();
+      var existing=snap.data();
+      var versions=existing.versions||[{url:existing.fileUrl,path:existing.filePath,fileName:existing.fileName,uploadedAt:existing.uploadedAt,note:existing.notes}];
+      versions.push(versionEntry);
+      await docRef.update({
+        fileUrl:url, filePath:result.public_id, fileName:file.name,
+        issueDate:issueDate, expiryDate:expiryDate, docNumber:docNumber, status:status, notes:notes,
+        versions:versions, updatedAt:Date.now()
+      });
+      toast('New version uploaded');
+    } else {
+      await db.collection('dmsDocuments').add({
+        entityType:entityType, entityId:entityId, docType:docType,
+        issueDate:issueDate, expiryDate:expiryDate, docNumber:docNumber, status:status, notes:notes,
+        fileUrl:url, filePath:result.public_id, fileName:file.name,
+        versions:[versionEntry],
+        archived:false, uploadedAt:Date.now()
+      });
+      toast('Document uploaded');
+    }
+    delete document.getElementById('upload-modal').dataset.replaceId;
+    closeModal('upload-modal');
+  }catch(err){
+    console.error(err);
+    toast('Upload failed: '+err.message);
+  }finally{
+    btn.disabled=false; btn.textContent='Upload';
+  }
+}
+
+// ───── Preview ─────
+var currentPreviewDoc=null;
+function openPreview(id){
+  var d=allDocs.find(x=>x.id===id);
+  if(!d) return;
+  currentPreviewDoc=d; replaceTargetDoc=d;
+  document.getElementById('preview-title').textContent=d.docType+' — '+entityName(d.entityType,d.entityId);
+  var isImg=/\.(png|jpe?g|gif|webp)$/i.test(d.fileName||'');
+  var isPdf=/\.pdf$/i.test(d.fileName||'');
+  var infoHTML='<div style="margin-top:12px;font-size:13px;color:var(--muted)">Doc#: '+(d.docNumber||'—')+' · Issue: '+(d.issueDate||'—')+' · Expiry: '+(d.expiryDate||'—')+' '+expiryBadge(d)+'</div>'+(d.notes?'<div style="margin-top:6px;font-size:13px">Notes: '+d.notes+'</div>':'');
+  if(isImg){
+    document.getElementById('preview-body').innerHTML='<img src="'+d.fileUrl+'" style="max-width:100%;border-radius:8px">'+infoHTML;
+  } else if(isPdf){
+    // Fetch as a blob instead of pointing the iframe straight at the Cloudinary URL — sidesteps
+    // Content-Disposition/CORS quirks that were silently blocking inline PDF rendering. If the
+    // fetch itself fails, it's almost always an old file uploaded before the raw/upload fix and
+    // needs to be re-uploaded (Cloudinary is refusing to serve it at all, not just inline).
+    document.getElementById('preview-body').innerHTML='<div class="empty-state"><div class="ic">⏳</div>Loading PDF…</div>'+infoHTML;
+    fetch(d.fileUrl).then(function(res){
+      if(!res.ok) throw new Error('HTTP '+res.status);
+      return res.blob();
+    }).then(function(blob){
+      var blobUrl=URL.createObjectURL(blob);
+      document.getElementById('preview-body').innerHTML='<iframe class="file-frame" src="'+blobUrl+'"></iframe>'+infoHTML;
+    }).catch(function(err){
+      document.getElementById('preview-body').innerHTML='<div class="empty-state"><div class="ic">⚠️</div>Cloudinary is refusing to serve this file ('+err.message+'). This usually means it was uploaded before the PDF delivery fix — use "Replace / New Version" below to re-upload it, then try again.</div>'+infoHTML;
+    });
+  } else {
+    document.getElementById('preview-body').innerHTML='<div class="empty-state"><div class="ic">📄</div>Preview not available for this file type — use Download.</div>'+infoHTML;
+  }
+  document.getElementById('preview-download').href=d.fileUrl;
+
+  var versions=(d.versions||[]).slice().reverse();
+  document.getElementById('preview-versions').innerHTML = versions.length? versions.map((v,i)=>
+    '<div class="ver-row"><span>'+v.fileName+' — '+fmtDate(v.uploadedAt)+(i===0?' (current)':'')+'</span>'+
+    '<span style="display:flex;gap:6px">'+
+      '<a class="mini-btn" href="'+v.url+'" target="_blank">Open</a>'+
+      '<button class="mini-btn danger" onclick="deleteDocVersion(\''+d.id+'\','+i+')">Delete</button>'+
+    '</span></div>'
+  ).join('') : '<div style="color:var(--muted);font-size:13px">No prior versions</div>';
+
+  document.getElementById('preview-modal').classList.add('open');
+}
+
+async function deleteDocVersion(docId,displayIndex){
+  var d=allDocs.find(x=>x.id===docId);
+  if(!d || !d.versions || !d.versions.length) return;
+  if(d.versions.length<=1){ toast('This is the only version — use Delete on the document instead.'); return; }
+  var origIndex=d.versions.length-1-displayIndex;
+  var removing=d.versions[origIndex];
+  if(!confirm('Delete this version ('+(removing.fileName||'file')+')? This cannot be undone.')) return;
+  var newVersions=d.versions.slice();
+  newVersions.splice(origIndex,1);
+  var updates={versions:newVersions};
+  if(origIndex===d.versions.length-1){
+    var latest=newVersions[newVersions.length-1];
+    updates.fileUrl=latest.url; updates.filePath=latest.path; updates.fileName=latest.fileName;
+  }
+  await db.collection('dmsDocuments').doc(docId).update(updates);
+  toast('Version deleted');
+  openPreview(docId);
+}
+window.deleteDocVersion=deleteDocVersion;
+
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+
+// Escape key closes whichever modal is currently open
+document.addEventListener('keydown',function(ev){
+  if(ev.key!=='Escape') return;
+  ['upload-modal','preview-modal','reminder-modal'].forEach(function(id){
+    const m=document.getElementById(id);
+    if(m && m.classList.contains('open')) closeModal(id);
+  });
+});
+
+// ───── Reminder Center ─────
+function openReminderCenter(){
+  var expiring = allDocs.filter(d=>expiryState(d)!=='ok').sort((a,b)=>(daysUntil(a.expiryDate)||0)-(daysUntil(b.expiryDate)||0));
+  document.getElementById('rem-list').innerHTML = expiring.length? expiring.map(d=>
+    '<div class="ver-row"><span>'+expiryBadge(d)+' '+d.docType+' — '+entityName(d.entityType,d.entityId)+'</span></div>'
+  ).join('') : '<div style="color:var(--muted);font-size:13px">Nothing expiring soon 🎉</div>';
+  document.getElementById('reminder-modal').classList.add('open');
+  window._reminderList=expiring;
+}
+function sendEmailReminder(){
+  var emails=document.getElementById('rem-emails').value.trim();
+  if(!emails){ toast('Enter recipient email(s)'); return; }
+  var list=window._reminderList||[];
+  var body=list.map(d=>'- '+d.docType+' ('+entityName(d.entityType,d.entityId)+'): '+(d.expiryDate||'N/A')).join('%0D%0A');
+  window.location.href='mailto:'+emails+'?subject=Document%20Expiry%20Reminder&body='+body;
+}
+function sendWhatsappReminder(){
+  var num=document.getElementById('rem-whatsapp').value.trim();
+  if(!num){ toast('Enter WhatsApp number'); return; }
+  var list=window._reminderList||[];
+  var text=encodeURIComponent('Document Expiry Reminder:\n'+list.map(d=>'- '+d.docType+' ('+entityName(d.entityType,d.entityId)+'): '+(d.expiryDate||'N/A')).join('\n'));
+  window.open('https://wa.me/'+num+'?text='+text,'_blank');
+}
+</script>
+</body>
+</html>

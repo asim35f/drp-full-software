@@ -1,0 +1,26 @@
+{
+  "name": "DPR-admin",
+  "short_name": "DPR-admin",
+  "description": "TARC Daily Progress Report — Admin Panel",
+  "id": "/TARC_Admin_Firebase.html",
+  "start_url": "/TARC_Admin_Firebase.html",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F8FAFC",
+  "theme_color": "#2563EB",
+  "icons": [
+    {
+      "src": "/icons/dpr-admin-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/dpr-admin-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

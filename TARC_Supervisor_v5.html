@@ -1,0 +1,1977 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="color-scheme" content="light">
+<title>TARC — Supervisor DPR</title>
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#0f1117;color:#e8e6e0;font-size:15px;min-height:100vh}
+select,option{color-scheme:light;color:#17212b;background:#fff}
+button{font-family:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit}
+.screen{display:none;min-height:100vh;padding-bottom:80px}
+.screen.active{display:block}
+
+/* TOPBAR */
+.topbar{background:#161a24;border-bottom:1px solid #252836;padding:12px 16px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:50}
+.logo{width:32px;height:32px;background:#c8922a;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;color:#fff;flex-shrink:0}
+.tb-title{font-size:14px;font-weight:700;color:#fff;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tb-sub{font-size:10px;color:#6b7280}
+.back-btn{background:#1e2230;border:1px solid #2a2d3a;border-radius:9px;padding:7px 14px;font-size:13px;font-weight:500;color:#9ca3af;flex-shrink:0}
+
+/* ── HOME HERO (slim, ~10% of screen) ── */
+.home-hero{background:linear-gradient(170deg,#080d18 0%,#0d1424 50%,#080e16 100%);padding:10px 14px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:50}
+.home-logo-ring{width:36px;height:36px;background:#fff;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.home-logo-ring img{width:78%;height:78%;object-fit:contain}
+.home-hero-text{flex:1;min-width:0}
+.home-title{font-size:14px;font-weight:800;color:#fff;letter-spacing:-.2px;line-height:1.2}
+.home-tagline{font-size:9.5px;color:#64748b;font-weight:500;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.home-date-pill{display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:5px 10px;font-size:10px;font-weight:700;color:#94a3b8;letter-spacing:.01em;white-space:nowrap;flex-shrink:0}
+/* ── ROLE CARDS ── */
+.role-cards{padding:28px 18px 40px;max-width:500px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+/* SUPERVISOR CARD */
+.role-card2{border-radius:20px;padding:22px 20px;cursor:pointer;transition:transform .2s,box-shadow .2s;display:flex;align-items:center;gap:18px;position:relative;overflow:hidden}
+.role-card2::before{content:'';position:absolute;inset:0;border-radius:20px;opacity:1}
+.role-card2:active{transform:scale(.96)}
+.role-card2.sup{background:linear-gradient(135deg,#052e16 0%,#064e3b 50%,#065f46 100%);border:1px solid #10b981;box-shadow:0 4px 24px rgba(16,185,129,.2)}
+.role-card2.sup:active{box-shadow:0 8px 40px rgba(16,185,129,.35)}
+.role-card2.pm{background:linear-gradient(135deg,#1e1b4b 0%,#312e81 50%,#3730a3 100%);border:1px solid #818cf8;box-shadow:0 4px 24px rgba(129,140,248,.2)}
+.role-card2.pm:active{box-shadow:0 8px 40px rgba(129,140,248,.35)}
+.rc2-icon{width:56px;height:56px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:28px;flex-shrink:0}
+.role-card2.sup .rc2-icon{background:rgba(16,185,129,.15);border:1px solid rgba(16,185,129,.25)}
+.role-card2.pm .rc2-icon{background:rgba(129,140,248,.15);border:1px solid rgba(129,140,248,.25)}
+.rc2-body{flex:1}
+.rc2-title{font-size:18px;font-weight:900;color:#fff;margin-bottom:4px;letter-spacing:-.2px}
+.rc2-sub{font-size:12px;line-height:1.5}
+.role-card2.sup .rc2-sub{color:#6ee7b7}
+.role-card2.pm .rc2-sub{color:#c7d2fe}
+.rc2-arr{width:32px;height:32px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;flex-shrink:0}
+.role-card2.sup .rc2-arr{background:rgba(16,185,129,.15);color:#34d399}
+.role-card2.pm .rc2-arr{background:rgba(129,140,248,.15);color:#a5b4fc}
+
+/* ── HOME KPI OVERVIEW (Staff/Machine Overview cards) ── */
+.home-kpi-wrap{padding:0 18px 32px;max-width:500px;margin:0 auto}
+.kpi-section{margin-bottom:18px}
+.kpi-section-hd{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:#94a3b8;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.kpi-section-hd::after{content:'';flex:1;height:1px;background:#e5e9f0}
+.kpi-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.kpi{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:12px 13px;cursor:pointer;transition:transform .15s ease,box-shadow .15s ease,border-color .15s;position:relative;box-shadow:0 1px 2px rgba(17,24,39,.05);min-height:82px;display:flex;flex-direction:column;justify-content:space-between}
+.kpi:active{transform:scale(.97)}
+.kpi-icon{position:absolute;top:10px;right:10px;width:24px;height:24px;border-radius:7px;background:#f8fafc;border:1px solid #e5e7eb;display:flex;align-items:center;justify-content:center;font-size:11px;filter:grayscale(1);opacity:.8}
+.kpi-n{font-size:22px;font-weight:800;letter-spacing:-.8px;line-height:1;color:#17212b;font-variant-numeric:tabular-nums}
+.kpi-l{font-size:10.5px;font-weight:500;color:#6b7280;margin-top:6px}
+.kpi-l::before{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:5px;vertical-align:1px;background:#cbd5e1}
+.kpi-slate .kpi-l::before{background:#94a3b8}
+.kpi-sky .kpi-l::before{background:#0ea5e9}
+.kpi-green .kpi-l::before{background:#16a34a}
+.kpi-red .kpi-l::before{background:#dc2626}
+.kpi-warn .kpi-l::before{background:#f59e0b}
+.kpi-amber .kpi-l::before{background:#f26a00}
+.kpi-indigo .kpi-l::before{background:#6366f1}
+.kpi-purple .kpi-l::before{background:#8b5cf6}
+
+/* KPI detail modal */
+#kpi-modal{display:none;position:fixed;inset:0;background:rgba(8,12,24,.65);z-index:2000;overflow:auto;padding:16px;backdrop-filter:blur(4px)}
+#kpi-modal-inner{max-width:560px;margin:0 auto;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 32px 80px rgba(15,23,42,.32)}
+#kpi-modal-accent{height:4px}
+#kpi-modal-hd{display:flex;align-items:center;justify-content:space-between;padding:0 18px;height:54px;background:linear-gradient(90deg,#0f172a 0%,#1e293b 100%);gap:10px}
+#kpi-modal-hd .ttl{font-weight:700;font-size:14px;color:#f1f5f9;letter-spacing:-.1px;display:flex;align-items:center;gap:8px}
+#kpi-modal-hd .ttl span{font-size:11px;font-weight:700;color:#94a3b8;background:#1e293b;border:1px solid #334155;padding:2px 9px;border-radius:20px;margin-left:2px}
+#kpi-modal-hd button{border:none;background:rgba(255,255,255,.08);width:30px;height:30px;border-radius:8px;font-size:18px;cursor:pointer;color:#94a3b8;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+#kpi-modal-body{padding:16px 18px;max-height:72vh;overflow-y:auto}
+.md-tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+.md-tbl thead tr{background:#f8fafc}
+.md-tbl thead th{padding:8px 10px;text-align:left;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#6b7280;white-space:nowrap;border-bottom:1px solid #e5e7eb}
+.md-tbl tbody td{padding:9px 10px;color:#17212b;border-bottom:1px solid #f3f4f6;font-size:12.5px}
+.md-tbl tbody tr:nth-child(even) td{background:#fafbfc}
+.md-tbl tbody tr:last-child td{border-bottom:none}
+.md-badge{display:inline-block;font-size:10px;font-weight:700;padding:2px 9px;border-radius:20px;letter-spacing:.02em}
+.md-badge.present,.md-badge.working,.md-badge.available{background:#dcfce7;color:#15803d}
+.md-badge.absent,.md-badge.breakdown{background:#fee2e2;color:#b91c1c}
+.md-badge.leave,.md-badge.standby{background:#fef3c7;color:#92400e}
+.md-badge.trc{background:#dbeafe;color:#1d4ed8}
+.md-badge.rental{background:#f3e8ff;color:#7e22ce}
+.cat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin-bottom:8px}
+.cat-card{background:#f8fafc;border:1px solid #e5e7eb;border-radius:10px;padding:11px 13px;display:flex;align-items:center;justify-content:space-between}
+.cat-card-nm{font-size:10.5px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:.04em}
+.cat-card-n{font-size:20px;font-weight:800;letter-spacing:-.8px}
+.md-empty{text-align:center;padding:32px;color:#94a3b8;font-size:12.5px}
+
+/* ── PM SCREENS ── */
+/* PM topbar accent line */
+#s-pm-projs .topbar,#s-pm-sups .topbar,#s-pm-view .topbar,#s-pm-pin .topbar{border-bottom-color:#1e3a5a;background:linear-gradient(90deg,#080f1e,#0d1630)}
+#s-pm-projs,#s-pm-sups,#s-pm-view,#s-pm-pin{background:linear-gradient(180deg,#080f1e 0%,#0f1117 18%)}
+
+/* PM list items */
+.pm-list{padding:0}
+.pm-item{background:linear-gradient(135deg,#0a1628 0%,#0d1f38 100%);border:1px solid #1a3050;border-radius:16px;padding:16px 18px;margin-bottom:10px;cursor:pointer;transition:transform .15s,border-color .2s,box-shadow .2s;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.pm-item:active{transform:scale(.97);border-color:#0ea5e9;box-shadow:0 6px 24px rgba(14,165,233,.15)}
+.pm-item-title{font-size:14px;font-weight:800;color:#e2e8f0;margin-bottom:4px;line-height:1.3}
+.pm-item-sub{font-size:11px;color:#475569;display:flex;flex-wrap:wrap;gap:8px}
+.pm-item-arr{width:30px;height:30px;border-radius:9px;background:rgba(14,165,233,.12);border:1px solid rgba(14,165,233,.2);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:#38bdf8;flex-shrink:0}
+
+/* PM stat chips inside list items */
+.pm-chip{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:10px;font-weight:700}
+.pm-chip.green{background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.2);color:#34d399}
+.pm-chip.red{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.2);color:#f87171}
+.pm-chip.slate{background:rgba(100,116,139,.1);border:1px solid rgba(100,116,139,.2);color:#94a3b8}
+
+/* PM section header */
+.pm-scr-hd{padding:20px 0 6px}
+.pm-scr-hd-title{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.1em;color:#1e40af;margin-bottom:2px}
+.pm-scr-hd-sub{font-size:11px;color:#334155}
+
+/* PM VIEW TABLE */
+.pm-view-wrap{background:#0a1525;border:1px solid #1a3050;border-radius:16px;overflow:hidden;margin-bottom:14px}
+.pm-view-hd{padding:13px 16px;display:flex;align-items:center;justify-content:space-between}
+.pm-view-hd.staff{background:linear-gradient(90deg,#0c2340,#0e2a4a)}
+.pm-view-hd.mach{background:linear-gradient(90deg,#1a0c36,#220e44)}
+.pm-view-hd-lbl{font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.1em;color:#38bdf8}
+.pm-view-hd.mach .pm-view-hd-lbl{color:#a78bfa}
+.pm-view-hd-cnt{font-size:12px;font-weight:700;color:#1e40af;background:rgba(14,165,233,.08);padding:2px 10px;border-radius:20px;border:1px solid rgba(14,165,233,.15)}
+.pm-view-hd.mach .pm-view-hd-cnt{color:#7c3aed;background:rgba(167,139,250,.08);border-color:rgba(167,139,250,.15)}
+
+.pm-tbl{width:100%;border-collapse:collapse;font-size:12px}
+.pm-tbl thead tr{background:#091323}
+.pm-tbl thead th{padding:9px 12px;text-align:left;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:#1e40af;white-space:nowrap;border-bottom:1px solid #1a3050}
+.pm-tbl.mach thead th{color:#5b21b6}
+.pm-tbl tbody td{padding:11px 12px;color:#cbd5e1;border-top:1px solid #0d1e30;font-size:12px}
+.pm-tbl tbody tr:nth-child(even) td{background:rgba(14,165,233,.03)}
+
+/* status pill */
+.pm-status{display:inline-block;font-size:10px;font-weight:800;padding:3px 10px;border-radius:20px;letter-spacing:.03em}
+.pm-status.present{background:rgba(16,185,129,.12);color:#34d399;border:1px solid rgba(16,185,129,.25)}
+.pm-status.absent{background:rgba(239,68,68,.12);color:#f87171;border:1px solid rgba(239,68,68,.25)}
+.pm-status.leave{background:rgba(245,158,11,.12);color:#fbbf24;border:1px solid rgba(245,158,11,.25)}
+.pm-status.working{background:rgba(16,185,129,.12);color:#34d399;border:1px solid rgba(16,185,129,.25)}
+.pm-status.breakdown{background:rgba(239,68,68,.12);color:#f87171;border:1px solid rgba(239,68,68,.25)}
+.pm-status.standby{background:rgba(245,158,11,.12);color:#fbbf24;border:1px solid rgba(245,158,11,.25)}
+
+/* day divider */
+.pm-day-hdr{font-size:10px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:#1e3a5a;margin:22px 0 12px;display:flex;align-items:center;gap:10px}
+.pm-day-hdr::before{content:'';width:20px;height:2px;background:linear-gradient(90deg,#0ea5e9,transparent);border-radius:2px}
+.pm-day-hdr::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,#1a3050,transparent)}
+/* HOME (legacy compat) */
+.home-header{text-align:center;padding:32px 20px 24px}
+.home-header h1{font-size:26px;font-weight:900;color:#fff;margin-bottom:6px}
+.home-header p{font-size:13px;color:#6b7280}
+.date-badge{display:inline-flex;align-items:center;gap:6px;background:#1e2230;border:1px solid #2a2d3a;border-radius:20px;padding:6px 14px;font-size:12px;color:#9ca3af;margin-top:10px}
+.sup-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;padding:0 12px;max-width:900px;margin:0 auto 24px}
+.sup-card{background:#161a24;border:1px solid #252836;border-radius:10px;padding:12px 8px 10px;text-align:center;cursor:pointer;transition:all .18s;position:relative}
+.sup-card:active{transform:scale(.97)}
+.sup-card.blocked{opacity:.35;pointer-events:none}
+.sup-av{width:50px;height:50px;border-radius:50%;margin:0 auto 8px;background:#252836;border:2px solid #2a2d3a;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700;color:#c8922a}
+.sup-av img{width:100%;height:100%;object-fit:cover}
+.sup-nm{font-size:12px;font-weight:700;color:#e8e6e0}
+.sup-rl{font-size:10px;color:#6b7280;margin-top:2px}
+.done-badge{position:absolute;top:8px;right:8px;background:#16a34a;border-radius:5px;padding:2px 6px;font-size:9px;font-weight:700;color:#fff}
+
+/* PIN */
+.pin-center{display:flex;align-items:center;justify-content:center;min-height:calc(100vh - 60px)}
+.pin-wrap{text-align:center;padding:36px 24px;max-width:300px;margin:0 auto;width:100%}
+.pin-av{width:76px;height:76px;border-radius:50%;margin:0 auto 12px;background:#252836;border:3px solid #c8922a;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700;color:#c8922a}
+.pin-av img{width:100%;height:100%;object-fit:cover}
+.pin-nm{font-size:19px;font-weight:800;color:#fff;margin-bottom:3px}
+.pin-hint{font-size:12px;color:#6b7280;margin-bottom:22px}
+.dots{display:flex;gap:12px;justify-content:center;margin-bottom:26px}
+.dot{width:13px;height:13px;border-radius:50%;border:2px solid #2a2d3a;transition:all .15s}
+.dot.on{background:#c8922a;border-color:#c8922a}
+.pinpad{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;max-width:230px;margin:0 auto}
+.pkey{background:#161a24;border:1px solid #252836;border-radius:12px;padding:16px;font-size:21px;font-weight:600;color:#fff;transition:all .1s}
+.pkey:active{background:#252836;transform:scale(.94)}
+.pkey.del{font-size:16px;color:#9ca3af}
+.pin-err{color:#ef4444;font-size:13px;margin-top:10px;min-height:18px}
+
+/* PROJECT */
+.sw{max-width:700px;margin:0 auto;padding:20px 14px}
+.sec-t{font-size:18px;font-weight:800;color:#fff;margin-bottom:4px}
+.sec-s{font-size:12px;color:#6b7280;margin-bottom:18px}
+.proj-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+@media(max-width:480px){.proj-grid{grid-template-columns:1fr}}
+.proj-card{background:#161a24;border:2px solid #252836;border-radius:13px;padding:14px 16px;cursor:pointer;transition:all .15s;position:relative}
+.proj-card:active{transform:scale(.98)}
+.proj-card.recent::after{content:'Recent';position:absolute;top:8px;right:8px;background:#c8922a;color:#fff;font-size:9px;font-weight:800;padding:2px 6px;border-radius:5px}
+.proj-card.multi-sel{border-color:#16a34a;background:#ecfdf5}
+.proj-card.multi-sel::before{content:'Selected';position:absolute;top:8px;right:8px;background:#16a34a;color:#fff;font-size:9px;font-weight:800;padding:2px 6px;border-radius:5px}
+.proj-nm{font-size:13px;font-weight:600;color:#e8e6e0;line-height:1.4}
+.multi-proj-bar{display:none;margin-top:12px;gap:8px;align-items:center;justify-content:space-between;background:#fff;border:1px solid #d8dee6;border-radius:12px;padding:10px 12px;box-shadow:0 4px 12px rgba(15,23,42,.06)}
+.multi-proj-info{font-size:12px;font-weight:700;color:#334155}
+.multi-proj-btn{background:#f26a00;border:none;color:#fff;border-radius:9px;padding:10px 14px;font-weight:800;font-size:13px}
+
+/* SCREEN: SELECT (Screen 1) */
+.yday-banner{background:#1e2a1a;border:1px solid #3a5c2a;border-radius:12px;padding:12px 14px;margin-bottom:14px}
+.yday-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.yday-lbl{font-size:12px;font-weight:700;color:#86efac}
+.yday-names{font-size:11px;color:#6b7280;line-height:1.6}
+.yday-btn{background:#16a34a;border:none;border-radius:9px;padding:9px 16px;font-size:13px;font-weight:700;color:#fff;width:100%;margin-top:8px}
+.yday-btn:active{transform:scale(.97)}
+
+.sel-section{margin-bottom:18px}
+.sel-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.sel-lbl{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:#6b7280}
+.sel-cnt{font-size:11px;color:#c8922a;font-weight:700}
+.sel-srch{width:100%;background:#161a24;border:1px solid #252836;border-radius:10px;padding:9px 14px;color:#fff;font-size:13px;margin-bottom:10px}
+.sel-srch::placeholder{color:#4b5563}
+.sel-srch:focus{outline:none;border-color:#c8922a}
+
+/* entity rows */
+.ent-row{display:flex;align-items:center;gap:8px;padding:8px 10px;background:#161a24;border:1px solid #252836;border-radius:9px;margin-bottom:5px;cursor:pointer;transition:all .15s}
+#mach-sel-list,#lab-sel-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#mach-sel-list .ent-row{border-left:4px solid #c8922a}
+#lab-sel-list .ent-row{border-left:4px solid #16a34a}
+.ent-row.sel{border-color:#16a34a;background:#0a1a0e}
+.ent-row.taken{border-color:#ef4444;background:#180808;opacity:.65;pointer-events:none}
+.ent-row.breakdown{border-color:#d97706;background:#180f00;opacity:.65;pointer-events:none}
+.ent-row.taken .ent-nm,.ent-row.breakdown .ent-nm{color:#f8fafc}
+.ent-row.absent-row{border-color:#374151;background:#12141a}
+.ent-photo{width:34px;height:34px;border-radius:7px;background:#241c0e;border:1px solid #3a2c12;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;overflow:hidden}
+.ent-photo.round{border-radius:50%;font-size:12px;font-weight:700;color:#4ade80;background:#102015;border-color:#1c3a23}
+.ent-photo img{width:100%;height:100%;object-fit:cover}
+.ent-info{flex:1;min-width:0}
+.ent-nm{font-size:12px;font-weight:700;color:#e8e6e0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ent-sub{font-size:10px;color:#f1f1f1;margin-top:1px}
+.ent-badge{font-size:9px;font-weight:700;padding:2px 8px;border-radius:5px;white-space:nowrap}
+.b-grn{background:#14532d;color:#86efac}
+.b-red{background:#450a0a;color:#fca5a5;border:1px solid #ef4444}
+.b-yel{background:#451a03;color:#fcd34d;border:1px solid #d97706}
+.b-gry{background:#374151;color:#9ca3af}
+.b-blue{background:#1e3a5f;color:#93c5fd}
+.chk-circle{width:22px;height:22px;border-radius:50%;border:1.5px solid #374151;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.chk-circle.on{background:#16a34a;border-color:#16a34a}
+.chk-circle.on::after{content:'✓';font-size:12px;font-weight:800;color:#fff}
+#mach-sel-list .ent-row,#lab-sel-list .ent-row{position:relative;margin-bottom:0;min-height:86px;align-items:flex-start;padding:9px 9px 28px}
+#mach-sel-list .ent-row.sel,#lab-sel-list .ent-row.sel{min-height:142px}
+#mach-sel-list .ent-photo,#lab-sel-list .ent-photo{width:30px;height:30px}
+#mach-sel-list .ent-badge,#lab-sel-list .ent-badge{position:absolute;left:8px;bottom:7px;max-width:calc(100% - 40px);overflow:hidden;text-overflow:ellipsis}
+#mach-sel-list .chk-circle,#lab-sel-list .chk-circle{position:absolute;right:8px;bottom:7px;width:20px;height:20px}
+#mach-sel-list .empty,#lab-sel-list .empty{grid-column:1/-1}
+@media(max-width:760px){#mach-sel-list,#lab-sel-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){#mach-sel-list,#lab-sel-list{grid-template-columns:1fr}}
+.rel-btn{background:#1e2230;border:1px solid #2a2d3a;border-radius:8px;padding:6px 10px;font-size:10px;font-weight:700;color:#9ca3af;flex-shrink:0;white-space:nowrap}
+.rel-btn:active{transform:scale(.95)}
+.rel-btn:disabled{opacity:.5;pointer-events:none}
+.rel-btn.released{border-color:#d97706;color:#fcd34d}
+.picked-note{font-size:10px;color:#fca5a5;margin-top:1px}
+
+.next-btn{position:fixed;bottom:0;left:0;right:0;padding:14px 16px;background:#161a24;border-top:1px solid #252836;z-index:40}
+.next-btn button{width:100%;background:#c8922a;border:none;border-radius:13px;padding:15px;font-size:15px;font-weight:800;color:#fff}
+.next-btn button:active{transform:scale(.98)}
+.next-btn button:disabled{background:#252836;color:#4b5563}
+
+/* SCREEN: TIME ENTRY (Screen 2) */
+.ts-section{margin-bottom:20px}
+.ts-sec-hdr{display:flex;align-items:center;gap:8px;margin-bottom:10px;padding:0 2px}
+.ts-sec-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.ts-sec-lbl{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:#6b7280}
+
+.ts-card{background:#161a24;border:1px solid #252836;border-radius:10px;margin-bottom:8px;overflow:hidden}
+#ts-mach-list .ts-card{border-left:4px solid #c8922a}
+#ts-lab-list .ts-card{border-left:4px solid #16a34a}
+.ts-card-hdr{display:flex;align-items:center;gap:8px;padding:8px 10px;background:#1a1f2c;border-bottom:1px solid #252836}
+.ts-card-icon{width:30px;height:30px;border-radius:7px;background:#241c0e;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;overflow:hidden}
+.ts-card-icon.round{border-radius:50%;font-size:11px;font-weight:700;color:#4ade80;background:#102015}
+.ts-card-icon img{width:100%;height:100%;object-fit:cover}
+.ts-card-nm{font-size:12px;font-weight:700;color:#e8e6e0}
+.ts-card-pl{font-size:10px;color:#f1f1f1;margin-top:1px}
+.ts-card-body{padding:9px 10px}
+
+/* status buttons for labour in ts-card */
+.stat-btns{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:10px}
+.stat-btn{padding:9px 0;border-radius:9px;border:1.5px solid #252836;background:#0f1117;font-size:13px;font-weight:800;color:#6b7280;text-align:center;transition:all .12s}
+.stat-btn:active{transform:scale(.93)}
+.stat-btn.s-p{background:#16a34a;border-color:#16a34a;color:#fff}
+.stat-btn.s-a{background:#dc2626;border-color:#dc2626;color:#fff}
+.stat-btn.s-h{background:#d97706;border-color:#d97706;color:#fff}
+.stat-btn.s-l{background:#3b82f6;border-color:#3b82f6;color:#fff}
+.stat-btn.s-s{background:#7c3aed;border-color:#7c3aed;color:#fff}
+
+/* shift presets */
+.shift-btns{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:10px}
+.sh-btn{padding:9px 0;border-radius:9px;border:1.5px solid #252836;background:#0f1117;font-size:11px;font-weight:800;color:#6b7280;text-align:center;transition:all .12s;cursor:pointer}
+.sh-btn:active{transform:scale(.93)}
+.sh-btn.sh-fd{background:#16a34a;border-color:#16a34a;color:#fff}
+.sh-btn.sh-am{background:#0ea5e9;border-color:#0ea5e9;color:#fff}
+.sh-btn.sh-pm{background:#8b5cf6;border-color:#8b5cf6;color:#fff}
+.sh-btn.sh-ot{background:#f59e0b;border-color:#f59e0b;color:#fff}
+.sh-btn.sh-sb{background:#64748b;border-color:#64748b;color:#fff}
+.sh-btn.sh-bd{background:#dc2626;border-color:#dc2626;color:#fff}
+.mach-status-note{font-size:10px;font-weight:700;margin-top:1px}
+.mach-status-note.note-sb{color:#94a3b8}
+.mach-status-note.note-bd{color:#fca5a5}
+
+/* time fields row */
+.tf-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:8px}
+.tf{display:flex;flex-direction:column;gap:3px}
+.tf label{font-size:9px;color:#6b7280;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.tf select,.tf input{background:#0f1117;border:1px solid #2a2d3a;border-radius:8px;padding:8px 6px;color:#fff;font-size:13px;font-weight:700;text-align:center;width:100%;appearance:none;-webkit-appearance:none}
+.tf select:focus,.tf input:focus{outline:none;border-color:#c8922a}
+.tf input[type=number]::-webkit-inner-spin-button{opacity:1}
+.sel-proj-pick{grid-column:1/-1;width:100%;margin-top:6px}
+.sel-proj-pick label{display:block;font-size:9px;color:#334155;font-weight:800;text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}
+.sel-proj-pick select{width:100%;background:#fff;border:1px solid #b8c2cf;border-radius:8px;padding:8px 9px;color:#17212b;font-size:12px;font-weight:700}
+.project-pill{display:inline-flex;align-items:center;max-width:100%;background:#eff6ff;border:1px solid #bfdbfe;color:#1d4ed8;border-radius:999px;padding:4px 9px;font-size:11px;font-weight:800;margin:0 0 9px}
+.project-pill.missing{background:#fef2f2;border-color:#fecaca;color:#991b1b}
+
+.ot-total-row{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.ot-total-row label{font-size:10px;color:#6b7280;flex:1}
+.ot-inp{width:64px;background:#0f1117;border:1px solid #2a2d3a;border-radius:8px;padding:7px;color:#fff;font-size:14px;font-weight:700;text-align:center}
+.ot-inp:focus{outline:none;border-color:#c8922a}
+.total-chip{background:#1e2a3a;border:1px solid #1e3a5f;border-radius:8px;padding:6px 12px;font-size:13px;font-weight:800;color:#93c5fd;white-space:nowrap}
+
+.fuel-bar{display:flex;align-items:center;gap:8px;background:#1a1500;border:1px solid #451a03;border-radius:9px;padding:8px 12px;margin-top:4px}
+.fuel-bar label{font-size:11px;color:#fcd34d;flex:1}
+.fuel-bar input{width:72px;background:transparent;border:none;color:#fcd34d;font-size:15px;font-weight:800;text-align:right;padding:0}
+.fuel-bar input:focus{outline:none}
+.fuel-bar span{font-size:10px;color:#fcd34d}
+
+/* ABSENT pill for ts card */
+.absent-pill{text-align:center;padding:10px;color:#9ca3af;font-size:12px;background:#0f1117;border-radius:9px}
+
+/* MATERIALS */
+.mat-choice{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 12px}
+.mat-choice-btn{background:#161a24;border:1.5px solid #2a2d3a;border-radius:11px;padding:12px 10px;color:#9ca3af;font-size:14px;font-weight:900;text-align:center}
+.mat-choice-btn.on.yes{background:#14532d;border-color:#16a34a;color:#fff}
+.mat-choice-btn.on.no{background:#334155;border-color:#64748b;color:#fff}
+.mat-section-box{display:none}
+.mat-warning{display:none;background:#450a0a;border:1px solid #ef4444;color:#fecaca;border-radius:10px;padding:9px 11px;font-size:12px;font-weight:800;margin:8px 0}
+.mat-add-btn{width:100%;background:#161a24;border:1.5px dashed #2a2d3a;border-radius:11px;padding:11px;font-size:13px;color:#6b7280;margin-bottom:14px;cursor:pointer}
+.mat-add-btn:active{border-color:#c8922a;color:#c8922a}
+.mat-row{display:flex;gap:6px;align-items:center;background:#161a24;border:1px solid #252836;border-radius:11px;padding:9px 11px;margin-bottom:7px;flex-wrap:wrap}
+.mat-sel{flex:1;min-width:140px;background:#0f1117;border:1px solid #252836;border-radius:8px;padding:8px;color:#fff;font-size:13px}
+.mat-custom{flex:1;min-width:140px;background:#0f1117;border:1px solid #c8922a;border-radius:8px;padding:8px;color:#fff;font-size:13px}
+.mat-num{width:76px;background:#0f1117;border:1px solid #252836;border-radius:8px;padding:8px;color:#fff;font-size:13px;text-align:center}
+.mat-unit{width:68px;background:#0f1117;border:1px solid #252836;border-radius:8px;padding:8px;color:#fff;font-size:12px}
+.mat-rm{background:transparent;border:none;color:#6b7280;font-size:20px;padding:0 3px;cursor:pointer}
+.rem-ta{width:100%;background:#161a24;border:1px solid #252836;border-radius:11px;padding:12px;color:#fff;font-size:14px;resize:vertical;min-height:80px}
+.rem-ta:focus{outline:none;border-color:#c8922a}
+
+/* SUBMIT BTN */
+.sub-btn{width:100%;background:#c8922a;border:none;border-radius:14px;padding:16px;font-size:16px;font-weight:800;color:#fff;margin-top:16px;cursor:pointer}
+.sub-btn:active{transform:scale(.98)}
+.sub-btn:disabled{background:#252836;color:#4b5563;cursor:not-allowed}
+.locked-box{background:#1a0f00;border:1px solid #d97706;border-radius:12px;padding:14px 18px;color:#d97706;font-size:14px;font-weight:700;text-align:center;margin-bottom:16px}
+
+/* SCREEN: CONFIRMATION (Screen 3) */
+.conf-hero{text-align:center;padding:28px 20px 20px}
+.conf-icon{font-size:52px;margin-bottom:10px}
+.conf-title{font-size:22px;font-weight:900;color:#fff;margin-bottom:4px}
+.conf-sub{font-size:13px;color:#6b7280}
+.conf-block{background:#161a24;border:1px solid #252836;border-radius:13px;margin-bottom:10px;overflow:hidden}
+.conf-block-hdr{padding:10px 14px;background:#1a1f2c;border-bottom:1px solid #252836;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:#6b7280}
+.conf-row{display:flex;justify-content:space-between;align-items:center;padding:9px 14px;border-bottom:1px solid #1a1f2a}
+.conf-row:last-child{border-bottom:none}
+.conf-key{font-size:12px;color:#9ca3af}
+.conf-val{font-size:12px;font-weight:700;color:#e8e6e0;text-align:right;max-width:200px}
+.conf-home-btn{width:100%;background:#161a24;border:1.5px solid #252836;border-radius:14px;padding:15px;font-size:15px;font-weight:700;color:#e8e6e0;margin-top:16px;cursor:pointer}
+.conf-home-btn:active{transform:scale(.98)}
+
+/* MISC */
+.divider{height:1px;background:#1e2230;margin:18px 0}
+.sec-lbl{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:#6b7280;margin-bottom:10px}
+.empty{text-align:center;padding:36px 20px;color:#4b5563;font-size:13px}
+.overlay{position:fixed;inset:0;background:linear-gradient(160deg,#0b0d13,#0f1117 60%,#0b0d13);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:999;transition:opacity .4s}
+.overlay.hide{opacity:0;pointer-events:none}
+.welcome-logo{width:88px;height:88px;border-radius:22px;background:#fff;box-shadow:0 12px 34px rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;overflow:hidden;margin-bottom:18px;animation:welcomeIn .6s cubic-bezier(.2,.9,.3,1)}
+.welcome-logo img{width:72%;height:72%;object-fit:contain}
+.welcome-title{font-size:20px;font-weight:800;color:#f8fafc;letter-spacing:-.3px;margin-bottom:4px}
+.welcome-sub{font-size:12.5px;font-weight:600;color:#6b7280;letter-spacing:.02em;margin-bottom:22px}
+.spinner{width:26px;height:26px;border:2.5px solid #252836;border-top-color:#c8922a;border-radius:50%;animation:spin .7s linear infinite;margin-bottom:14px}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes welcomeIn{from{opacity:0;transform:scale(.85) translateY(6px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.ov-msg{font-size:12px;color:#6b7280;font-weight:600}
+
+/* Light supervisor theme overrides */
+body{background:#f4f6f8;color:#17212b}
+.topbar,.next-btn{background:#fff;border-color:#d8dee6;box-shadow:0 4px 14px rgba(15,23,42,.06)}
+.logo{background:#f26a00;color:#fff}
+.tb-title,.home-header h1,.sec-t,.pin-nm,.conf-title{color:#17212b}
+.tb-sub,.home-header p,.date-badge,.sec-s,.sel-lbl,.ts-sec-lbl,.sec-lbl,.conf-sub,.ov-msg{color:#64748b}
+.back-btn,.rel-btn,.today-btn{background:#fff;border:1px solid #d8dee6;color:#334155}
+.home-card,.sup-card,.proj-card,.ent-row,.ts-card,.conf-block,.mgmt-card,.mat-row,.rem-ta,.sel-srch,.mf,.mat-sel,.mat-num,.mat-unit,.mat-custom{background:#fff;border-color:#d8dee6;color:#17212b}
+.mat-custom{border-color:#c8922a}
+.sup-nm,.proj-nm,.ent-nm,.ts-card-nm,.conf-val{color:#17212b}
+.sup-rl,.ent-sub,.ts-card-pl,.conf-key{color:#64748b}
+.sup-av,.pin-av,.scard-av,.ent-photo,.ts-card-icon{background:#f8fafc;border-color:#d8dee6;color:#f26a00}
+.pkey,.stat-btn,.sh-btn,.tf select,.tf input,.ot-inp{background:#fff;border-color:#d8dee6;color:#17212b}
+.sel-srch::placeholder{color:#94a3b8}
+.ent-row.sel{background:#ecfdf5;border-color:#16a34a}
+.yday-banner{background:#fff7ed;border-color:#fed7aa;color:#17212b}
+.yday-lbl{color:#9a3412;font-size:14px}
+.yday-names{color:#334155;font-size:13px}
+.yday-btn,.next-btn button,.sub-btn{background:#f26a00;color:#fff}
+.stat-btn.s-p,.sh-btn.sh-fd{background:#16a34a;border-color:#16a34a;color:#fff}
+.stat-btn.s-a,.sh-btn.sh-bd{background:#dc2626;border-color:#dc2626;color:#fff}
+.stat-btn.s-h,.sh-btn.sh-ot{background:#f59e0b;border-color:#f59e0b;color:#fff}
+.stat-btn.s-l,.sh-btn.sh-am{background:#2563eb;border-color:#2563eb;color:#fff}
+.sh-btn.sh-pm{background:#7c3aed;border-color:#7c3aed;color:#fff}
+.total-chip{background:#eff6ff;border-color:#bfdbfe;color:#1d4ed8}
+.fuel-bar{background:#fff7ed;border-color:#fed7aa}
+.fuel-bar label,.fuel-bar input,.fuel-bar span{color:#9a3412}
+.absent-pill,.empty{background:#f8fafc;color:#64748b}
+.overlay,.loading-overlay{background:#f4f6f8}
+.simple-help{background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;border-radius:10px;padding:10px 12px;font-size:13px;font-weight:700;line-height:1.5;margin-bottom:12px}
+.machine-meta{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:2px}
+.plate-chip,.type-chip{display:inline-flex;align-items:center;border-radius:999px;padding:2px 7px;font-size:10px;font-weight:800}
+.plate-chip{background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe}
+.type-chip{background:#fff7ed;color:#9a3412;border:1px solid #fed7aa}
+.type-chip.rental{background:#fef2f2;color:#991b1b;border-color:#fecaca}
+.ent-row{min-height:54px}
+.ts-card-hdr{min-height:48px;background:#f8fafc!important;color:#17212b!important}
+.ts-card-body{background:#fff!important;color:#17212b!important}
+.tf label,.ot-total-row label{color:#334155!important}
+.shift-btns{gap:6px}
+.tf select,.tf input,.ot-inp{background:#fff!important;color:#17212b!important;border:1px solid #b8c2cf!important}
+.stat-btn,.sh-btn{background:#fff;color:#334155;border-color:#b8c2cf}
+</style>
+</head>
+<body>
+
+<div class="overlay" id="overlay">
+  <div class="welcome-logo"><img src="/icons/dpr-admin-512.png" alt="TRC"></div>
+  <div class="welcome-title">TARC DPR</div>
+  <div class="welcome-sub">Supervisor Panel</div>
+  <div class="spinner"></div>
+  <div class="ov-msg" id="ov-msg">Connecting…</div>
+</div>
+
+<!-- ═══ SCREEN: HOME ═══ -->
+<div id="s-home" class="screen active">
+  <div class="home-hero">
+    <div class="home-logo-ring"><img src="/icons/dpr-admin-192.png" alt="TRC"></div>
+    <div class="home-hero-text">
+      <div class="home-title">TARC DPR</div>
+      <div class="home-tagline">Daily Progress Report System</div>
+    </div>
+    <div class="home-date-pill">📅 <span id="home-date"></span></div>
+  </div>
+  <div class="role-cards">
+    <div class="role-card2 sup" onclick="goTo('s-sups')">
+      <div class="rc2-icon">👷</div>
+      <div class="rc2-body">
+        <div class="rc2-title">Supervisor</div>
+        <div class="rc2-sub">Enter your daily progress report</div>
+      </div>
+      <div class="rc2-arr">›</div>
+    </div>
+    <div class="role-card2 pm" onclick="startPmFlow()">
+      <div class="rc2-icon">📊</div>
+      <div class="rc2-body">
+        <div class="rc2-title">Project Manager</div>
+        <div class="rc2-sub">View site attendance &amp; machines</div>
+      </div>
+      <div class="rc2-arr">›</div>
+    </div>
+  </div>
+  <div class="home-kpi-wrap" id="home-kpi-wrap"></div>
+</div>
+
+<!-- KPI DETAIL MODAL -->
+<div id="kpi-modal" onclick="if(event.target===this)this.style.display='none'">
+  <div id="kpi-modal-inner">
+    <div id="kpi-modal-accent"></div>
+    <div id="kpi-modal-hd">
+      <div class="ttl" id="kpi-modal-title"></div>
+      <button onclick="document.getElementById('kpi-modal').style.display='none'">×</button>
+    </div>
+    <div id="kpi-modal-body"></div>
+  </div>
+</div>
+
+<!-- ═══ SCREEN: SUPERVISORS ═══ -->
+<div id="s-sups" class="screen">
+  <div class="topbar">
+    <div class="logo">T</div>
+    <div style="flex:1"><div class="tb-title">Supervisors</div><div class="tb-sub">Select your name</div></div>
+    <button class="back-btn" onclick="goTo('s-home')">← Back</button>
+  </div>
+  <div class="sup-grid" id="sup-grid"><div class="empty">Loading…</div></div>
+</div>
+
+<!-- ═══ SCREEN: PM PIN ═══ -->
+<div id="s-pm-pin" class="screen">
+  <div class="topbar">
+    <div class="logo">T</div>
+    <div style="flex:1"><div class="tb-title">Project Manager</div></div>
+    <button class="back-btn" onclick="goTo('s-home')">← Back</button>
+  </div>
+  <div class="pin-center">
+    <div class="pin-wrap">
+      <div class="pin-av" style="background:#1e3a5f;color:#c8922a;font-size:16px;font-weight:900">PM</div>
+      <div class="pin-nm">Project Manager</div>
+      <div class="pin-hint">Enter 4-digit PIN</div>
+      <div class="dots">
+        <div class="dot" id="pm0"></div><div class="dot" id="pm1"></div>
+        <div class="dot" id="pm2"></div><div class="dot" id="pm3"></div>
+      </div>
+      <div class="pinpad">
+        <button class="pkey" onclick="pmPinKey('1')">1</button><button class="pkey" onclick="pmPinKey('2')">2</button><button class="pkey" onclick="pmPinKey('3')">3</button>
+        <button class="pkey" onclick="pmPinKey('4')">4</button><button class="pkey" onclick="pmPinKey('5')">5</button><button class="pkey" onclick="pmPinKey('6')">6</button>
+        <button class="pkey" onclick="pmPinKey('7')">7</button><button class="pkey" onclick="pmPinKey('8')">8</button><button class="pkey" onclick="pmPinKey('9')">9</button>
+        <button class="pkey" onclick="pmPinKey('0')">0</button><button class="pkey del" onclick="pmPinDel()">⌫</button><div></div>
+      </div>
+      <div class="pin-err" id="pm-pin-err"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SCREEN: PM PROJECTS ═══ -->
+<div id="s-pm-projs" class="screen">
+  <div class="topbar">
+    <div class="logo" style="background:linear-gradient(135deg,#0ea5e9,#6366f1)">PM</div>
+    <div style="flex:1">
+      <div class="tb-title" style="color:#38bdf8">Active Projects</div>
+      <div class="tb-sub" id="pm-projs-sub">Today</div>
+    </div>
+    <button class="back-btn" style="border-color:#1a3050;color:#38bdf8" onclick="goTo('s-home')">← Exit</button>
+  </div>
+  <div class="sw">
+    <div style="margin-bottom:16px">
+      <div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.12em;color:#1e40af;margin-bottom:4px">Project Manager View</div>
+      <div style="font-size:18px;font-weight:900;color:#e2e8f0">Today's Active Projects</div>
+      <div style="font-size:12px;color:#334155;margin-top:3px">Tap a project to view supervisor activity</div>
+    </div>
+    <div id="pm-proj-list"><div class="empty">Loading…</div></div>
+  </div>
+</div>
+
+<!-- ═══ SCREEN: PM SUPERVISORS ═══ -->
+<div id="s-pm-sups" class="screen">
+  <div class="topbar">
+    <div class="logo" style="background:linear-gradient(135deg,#0ea5e9,#6366f1)">PM</div>
+    <div style="flex:1">
+      <div class="tb-title" style="color:#38bdf8;font-size:12px" id="pm-proj-title">Project</div>
+      <div class="tb-sub">Supervisors on site today</div>
+    </div>
+    <button class="back-btn" style="border-color:#1a3050;color:#38bdf8" onclick="goTo('s-pm-projs')">← Back</button>
+  </div>
+  <div class="sw">
+    <div style="margin-bottom:16px">
+      <div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.12em;color:#1e40af;margin-bottom:4px">On-Site Today</div>
+      <div style="font-size:16px;font-weight:900;color:#e2e8f0">Select a Supervisor</div>
+      <div style="font-size:12px;color:#334155;margin-top:3px">Tap to view staff &amp; machines</div>
+    </div>
+    <div id="pm-sup-list"></div>
+  </div>
+</div>
+
+<!-- ═══ SCREEN: PM VIEW ═══ -->
+<div id="s-pm-view" class="screen">
+  <div class="topbar">
+    <div class="logo" style="background:linear-gradient(135deg,#0ea5e9,#6366f1)">PM</div>
+    <div style="flex:1">
+      <div class="tb-title" id="pm-view-title" style="color:#f1f5f9"></div>
+      <div class="tb-sub" id="pm-view-sub" style="color:#334155"></div>
+    </div>
+    <button class="back-btn" style="border-color:#1a3050;color:#38bdf8" onclick="goTo('s-pm-sups')">← Back</button>
+  </div>
+  <div class="sw" id="pm-view-body"></div>
+</div>
+
+<!-- ═══ SCREEN: PIN ═══ -->
+<div id="s-pin" class="screen">
+  <div class="topbar">
+    <div class="logo">T</div>
+    <div style="flex:1"><div class="tb-title">Enter PIN</div></div>
+    <button class="back-btn" onclick="goTo('s-sups')">← Back</button>
+  </div>
+  <div class="pin-center">
+    <div class="pin-wrap">
+      <div class="pin-av" id="pin-av"></div>
+      <div class="pin-nm" id="pin-nm"></div>
+      <div class="pin-hint">Enter your 4-digit PIN</div>
+      <div class="dots">
+        <div class="dot" id="d0"></div><div class="dot" id="d1"></div>
+        <div class="dot" id="d2"></div><div class="dot" id="d3"></div>
+      </div>
+      <div class="pinpad">
+        <button class="pkey" onclick="pinKey('1')">1</button><button class="pkey" onclick="pinKey('2')">2</button><button class="pkey" onclick="pinKey('3')">3</button>
+        <button class="pkey" onclick="pinKey('4')">4</button><button class="pkey" onclick="pinKey('5')">5</button><button class="pkey" onclick="pinKey('6')">6</button>
+        <button class="pkey" onclick="pinKey('7')">7</button><button class="pkey" onclick="pinKey('8')">8</button><button class="pkey" onclick="pinKey('9')">9</button>
+        <button class="pkey" onclick="pinKey('0')">0</button><button class="pkey del" onclick="pinDel()">⌫</button><div></div>
+      </div>
+      <div class="pin-err" id="pin-err"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SCREEN: PROJECT ═══ -->
+<div id="s-project" class="screen">
+  <div class="topbar">
+    <div class="logo">T</div>
+    <div style="flex:1"><div class="tb-title" id="proj-supnm"></div><div class="tb-sub">Select project</div></div>
+    <button class="back-btn" onclick="goTo('s-home')">← Exit</button>
+  </div>
+  <div class="sw">
+    <div class="sec-t">Which project today?</div>
+    <div class="sec-s">Your most recent project appears first.</div>
+    <div class="proj-grid" id="proj-grid"></div>
+    <div class="multi-proj-bar" id="multi-proj-bar">
+      <div class="multi-proj-info" id="multi-proj-info">0 projects selected</div>
+      <button class="multi-proj-btn" onclick="confirmMultiProj()">Continue</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SCREEN: SELECT machines + staff (Screen 1) ═══ -->
+<div id="s-select" class="screen">
+  <div class="topbar">
+    <div class="logo">T</div>
+    <div style="flex:1"><div class="tb-title" id="sel-nm"></div><div class="tb-sub" id="sel-proj"></div></div>
+    <button class="back-btn" onclick="backToProject()">← Back</button>
+  </div>
+  <div class="sw">
+    <div class="simple-help">Step 1: Select machines. Step 2: Select staff. Step 3: Press Next.</div>
+    <!-- yesterday banner -->
+    <div class="yday-banner" id="yday-banner" style="display:none">
+      <div class="yday-top">
+        <span class="yday-lbl">📋 Yesterday's selection</span>
+        <span style="font-size:10px;color:#6b7280" id="yday-date"></span>
+      </div>
+      <div class="yday-names" id="yday-names"></div>
+      <button class="yday-btn" onclick="applyYesterday()">Use Yesterday Machines & Staff</button>
+    </div>
+
+    <!-- machines -->
+    <div class="sel-section">
+      <div class="sel-hdr">
+        <span class="sel-lbl">⚙ Machines</span>
+        <span class="sel-cnt" id="mach-sel-cnt">0 selected</span>
+      </div>
+      <input class="sel-srch" id="mach-srch" placeholder="Search machine or plate..." oninput="renderSelMach()">
+      <div id="mach-sel-list"></div>
+    </div>
+
+    <div class="divider" style="margin:14px 0"></div>
+
+    <!-- staff -->
+    <div class="sel-section">
+      <div class="sel-hdr">
+        <span class="sel-lbl">👷 Staff & Labour</span>
+        <span class="sel-cnt" id="lab-sel-cnt">0 selected</span>
+      </div>
+      <input class="sel-srch" id="lab-srch" placeholder="Search name…" oninput="renderSelLab()">
+      <div id="lab-sel-list"></div>
+    </div>
+  </div>
+  <div class="next-btn">
+    <button id="next-btn" onclick="goToTimeEntry()">Next — Fill Time Sheet →</button>
+  </div>
+</div>
+
+<!-- ═══ SCREEN: TIME ENTRY (Screen 2) ═══ -->
+<div id="s-time" class="screen">
+  <div class="topbar">
+    <div class="logo">T</div>
+    <div style="flex:1"><div class="tb-title">Time Sheet Entry</div><div class="tb-sub" id="time-sub"></div></div>
+    <button class="back-btn" onclick="goTo('s-select')">← Back</button>
+  </div>
+  <div class="sw">
+    <div class="simple-help">For normal duty, tap Present and Full Day. Use Sick or LPK when staff is not working.</div>
+    <div id="locked-box" class="locked-box" style="display:none">🔒 Submitted &amp; locked. Contact admin to unlock.</div>
+
+    <!-- machines time section -->
+    <div class="ts-section" id="ts-mach-section">
+      <div class="ts-sec-hdr">
+        <div class="ts-sec-dot" style="background:#c8922a"></div>
+        <span class="ts-sec-lbl">Machines & Vehicles</span>
+      </div>
+      <div id="ts-mach-list"></div>
+    </div>
+
+    <!-- staff time section -->
+    <div class="ts-section" id="ts-lab-section">
+      <div class="ts-sec-hdr">
+        <div class="ts-sec-dot" style="background:#16a34a"></div>
+        <span class="ts-sec-lbl">Staff & Labour</span>
+      </div>
+      <div id="ts-lab-list"></div>
+    </div>
+
+    <!-- materials -->
+    <div class="divider"></div>
+    <div class="sec-lbl">Materials Received</div>
+    <div class="mat-choice">
+      <button class="mat-choice-btn yes" id="mat-yes-btn" onclick="setMaterialsAnswer('yes')">Yes</button>
+      <button class="mat-choice-btn no" id="mat-no-btn" onclick="setMaterialsAnswer('no')">No</button>
+    </div>
+    <div class="mat-warning" id="mat-warning">Please select Yes or No for materials received before submitting.</div>
+    <div class="mat-section-box" id="mat-section-box">
+      <div id="mat-rows"></div>
+      <button class="mat-add-btn" onclick="addMat()">+ Add material</button>
+    </div>
+
+    <!-- remarks -->
+    <div class="divider"></div>
+    <div class="sec-lbl">Remarks / Notes</div>
+    <textarea class="rem-ta" id="remarks" placeholder="Any issues, delays, instructions…"></textarea>
+
+    <button class="sub-btn" id="sub-btn" onclick="submitDPR()">Submit &amp; Lock DPR →</button>
+  </div>
+</div>
+
+<!-- ═══ SCREEN: CONFIRMATION (Screen 3) ═══ -->
+<div id="s-conf" class="screen">
+  <div class="topbar">
+    <div class="logo">T</div>
+    <div style="flex:1"><div class="tb-title">DPR Submitted</div></div>
+  </div>
+  <div class="sw">
+    <div class="conf-hero">
+      <div class="conf-icon">✅</div>
+      <div class="conf-title">DPR Submitted!</div>
+      <div class="conf-sub" id="conf-sub"></div>
+    </div>
+    <div id="conf-content"></div>
+    <button class="conf-home-btn" onclick="goHome()">← Back to Home</button>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script>
+firebase.initializeApp({
+  apiKey:"AIzaSyARjDSTlZH4zNTyNoFoRg_CYXvL52rekVk",
+  authDomain:"dpr-tarc.firebaseapp.com",
+  projectId:"dpr-tarc",
+  storageBucket:"dpr-tarc.firebasestorage.app",
+  messagingSenderId:"532864783365",
+  appId:"1:532864783365:web:b586e477ff901c3d14786c"
+});
+var db = firebase.firestore();
+
+// ── DEFAULTS ──
+var D_SUPS=[{id:'sup1',name:'Raja Yasir',role:'Site Supervisor',pin:'4827',photo:'',blocked:false},{id:'sup2',name:'Muhib Zafar',role:'Site Supervisor',pin:'7391',photo:'',blocked:false},{id:'sup3',name:'Rustam Malik',role:'Site Supervisor',pin:'1648',photo:'',blocked:false},{id:'sup4',name:'Nasir Bazmi',role:'Site Supervisor',pin:'9256',photo:'',blocked:false},{id:'sup5',name:'Munir Ahmed',role:'HR/Admin',pin:'3074',photo:'',blocked:false},{id:'sup6',name:'Wajid',role:'Site Engineer',pin:'6813',photo:'',blocked:false},{id:'sup7',name:'Mubashir',role:'Site Incharge',pin:'2497',photo:'',blocked:false},{id:'sup8',name:'Khalil',role:'Mechanic Supervisor',pin:'8162',photo:'',blocked:false},{id:'sup9',name:'Sufyan Qadri',role:'Purchaser',pin:'5709',photo:'',blocked:false},{id:'sup10',name:'Luqman',role:'Driver',pin:'3948',photo:'',blocked:false},{id:'sup11',name:'Shahbaz',role:'Driver',pin:'7526',photo:'',blocked:false},{id:'sup12',name:'Mudasir',role:'Operator',pin:'4185',photo:'',blocked:false},{id:'sup13',name:'Mubarak',role:'Surveyor',pin:'9631',photo:'',blocked:false},{id:'sup14',name:'Azfar',role:'Electronic Eng',pin:'2067',photo:'',blocked:false}];
+var D_MACH=[{id:'EX-01',name:'Excavator CAT 320',plate:'EXEC-01',type:'TRC',status:'available',photo:''},{id:'EX-02',name:'Excavator Komatsu PC200',plate:'EXEC-02',type:'TRC',status:'available',photo:''},{id:'SH-01',name:'Shovel CAT 950H',plate:'SHVL-01',type:'TRC',status:'available',photo:''},{id:'CP-01',name:'Compactor Dynapac',plate:'COMP-01',type:'TRC',status:'available',photo:''},{id:'CP-02',name:'Plate Compactor',plate:'COMP-02',type:'TRC',status:'available',photo:''},{id:'TT-01',name:'Tipper Truck 10W',plate:'P-12345',type:'TRC',status:'available',photo:''},{id:'TT-02',name:'Tipper Truck 10W',plate:'P-12346',type:'TRC',status:'available',photo:''},{id:'TT-03',name:'Tipper Truck 6W',plate:'P-12347',type:'TRC',status:'available',photo:''},{id:'WT-01',name:'Water Tanker',plate:'P-67890',type:'TRC',status:'available',photo:''},{id:'GN-01',name:'Generator 50KVA',plate:'GEN-50',type:'TRC',status:'available',photo:''},{id:'GN-02',name:'Generator 20KVA',plate:'GEN-20',type:'TRC',status:'available',photo:''},{id:'CR-01',name:'Crane (Rental)',plate:'RENT-CR',type:'Rental',status:'available',photo:''},{id:'BB-01',name:'Bobcat (Rental)',plate:'RENT-BB',type:'Rental',status:'available',photo:''},{id:'RL-01',name:'Road Roller (Rental)',plate:'RENT-RL',type:'Rental',status:'available',photo:''}];
+var D_LAB=[{id:'L001',name:'Abdul Khaliq',designation:'Manager',category:'TRC',active:true,onLeave:false},{id:'L002',name:'Adil Khan',designation:'Operator',category:'TRC',active:true,onLeave:false},{id:'L003',name:'Ahmad Nadeem',designation:'Mechanic',category:'RMJ',active:true,onLeave:false},{id:'L004',name:'Ahsan Ali Mirza',designation:'NOC Engineer',category:'TRC',active:true,onLeave:false},{id:'L005',name:'Ali Haider',designation:'Driver',category:'TRC',active:true,onLeave:false},{id:'L006',name:'Ansar Mushtaq',designation:'Mason',category:'TRC',active:true,onLeave:false},{id:'L007',name:'Arshad Ali',designation:'Mason',category:'TRC',active:true,onLeave:false},{id:'L008',name:'Arslan Ijaz',designation:'Operator Shovel-950H',category:'RMJ',active:true,onLeave:false},{id:'L009',name:'Ashar Adnan',designation:'Operator',category:'TRC',active:true,onLeave:false},{id:'L010',name:'Atif Khan',designation:'Driver',category:'TRC',active:true,onLeave:false},{id:'L011',name:'Awais Jamil',designation:'Accountant',category:'TRC',active:true,onLeave:false},{id:'L012',name:'Azeem Ali',designation:'Site Incharge',category:'TRC',active:true,onLeave:false},{id:'L013',name:'Azhar Iqbal',designation:'Labour Cook',category:'TRC',active:true,onLeave:false},{id:'L014',name:'Bakht e Akbar',designation:'Driver',category:'TRC',active:true,onLeave:false},{id:'L015',name:'Faisal Habib',designation:'Labor',category:'TRC',active:true,onLeave:false},{id:'L016',name:'Faisal Hussain',designation:'Driver',category:'TRC',active:true,onLeave:false},{id:'L017',name:'Faizal Khan',designation:'Electrician',category:'RMJ',active:true,onLeave:false},{id:'L018',name:'Fazal-E-Ameen',designation:'Draftsman',category:'TRC',active:true,onLeave:false},{id:'L019',name:'Ghulam Qadir',designation:'Operator',category:'TRC',active:true,onLeave:false},{id:'L020',name:'Ghulam Raziq',designation:'Operator',category:'TRC',active:true,onLeave:false},{id:'L021',name:'Ijaz Ahmed',designation:'Site Supervisor',category:'TRC',active:true,onLeave:false},{id:'L022',name:'Ilyas Hussain',designation:'Driver',category:'TRC',active:true,onLeave:false},{id:'L023',name:'Iltaf Hussain',designation:'Mason',category:'TRC',active:true,onLeave:false},{id:'L024',name:'Imran Ali',designation:'Labor',category:'TRC',active:true,onLeave:false},{id:'L025',name:'Imran Saleem',designation:'Operator',category:'TRC',active:true,onLeave:false},{id:'L026',name:'Irfan Nasir',designation:'Operator',category:'TRC',active:true,onLeave:false},{id:'L027',name:'Liaqat Ali',designation:'Operator',category:'TRC',active:true,onLeave:false},{id:'L028',name:'Luqman Shahbaz',designation:'Driver',category:'TRC',active:true,onLeave:false},{id:'L029',name:'Malik Noman Gul',designation:'Safety Officer',category:'RMJ',active:true,onLeave:false},{id:'L030',name:'MD Faruk',designation:'Mason',category:'Other Supply',active:true,onLeave:false},{id:'L031',name:'Mirza Altaf Baig',designation:'Surveyor',category:'TRC',active:true,onLeave:false},{id:'L032',name:'Mohsin Ali',designation:'Operator',category:'TRC',active:true,onLeave:false},{id:'L033',name:'Mubarak Ullah',designation:'Surveyor',category:'TRC',active:true,onLeave:false},{id:'L034',name:'Mubashar Iqbal',designation:'Site Incharge',category:'TRC',active:true,onLeave:false},{id:'L035',name:'Mudasar Hussain',designation:'Operator',category:'TRC',active:true,onLeave:false},{id:'L036',name:'Muhammad Idrees',designation:'Carpenter',category:'TRC',active:true,onLeave:false},{id:'L037',name:'Muhammad Ibrar',designation:'Driver',category:'TRC',active:true,onLeave:false},{id:'L038',name:'Muhammad Islam',designation:'Mason',category:'RMJ',active:true,onLeave:false},{id:'L039',name:'Muhammad Junaid Awais',designation:'Mechanic',category:'TRC',active:true,onLeave:false},{id:'L040',name:'Muhammad Nadeem',designation:'Office Boy',category:'TRC',active:true,onLeave:false},{id:'L041',name:'Muhammad Nadeem Siddique',designation:'Operator',category:'TRC',active:true,onLeave:false},{id:'L042',name:'Muhammad Pervaiz',designation:'Driver',category:'TRC',active:true,onLeave:false},{id:'L043',name:'Muhammad Rasheed',designation:'Labor',category:'TRC',active:true,onLeave:false},{id:'L044',name:'Muhammad Saleem',designation:'Operator',category:'TRC',active:true,onLeave:false},{id:'L045',name:'Muhammad Shahbaz',designation:'Labor',category:'TRC',active:true,onLeave:false},{id:'L046',name:'Muhammad Tariq',designation:'Project Manager',category:'TRC',active:true,onLeave:false},{id:'L047',name:'Mukhtar Ahmed',designation:'Operator',category:'TRC',active:true,onLeave:false},{id:'L048',name:'Muneer Ahmed',designation:'HR/Admin',category:'TRC',active:true,onLeave:false},{id:'L049',name:'Mushtaq ur Rahman',designation:'Labor',category:'TRC',active:true,onLeave:false},{id:'L050',name:'Nabi Ahmed',designation:'Driver',category:'TRC',active:true,onLeave:false},{id:'L051',name:'Naveed Khan',designation:'Supervisor',category:'TRC',active:true,onLeave:false},{id:'L052',name:'Naveed Qadir',designation:'Surveyor',category:'TRC',active:true,onLeave:false},{id:'L053',name:'Nishadi Sandu',designation:'Quantity Surveyor',category:'TRC',active:true,onLeave:false},{id:'L054',name:'Noman Javed',designation:'Labor',category:'TRC',active:true,onLeave:false},{id:'L055',name:'Noor Nawaz',designation:'Operator',category:'TRC',active:true,onLeave:false},{id:'L056',name:'Pintu Kumar',designation:'Mason',category:'RMJ',active:true,onLeave:false},{id:'L057',name:'Pushvinder Singh',designation:'Operator',category:'RMJ',active:true,onLeave:false},{id:'L058',name:'Rafaqat Ali',designation:'Operator',category:'TRC',active:true,onLeave:false},{id:'L059',name:'Raja Qaiser Hussain',designation:'Operator',category:'TRC',active:true,onLeave:false},{id:'L060',name:'Ram Briksh',designation:'Steel Fixer',category:'RMJ',active:true,onLeave:false},{id:'L061',name:'Ram Manjhi',designation:'Mason',category:'RMJ',active:true,onLeave:false},{id:'L062',name:'Ravi Kumar',designation:'Mason',category:'Other Supply',active:true,onLeave:false},{id:'L063',name:'Rustam Malik',designation:'Site Supervisor',category:'TRC',active:true,onLeave:false},{id:'L064',name:'Saifullah',designation:'Driver',category:'TRC',active:true,onLeave:false},{id:'L065',name:'Sajid Ali Siddique',designation:'Driver',category:'TRC',active:true,onLeave:false},{id:'L066',name:'Shamas Iqbal',designation:'Operator',category:'TRC',active:true,onLeave:false},{id:'L067',name:'Shahbaz Ali',designation:'Driver',category:'TRC',active:true,onLeave:false},{id:'L068',name:'Shahid Zaman',designation:'Labor',category:'TRC',active:true,onLeave:false},{id:'L069',name:'Shaukat Ali',designation:'Operator',category:'TRC',active:true,onLeave:false},{id:'L070',name:'Sufyan Qadri',designation:'Purchaser',category:'TRC',active:true,onLeave:false},{id:'L071',name:'Syed Azfar Abbas',designation:'Electronic Eng',category:'TRC',active:true,onLeave:false},{id:'L072',name:'Syed Habib Hussain Shah',designation:'Labor',category:'TRC',active:true,onLeave:false},{id:'L073',name:'Touseef Ali',designation:'Surveyor',category:'TRC',active:true,onLeave:false},{id:'L074',name:'Wadood Khan',designation:'Asst Draftsman',category:'RMJ',active:true,onLeave:false},{id:'L075',name:'Wajid Ullah',designation:'Site Engineer',category:'TRC',active:true,onLeave:false},{id:'L076',name:'Yasir Hussain Raja',designation:'Site Supervisor',category:'TRC',active:true,onLeave:false},{id:'L077',name:'Yasir Tariq',designation:'Operator',category:'TRC',active:true,onLeave:false},{id:'L078',name:'Muhammad Hussan',designation:'Labor',category:'Abdul Kaleem',active:true,onLeave:false},{id:'L079',name:'Muhammad Asif',designation:'Labor',category:'Abdul Kaleem',active:true,onLeave:false},{id:'L080',name:'Ali Humza',designation:'Labor',category:'Abdul Kaleem',active:true,onLeave:false},{id:'L081',name:'Nadir Adams',designation:'Labor',category:'Abdul Kaleem',active:true,onLeave:false},{id:'L082',name:'Yasin Delelegn Asfaw',designation:'Labor',category:'Sowt Aljouda',active:true,onLeave:false},{id:'L083',name:'Seid Muhye Endris',designation:'Labor',category:'Sowt Aljouda',active:true,onLeave:false},{id:'L084',name:'Abdulhamid Seid Dawud',designation:'Labor',category:'SHS',active:true,onLeave:false},{id:'L085',name:'Younas Babo Lewute',designation:'Labor',category:'SHS',active:true,onLeave:false},{id:'L086',name:'Mengistu Atilaw Bahru',designation:'Labor',category:'Bilal Supply',active:true,onLeave:false},{id:'L087',name:'Bizuneh Morde Dese',designation:'Labor',category:'Bilal Supply',active:true,onLeave:false}];
+var D_PROJ=['656 PO#1013/4 - RTA Jogging Track Jumeirah','594 - Nakhli Reservoir Lehbab','690 - Maintenance of Dams & Water Structures - Western Region','635 - Crown Plaza Hotel - Entry & Exit RTA Parking','723 - DEWA rfx_2122500177 - Reinstatement of Tiles & Asphalt','670 - RFQ_217966 - Annual Contract for Leveling & Road Works','671 - RFQ_217965 - Road Maint Works Liwan Lake','710 - EV Charger Payment Works @ DTC Muhaisna','626 - MNG-R1098-1079 Supply Gunal 2024','Villa B87, C100, C98','Office','Yard','Camp'];
+var MATS=['Interlock 8cm','Upstand Kerbstone','Single Size Aggregate','Asphalt Removal','Road Base','Asphalt','Concrete (Ready Mix)','Sand','Sand 2XL','Six Wheel Trip','Water Tanker Trip','Steel Rebar','Cement Bags','Gravel','HDPE Pipe','GI Pipe','Tiles','Bricks','Formwork','Other'];
+var UNITS=['Sqm','LM','Trip','Ton','M3','Bag','Nos','Kg','m','Roll','Gal'];
+var customMats=[]; // materials supervisors have added on the fly, shared via Firestore
+function allMats(){ return MATS.concat(customMats.filter(function(m){return MATS.indexOf(m)<0;})); }
+
+// ── SHIFT PRESETS ──
+var SHIFTS={
+  fd:{start:'06:00',finish:'19:00',brk:3,hours:10,ot:0},
+  am:{start:'06:00',finish:'12:00',brk:0,hours:6,ot:0},
+  pm:{start:'15:00',finish:'19:00',brk:0,hours:4,ot:0},
+  ot:{start:'06:00',finish:'21:00',brk:3,hours:10,ot:2}
+};
+var START_OPTS=(function(){var a=[];for(var h=0;h<24;h++){a.push(String(h).padStart(2,'0')+':00');}return a;})();
+var FINISH_OPTS=(function(){var a=[];for(var h=0;h<24;h++){a.push(String(h).padStart(2,'0')+':00');}a.push('24:00');return a;})();
+var BREAK_OPTS=[1,2,3,4,5];
+// Machines: full 24h clock in 30-minute steps for start/finish, break 0-12h in 1h steps
+var MACH_TIME_OPTS=(function(){var a=[];for(var h=0;h<24;h++){for(var m=0;m<60;m+=30){a.push(String(h).padStart(2,'0')+':'+String(m).padStart(2,'0'));}}a.push('24:00');return a;})();
+var MACH_BREAK_OPTS=(function(){var a=[];for(var h=0;h<=12;h++){a.push(h);}return a;})();
+
+// ── GLOBAL STATE ──
+var sups=[], machs=[], lab=[], projs=[];
+var projStatus={}; // {projectName: 'running'|'stopped'|'finished'} — set by admin
+function activeProjs(){ return projs.filter(function(p){ return (projStatus[p]||'running')==='running'; }); }
+var pmPin='9999'; // default, overwritten from Firestore
+var curSup=null, curProj=null, curProjects=[], pinBuf='';
+var selMach={};   // {machId: {selected:true, released, shift, start, finish, brk, hours, ot, fuel}}
+var selLab={};    // {labId: {selected:true, released}}
+var labSt={};     // {labId: {status, shift, start, finish, brk, hours, ot}}
+var matCnt=0, materialsAnswer='', todayDPRs={};
+// Business day runs 04:00 -> 03:59 next calendar day (not midnight-to-midnight), so a 2AM submission
+// still belongs to the previous day's DPR.
+function getBusinessDate(d){
+  var shifted=new Date(d.getTime()-4*60*60*1000);
+  return shifted.getFullYear()+'-'+String(shifted.getMonth()+1).padStart(2,'0')+'-'+String(shifted.getDate()).padStart(2,'0');
+}
+function shiftDateStr(dateStr,days){
+  var d=new Date(dateStr+'T00:00:00');
+  d.setDate(d.getDate()+days);
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+var TODAY=getBusinessDate(new Date());
+var MACH_CATEGORIES=['Light Vehicle','Heavy Vehicle','Machinery','Generator','Rental'];
+var yesterdayDPR=null;
+var inUseMap={};  // {'mach_id'/'lab_id': {supId,supName,project,since}}
+var inUseUnsub=null;
+
+// ── UTILS ──
+function goTo(id){ document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('active');}); document.getElementById(id).classList.add('active'); window.scrollTo(0,0); }
+function hideOverlay(){ document.getElementById('overlay').classList.add('hide'); }
+function machIcon(n){ var l=n.toLowerCase(); if(l.includes('excavat')||l.includes('shovel'))return'🦾'; if(l.includes('truck')||l.includes('tipper'))return'🚛'; if(l.includes('compact'))return'🔨'; if(l.includes('tanker')||l.includes('water'))return'🚰'; if(l.includes('generator'))return'⚡'; if(l.includes('crane'))return'🏗️'; if(l.includes('bobcat'))return'🚜'; if(l.includes('roller'))return'🛞'; return'⚙️'; }
+function labInitials(name){ return name.split(' ').map(function(w){return w[0]||'';}).join('').substring(0,2).toUpperCase(); }
+function projKey(p){ return p.replace(/[\/\.#$\[\]]/g,'-'); }
+function getDPRKey(){ return curSup.id+'_'+projKey(curProj)+'_'+TODAY; }
+function isMunirSupervisor(){ return curSup&&(curSup.id==='sup5'||/munir|muneer/i.test(curSup.name||'')); }
+function escAttr(v){ return String(v||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;'); }
+function escHtml(v){ return String(v||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function validProjectName(project){
+  return !!project && projs.indexOf(project)>=0;
+}
+function projectOptions(selected){
+  selected=validProjectName(selected)?selected:'';
+  // Only actively "Running" projects are offered for new picks, but if this entry
+  // already points at a project that's since been Stopped/Finished, keep showing
+  // it selected rather than silently blanking out existing data.
+  var opts=activeProjs();
+  if(selected&&opts.indexOf(selected)<0) opts=opts.concat([selected]);
+  return '<option value="">Select project...</option>'+opts.map(function(p){
+    return '<option value="'+escAttr(p)+'"'+(selected===p?' selected':'')+'>'+escHtml(p)+'</option>';
+  }).join('');
+}
+function selectionProjectPicker(type,id,selected){
+  if(!isMunirSupervisor()) return '';
+  var fn=type==='mach'?'setSelectionMachProject':'setSelectionLabProject';
+  return '<div class="sel-proj-pick" onclick="event.stopPropagation()"><label>Project</label><select onchange="'+fn+'(\''+id+'\',this.value)">'+projectOptions(selected||'')+'</select></div>';
+}
+function projectPill(project){
+  if(!isMunirSupervisor()) return '';
+  var ok=validProjectName(project);
+  return '<div class="project-pill'+(ok?'':' missing')+'">'+(ok?'Project: '+escHtml(project):'Project not selected')+'</div>';
+}
+function fmtHrs(h){ return (Math.round((h||0)*10)/10)+'h'; }
+function calcTotal(start,finish,brk,ot){
+  if(!start||!finish||start==='-'||finish==='-') return 0;
+  var s=start.split(':'), f=finish.split(':');
+  var mins=(parseInt(f[0])*60+parseInt(f[1]))-(parseInt(s[0])*60+parseInt(s[1]))-(parseFloat(brk||0)*60);
+  return Math.max(0,Math.round((mins/60+parseFloat(ot||0))*10)/10);
+}
+
+document.getElementById('home-date').textContent = new Date(TODAY+'T12:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+
+// ── INIT ──
+// Photos live in their own Firestore collection (one small doc per person/machine),
+// not embedded in the supervisors/machines/labour list documents — see admin app
+// for why (avoids a shared 1MB document limit across everyone's photos).
+function _photoDocId(type,id){ return type+'_'+id; }
+function _loadPhotos(){
+  return db.collection('photos').get().then(function(snap){
+    var map={};
+    snap.forEach(function(d){ map[d.id]=d.data().photo; });
+    sups.forEach(function(s){ var p=map[_photoDocId('sup',s.id)]; if(p) s.photo=p; });
+    machs.forEach(function(m){ var p=map[_photoDocId('mach',m.id)]; if(p) m.photo=p; });
+    lab.forEach(function(l){ var p=map[_photoDocId('lab',l.id)]; if(p) l.photo=p; });
+  });
+}
+function init(){
+  document.getElementById('ov-msg').textContent='Loading data…';
+  Promise.all([
+    db.collection('config').doc('supervisors').get(),
+    db.collection('config').doc('machines').get(),
+    db.collection('config').doc('labour').get(),
+    db.collection('config').doc('projects').get(),
+    db.collection('config').doc('settings').get(),
+    db.collection('config').doc('projectStatus').get(),
+    db.collection('config').doc('materials').get()
+  ]).then(function(docs){
+    sups  = docs[0].exists ? docs[0].data().list : D_SUPS;
+    machs = docs[1].exists ? docs[1].data().list : D_MACH;
+    lab   = docs[2].exists ? docs[2].data().list : D_LAB;
+    projs = docs[3].exists ? docs[3].data().list : D_PROJ;
+    if(docs[4].exists && docs[4].data().pmPin) pmPin = String(docs[4].data().pmPin);
+    projStatus = docs[5].exists ? (docs[5].data().map||{}) : {};
+    customMats = docs[6].exists ? (docs[6].data().list||[]) : [];
+    return _loadPhotos().catch(function(e){ console.error('Photo load failed',e); });
+  }).then(function(){
+    renderHome();
+    loadTodayDPRs();
+    hideOverlay();
+  }).catch(function(e){
+    console.error(e);
+    sups=D_SUPS; machs=D_MACH; lab=D_LAB; projs=D_PROJ;
+    renderHome(); hideOverlay();
+    document.getElementById('ov-msg').textContent='Connection failed. Check internet.';
+    document.getElementById('overlay').classList.remove('hide');
+    document.getElementById('overlay').style.background='#0f1117';
+    setTimeout(function(){document.getElementById('overlay').classList.add('hide');},3000);
+  });
+}
+init();
+
+function loadTodayDPRs(){
+  db.collection('dprs').where('date','==',TODAY).onSnapshot(function(snap){
+    todayDPRs={};
+    snap.forEach(function(d){ var data=d.data(); todayDPRs[data.supId+'_'+projKey(data.project)]=data; });
+    renderHome();
+    renderHomeKPIs();
+  });
+}
+
+// ── HOME ──
+function renderHome(){
+  var html='';
+  sups.forEach(function(s){
+    if(s.blocked) return;
+    var doneKey=Object.keys(todayDPRs).find(function(k){return k.startsWith(s.id+'_');});
+    var done=!!doneKey;
+    var av=s.photo?'<img src="'+s.photo+'">':s.name.split(' ').map(function(w){return w[0]||'';}).join('').substring(0,2).toUpperCase();
+    html+="<div class=\"sup-card\" onclick=\"pickSup('"+s.id+"')\">"
+      +(done?'<div class="done-badge">✓ Done</div>':'')
+      +'<div class="sup-av">'+av+'</div>'
+      +'<div class="sup-nm">'+s.name+'</div>'
+      +'<div class="sup-rl">'+s.role+'</div>'
+      +'</div>';
+  });
+  document.getElementById('sup-grid').innerHTML=html||'<div class="empty">No supervisors found</div>';
+}
+
+// ── HOME KPI OVERVIEW (Staff Overview / Machine Overview — mirrors admin dashboard) ──
+function renderHomeKPIs(){
+  var el=document.getElementById('home-kpi-wrap');
+  if(!el) return;
+  var dprs=Object.values(todayDPRs);
+
+  var labMap={};
+  dprs.forEach(function(d){ Object.entries(d.labour||{}).forEach(function(e){ var id=e[0],l=e[1]; labMap[id]=Object.assign({},l,{id:id,supName:d.supName||'',project:d.project||''}); }); });
+  var labArr=Object.values(labMap);
+  var payrollTotal=lab.filter(function(x){return x.active!==false;}).length;
+  var dprStaff=labArr.length;
+  var missingStaff=Math.max(0,payrollTotal-dprStaff);
+  var presentStaff=labArr.filter(function(l){return l.status==='present';}).length;
+  var absent=labArr.filter(function(l){return l.status==='absent';}).length;
+  var leaveP=labArr.filter(function(l){return l.status==='leave';}).length;
+
+  var machMap={};
+  dprs.forEach(function(d){ Object.entries(d.machines||{}).forEach(function(e){ var id=e[0],m=e[1]; if(m.selected) machMap[id]=Object.assign({},m,{id:id,supName:d.supName||'',project:d.project||''}); }); });
+  var machArr=Object.values(machMap);
+  var getMType=function(id){ var m=machs.find(function(x){return x.id===id;}); return m?m.type:'TRC'; };
+  var regTotal=machs.length;
+  var dprMach=machArr.length;
+  var missingMach=Math.max(0,regTotal-dprMach);
+  var trcMach=machArr.filter(function(e){return getMType(e.id)==='TRC';}).length;
+  var rentalMach=machArr.filter(function(e){return getMType(e.id)==='Rental';}).length;
+  var breakdown=machArr.filter(function(e){return e.status==='breakdown';}).length;
+  var standby=machArr.filter(function(e){return e.status==='standby';}).length;
+  var working=machArr.filter(function(e){return e.status==='working';}).length;
+
+  var kpiCard=function(c){
+    return '<div class="kpi '+c.cls+'" onclick="showKpiDetail(\''+c.key+'\')">'
+      +'<div class="kpi-icon">'+(c.icon||'')+'</div>'
+      +'<div class="kpi-n">'+c.val+'</div>'
+      +'<div class="kpi-l">'+c.label+'</div>'
+      +'</div>';
+  };
+
+  var staffCards=[
+    {icon:'👥',label:'Total Staff',  val:payrollTotal,  key:'staff-payroll', cls:'kpi-slate'},
+    {icon:'📋',label:'In DPR Today', val:dprStaff,       key:'staff-all',     cls:'kpi-sky'},
+    {icon:'⚠️',label:'Not in DPR',   val:missingStaff,   key:'staff-missing', cls:missingStaff>0?'kpi-warn':'kpi-slate'},
+    {icon:'✅',label:'Present',       val:presentStaff,   key:'staff-present', cls:'kpi-green'},
+    {icon:'❌',label:'Absent',        val:absent,          key:'staff-absent',  cls:'kpi-red'},
+    {icon:'✈️',label:'Leave Pakistan',val:leaveP,          key:'staff-leave',   cls:'kpi-amber'}
+  ];
+  var machCards=[
+    {icon:'⚙️',label:'Total Machines',  val:regTotal,    key:'mach-registry', cls:'kpi-slate'},
+    {icon:'📋',label:'In DPR Today',    val:dprMach,     key:'mach-all',      cls:'kpi-sky'},
+    {icon:'⚠️',label:'Not in DPR',      val:missingMach, key:'mach-missing',  cls:missingMach>0?'kpi-warn':'kpi-slate'},
+    {icon:'🔵',label:'TRC Machines',    val:trcMach,     key:'mach-trc',      cls:'kpi-indigo'},
+    {icon:'🟣',label:'Rental Machines', val:rentalMach,  key:'mach-rental',   cls:'kpi-purple'},
+    {icon:'🔴',label:'Breakdown',       val:breakdown,   key:'mach-breakdown',cls:'kpi-red'},
+    {icon:'🟡',label:'Standby',         val:standby,     key:'mach-standby',  cls:'kpi-amber'},
+    {icon:'🟢',label:'Working',         val:working,     key:'mach-working',  cls:'kpi-green'}
+  ];
+
+  el.innerHTML=
+    '<div class="kpi-section"><div class="kpi-section-hd">👥 &nbsp;Staff Overview</div>'
+      +'<div class="kpi-grid">'+staffCards.map(kpiCard).join('')+'</div></div>'
+    +'<div class="kpi-section"><div class="kpi-section-hd">⚙ &nbsp;Machine Overview</div>'
+      +'<div class="kpi-grid">'+machCards.map(kpiCard).join('')+'</div></div>';
+}
+window.renderHomeKPIs=renderHomeKPIs;
+
+function _catBreakdown(catList,total,accent,label){
+  return '<div style="margin-bottom:14px">'
+    +'<div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#94a3b8;margin-bottom:8px">'+label+'</div>'
+    +'<div class="cat-grid">'+catList.map(function(e){return '<div class="cat-card"><div class="cat-card-nm">'+e[0]+'</div><div class="cat-card-n" style="color:'+accent+'">'+e[1]+'</div></div>';}).join('')
+    +'</div></div>';
+}
+
+function _todayMachMap(){
+  var machMap={};
+  Object.values(todayDPRs).forEach(function(d){ Object.entries(d.machines||{}).forEach(function(e){ var id=e[0],m=e[1]; if(m.selected) machMap[id]=Object.assign({},m,{id:id,supName:d.supName||'',project:d.project||''}); }); });
+  return machMap;
+}
+function showWorkingByCategory(cat){
+  var allMach=Object.values(_todayMachMap());
+  var filtered=allMach.filter(function(e){ return e.status==='working' && ((machs.find(function(x){return x.id===e.id;})||{}).category===cat); });
+  var html='<button class="mb" style="margin-bottom:12px" onclick="showKpiDetail(\'mach-working\')">← All categories</button>';
+  if(!filtered.length){ html+='<div class="md-empty">No working machines in '+cat+'</div>'; }
+  else {
+    html+='<table class="md-tbl"><thead><tr><th>#</th><th>Machine</th><th>Hrs</th><th>Supervisor</th></tr></thead><tbody>';
+    filtered.forEach(function(e,i){
+      var info=machs.find(function(x){return x.id===e.id;});
+      html+='<tr><td style="color:#94a3b8">'+(i+1)+'</td><td style="font-weight:700">'+(info?info.name:e.id)+'</td><td style="text-align:center">'+(e.hours||'—')+'</td><td style="color:#6b7280;font-size:11px">'+e.supName+'</td></tr>';
+    });
+    html+='</tbody></table>';
+  }
+  document.getElementById('kpi-modal-title').innerHTML='🟢 Working — '+cat+' <span>'+filtered.length+'</span>';
+  document.getElementById('kpi-modal-body').innerHTML=html;
+}
+window.showWorkingByCategory=showWorkingByCategory;
+
+function showKpiDetail(key){
+  var dprs=Object.values(todayDPRs);
+  var labMap={};
+  dprs.forEach(function(d){ Object.entries(d.labour||{}).forEach(function(e){ var id=e[0],l=e[1]; labMap[id]=Object.assign({},l,{id:id,supName:d.supName||'',project:d.project||''}); }); });
+  var machMap={};
+  dprs.forEach(function(d){ Object.entries(d.machines||{}).forEach(function(e){ var id=e[0],m=e[1]; if(m.selected) machMap[id]=Object.assign({},m,{id:id,supName:d.supName||'',project:d.project||''}); }); });
+  var allLab=Object.values(labMap);
+  var allMach=Object.values(machMap);
+  var getMType=function(id){ var m=machs.find(function(x){return x.id===id;}); return m?m.type:'TRC'; };
+
+  var META={
+    'staff-payroll': {title:'Total Staff — Payroll Register', accent:'#64748b', icon:'👥'},
+    'staff-all':     {title:'Staff In DPR Today',             accent:'#0ea5e9', icon:'📋'},
+    'staff-missing': {title:'Staff Not In DPR',               accent:'#f97316', icon:'⚠️'},
+    'staff-present': {title:'Present Staff',                   accent:'#16a34a', icon:'✅'},
+    'staff-absent':  {title:'Absent Staff',                    accent:'#dc2626', icon:'❌'},
+    'staff-leave':   {title:'Leave Pakistan',                  accent:'#f59e0b', icon:'✈️'},
+    'mach-registry': {title:'Total Machines — Registry',       accent:'#64748b', icon:'⚙️'},
+    'mach-all':      {title:'Machines In DPR Today',           accent:'#0ea5e9', icon:'📋'},
+    'mach-missing':  {title:'Machines Not In DPR',             accent:'#f97316', icon:'⚠️'},
+    'mach-trc':      {title:'TRC Machines',                    accent:'#6366f1', icon:'🔵'},
+    'mach-rental':   {title:'Rental Machines',                 accent:'#8b5cf6', icon:'🟣'},
+    'mach-breakdown':{title:'Breakdown',                       accent:'#dc2626', icon:'🔴'},
+    'mach-standby':  {title:'Standby',                         accent:'#f59e0b', icon:'🟡'},
+    'mach-working':  {title:'Working Machines',                accent:'#16a34a', icon:'🟢'}
+  };
+  var meta=META[key]||{title:key,accent:'#64748b',icon:'📋'};
+  var html='', cnt=0;
+
+  if(key==='staff-payroll'){
+    var activeLab=lab.filter(function(x){return x.active!==false;});
+    cnt=activeLab.length;
+    var cats={};
+    activeLab.forEach(function(l){ var c=l.category||'Unknown'; cats[c]=(cats[c]||0)+1; });
+    var catList=Object.entries(cats).sort(function(a,b){return b[1]-a[1];});
+    html=_catBreakdown(catList,cnt,meta.accent,'Payroll Register — All Active Staff');
+
+  } else if(key==='staff-all'){
+    cnt=allLab.length;
+    var cats2={};
+    allLab.forEach(function(l){ var info=lab.find(function(x){return x.id===l.id;}); var c=info?info.category:'Unknown'; cats2[c]=(cats2[c]||0)+1; });
+    var catList2=Object.entries(cats2).sort(function(a,b){return b[1]-a[1];});
+    html=_catBreakdown(catList2,cnt,meta.accent,'Staff Marked in DPR Today — By Category');
+
+  } else if(key==='staff-missing'){
+    var missing=lab.filter(function(x){return x.active!==false && !labMap[x.id];});
+    cnt=missing.length;
+    if(!cnt){ html='<div class="md-empty">✅ All registered staff have been accounted for in today\'s DPRs</div>'; }
+    else {
+      html='<table class="md-tbl"><thead><tr><th>#</th><th>Name</th><th>Designation</th></tr></thead><tbody>';
+      missing.sort(function(a,b){return a.name.localeCompare(b.name);}).forEach(function(x,i){
+        html+='<tr><td style="color:#94a3b8">'+(i+1)+'</td><td style="font-weight:700">'+x.name+'</td><td style="color:#6b7280">'+(x.designation||'')+'</td></tr>';
+      });
+      html+='</tbody></table>';
+    }
+
+  } else if(key==='staff-present'||key==='staff-absent'||key==='staff-leave'){
+    var statusKey=key==='staff-present'?'present':key==='staff-absent'?'absent':'leave';
+    var filtered=allLab.filter(function(l){return l.status===statusKey;}).sort(function(a,b){
+      var ia=lab.find(function(x){return x.id===a.id;}); var ib=lab.find(function(x){return x.id===b.id;});
+      return (ia?ia.name:'').localeCompare(ib?ib.name:'');
+    });
+    cnt=filtered.length;
+    if(!cnt){ html='<div class="md-empty">No staff with this status today</div>'; }
+    else {
+      html='<table class="md-tbl"><thead><tr><th>#</th><th>Name</th><th>Hrs</th><th>Supervisor</th></tr></thead><tbody>';
+      filtered.forEach(function(l,i){
+        var info=lab.find(function(x){return x.id===l.id;});
+        html+='<tr><td style="color:#94a3b8">'+(i+1)+'</td><td style="font-weight:700">'+(info?info.name:l.id)+'</td><td style="text-align:center">'+(l.hours||'—')+'</td><td style="color:#6b7280;font-size:11px">'+l.supName+'</td></tr>';
+      });
+      html+='</tbody></table>';
+    }
+
+  } else if(key==='mach-registry'){
+    cnt=machs.length;
+    html='<table class="md-tbl"><thead><tr><th>#</th><th>Machine</th><th>Plate</th><th>Type</th><th>Status</th></tr></thead><tbody>';
+    machs.forEach(function(m,i){
+      var tp=m.type||'TRC';
+      html+='<tr><td style="color:#94a3b8">'+(i+1)+'</td><td style="font-weight:700">'+m.name+'</td><td style="color:#6b7280;font-size:11px">'+(m.plate||'')+'</td><td><span class="md-badge '+tp.toLowerCase()+'">'+tp+'</span></td><td><span class="md-badge '+(m.status||'available')+'">'+(m.status||'available')+'</span></td></tr>';
+    });
+    html+='</tbody></table>';
+
+  } else if(key==='mach-missing'){
+    var missingM=machs.filter(function(m){return !machMap[m.id];});
+    cnt=missingM.length;
+    if(!cnt){ html='<div class="md-empty">✅ All registered machines have been accounted for in today\'s DPRs</div>'; }
+    else {
+      html='<table class="md-tbl"><thead><tr><th>#</th><th>Machine</th><th>Plate</th><th>Type</th></tr></thead><tbody>';
+      missingM.forEach(function(m,i){
+        var tp=m.type||'TRC';
+        html+='<tr><td style="color:#94a3b8">'+(i+1)+'</td><td style="font-weight:700">'+m.name+'</td><td style="color:#6b7280;font-size:11px">'+(m.plate||'')+'</td><td><span class="md-badge '+tp.toLowerCase()+'">'+tp+'</span></td></tr>';
+      });
+      html+='</tbody></table>';
+    }
+
+  } else if(key==='mach-working'){
+    var working=allMach.filter(function(e){return e.status==='working';});
+    cnt=working.length;
+    var cats={};
+    MACH_CATEGORIES.forEach(function(c){cats[c]=0;});
+    working.forEach(function(e){ var c=(machs.find(function(x){return x.id===e.id;})||{}).category||'Uncategorized'; cats[c]=(cats[c]||0)+1; });
+    html='<div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#94a3b8;margin-bottom:8px">Working Machines — By Category (tap to filter)</div>'
+      +'<div class="cat-grid">'+Object.entries(cats).map(function(e){
+        var cat=e[0],n=e[1];
+        return '<div class="cat-card" style="cursor:pointer" onclick="showWorkingByCategory(\''+cat.replace(/'/g,"\\'")+'\')"><div class="cat-card-nm">'+cat+'</div><div class="cat-card-n" style="color:'+meta.accent+'">'+n+'</div></div>';
+      }).join('')+'</div>';
+
+  } else {
+    var filteredM=allMach;
+    if(key==='mach-trc')            filteredM=allMach.filter(function(e){return getMType(e.id)==='TRC';});
+    else if(key==='mach-rental')    filteredM=allMach.filter(function(e){return getMType(e.id)==='Rental';});
+    else if(key==='mach-breakdown') filteredM=allMach.filter(function(e){return e.status==='breakdown';});
+    else if(key==='mach-standby')   filteredM=allMach.filter(function(e){return e.status==='standby';});
+    cnt=filteredM.length;
+    if(!cnt){ html='<div class="md-empty">No machines for this category today</div>'; }
+    else {
+      html='<table class="md-tbl"><thead><tr><th>#</th><th>Machine</th><th>Status</th><th>Hrs</th><th>Supervisor</th></tr></thead><tbody>';
+      filteredM.forEach(function(e,i){
+        var info=machs.find(function(x){return x.id===e.id;});
+        var st=e.status||'—';
+        html+='<tr><td style="color:#94a3b8">'+(i+1)+'</td><td style="font-weight:700">'+(info?info.name:e.id)+'</td><td><span class="md-badge '+st+'">'+st+'</span></td><td style="text-align:center">'+(e.hours||'—')+'</td><td style="color:#6b7280;font-size:11px">'+e.supName+'</td></tr>';
+      });
+      html+='</tbody></table>';
+    }
+  }
+
+  document.getElementById('kpi-modal-accent').style.background=meta.accent;
+  document.getElementById('kpi-modal-title').innerHTML=meta.icon+' '+meta.title+' <span>'+cnt+'</span>';
+  document.getElementById('kpi-modal-body').innerHTML=html;
+  document.getElementById('kpi-modal').style.display='block';
+}
+window.showKpiDetail=showKpiDetail;
+
+// ── PIN ──
+function pickSup(id){
+  curSup=sups.find(function(s){return s.id===id;});
+  if(!curSup) return;
+  pinBuf=''; updDots(0); document.getElementById('pin-err').textContent='';
+  var av=document.getElementById('pin-av');
+  av.innerHTML=curSup.photo?'<img src="'+curSup.photo+'">':labInitials(curSup.name);
+  document.getElementById('pin-nm').textContent=curSup.name;
+  goTo('s-pin');
+}
+function pinKey(k){ if(pinBuf.length>=4)return; pinBuf+=k; updDots(pinBuf.length); if(pinBuf.length===4) setTimeout(chkPin,120); }
+function pinDel(){ if(pinBuf.length) pinBuf=pinBuf.slice(0,-1); updDots(pinBuf.length); }
+function updDots(n){ for(var i=0;i<4;i++) document.getElementById('d'+i).classList.toggle('on',i<n); }
+function chkPin(){
+  if(pinBuf===String(curSup.pin)){
+    document.getElementById('pin-err').textContent='';
+    if(isMunirSupervisor()) startMunirMultiProjectDPR(); else goToProject();
+  }
+  else{ document.getElementById('pin-err').textContent='Wrong PIN, try again.'; pinBuf=''; updDots(0); }
+}
+
+// ── PROJECT ──
+function startMunirMultiProjectDPR(){
+  curProj='Multiple Projects';
+  curProjects=[];
+  selMach={}; selLab={}; labSt={};
+  goTo('s-select');
+  subscribeInUse();
+  loadYesterdayAndSelect();
+}
+function goToProject(){
+  document.getElementById('proj-supnm').textContent=curSup.name;
+  document.getElementById('multi-proj-bar').style.display='none';
+  document.getElementById('multi-proj-info').textContent='0 projects selected';
+  curProjects=[];
+  var lastProj=localStorage.getItem('lastProj_'+curSup.id)||'';
+  var sorted=activeProjs().sort(function(a,b){ return (b===lastProj?1:0)-(a===lastProj?1:0); });
+  document.getElementById('proj-grid').innerHTML=sorted.map(function(p){
+    var safe=p.replace(/'/g,"\\'");
+    return '<div class="proj-card'+(p===lastProj?' recent':'')+'" data-proj="'+p.replace(/"/g,'&quot;')+'" onclick="pickProj(\''+safe+'\')">'
+      +'<div class="proj-nm">'+p+'</div></div>';
+  }).join('');
+  goTo('s-project');
+}
+function toggleProjChoice(p){
+  var idx=curProjects.indexOf(p);
+  if(idx>=0) curProjects.splice(idx,1); else curProjects.push(p);
+  document.querySelectorAll('.proj-card').forEach(function(card){
+    card.classList.toggle('multi-sel',curProjects.indexOf(card.getAttribute('data-proj'))>=0);
+  });
+  document.getElementById('multi-proj-info').textContent=curProjects.length+' project'+(curProjects.length===1?'':'s')+' selected';
+}
+function confirmMultiProj(){
+  startMunirMultiProjectDPR();
+}
+function pickProj(p){
+  curProj=p;
+  curProjects=p.split(' + ');
+  localStorage.setItem('lastProj_'+curSup.id,p);
+  selMach={}; selLab={}; labSt={};
+  goTo('s-select');
+  subscribeInUse();
+  loadYesterdayAndSelect();
+}
+function backToProject(){ unsubscribeInUse(); if(isMunirSupervisor()) goHome(); else goTo('s-project'); }
+window.backToProject=backToProject; window.toggleProjChoice=toggleProjChoice; window.confirmMultiProj=confirmMultiProj;
+
+// ── LIVE RESOURCE HOLDS (real-time taken/free across all supervisors, today only) ──
+function subscribeInUse(){
+  unsubscribeInUse();
+  inUseUnsub=db.collection('inUse').where('date','==',TODAY).onSnapshot(function(snap){
+    inUseMap={};
+    snap.forEach(function(d){ var data=d.data(); if(data.current) inUseMap[data.type+'_'+data.refId]=data.current; });
+    renderSelMach(); renderSelLab();
+    if(document.getElementById('s-time').classList.contains('active')) buildTimeEntry();
+  });
+}
+function unsubscribeInUse(){ if(inUseUnsub){ inUseUnsub(); inUseUnsub=null; } inUseMap={}; }
+// Resolve who currently holds a resource: prefer the live in-progress hold (inUse doc),
+// but also fall back to today's already-submitted DPRs — a submitted DPR is a firm hold
+// even if the ephemeral inUse doc was cleared, missed, or never written (e.g. stale session).
+function heldByOther(type,id){
+  var held=inUseMap[type+'_'+id];
+  if(held&&held.supId!==curSup.id) return held;
+  for(var key in todayDPRs){
+    var d=todayDPRs[key];
+    if(!d||d.supId===curSup.id) continue;
+    if(type==='mach'){
+      if(d.machines&&d.machines[id]&&d.machines[id].selected) return {supId:d.supId,supName:d.supName,project:d.project};
+    } else {
+      if(d.labour&&d.labour[id]&&d.labour[id].status&&d.labour[id].status!=='absent') return {supId:d.supId,supName:d.supName,project:d.project};
+    }
+  }
+  return null;
+}
+function setInUse(type,id,active){
+  var key=type+'_'+id;
+  if(active){
+    var rec={supId:curSup.id,supName:curSup.name,project:curProj,since:new Date().toTimeString().slice(0,5)};
+    inUseMap[key]=rec;
+    db.collection('inUse').doc(TODAY+'_'+key).set({date:TODAY,type:type,refId:id,current:rec});
+  } else {
+    delete inUseMap[key];
+    db.collection('inUse').doc(TODAY+'_'+key).set({date:TODAY,type:type,refId:id,current:null});
+  }
+}
+function toggleRelease(type,id){
+  var store=type==='mach'?selMach:selLab;
+  var rec=store[id];
+  if(!rec||!rec.selected) return;
+  var held=inUseMap[type+'_'+id];
+  if(rec.released){
+    if(held&&held.supId!==curSup.id){ alert('Already picked up by '+held.supName+'. Cannot reclaim.'); return; }
+    rec.released=false;
+    setInUse(type,id,true);
+  } else {
+    if(!confirm('Release this for other supervisors? It stays in your sheet with the hours you\'ve recorded so far, but becomes free for someone else to pick today.')) return;
+    rec.released=true;
+    setInUse(type,id,false);
+  }
+  buildTimeEntry();
+}
+window.toggleRelease=toggleRelease;
+
+// ── YESTERDAY ──
+function getYesterday(){ return shiftDateStr(TODAY,-1); }
+function loadYesterdayAndSelect(){
+  var yday=getYesterday();
+  db.collection('dprs').where('supId','==',curSup.id).where('date','==',yday).get().then(function(snap){
+    yesterdayDPR=null;
+    snap.forEach(function(d){ yesterdayDPR=d.data(); });
+    renderSelectScreen();
+    loadExistingDPR();
+  }).catch(function(){ yesterdayDPR=null; renderSelectScreen(); loadExistingDPR(); });
+}
+
+function renderSelectScreen(){
+  document.getElementById('sel-nm').textContent=curSup.name;
+  document.getElementById('sel-proj').textContent=isMunirSupervisor()?'Select staff/machines, then choose project on each card':curProj;
+  var banner=document.getElementById('yday-banner');
+  if(yesterdayDPR){
+    var yday=getYesterday();
+    document.getElementById('yday-date').textContent=new Date(yday+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
+    var machNames=[], labNames=[];
+    if(yesterdayDPR.machines) Object.keys(yesterdayDPR.machines).forEach(function(id){ if(yesterdayDPR.machines[id].selected){ var m=machs.find(function(x){return x.id===id;}); if(m) machNames.push(m.name); }});
+    if(yesterdayDPR.labour) Object.keys(yesterdayDPR.labour).forEach(function(id){ if(yesterdayDPR.labour[id].status&&yesterdayDPR.labour[id].status!=='absent'){ var p=lab.find(function(x){return x.id===id;}); if(p) labNames.push(p.name); }});
+    var total=machNames.length+labNames.length;
+    document.getElementById('yday-names').textContent=total ? (machNames.length+' machines, '+labNames.length+' staff from yesterday') : 'No previous selection found';
+    banner.style.display=total?'block':'none';
+  } else {
+    banner.style.display='none';
+  }
+  renderSelMach();
+  renderSelLab();
+}
+
+function applyYesterday(){
+  if(!yesterdayDPR) return;
+  var sh=SHIFTS.fd, addedMach=0, addedLab=0, skipped=0;
+  if(yesterdayDPR.machines) Object.keys(yesterdayDPR.machines).forEach(function(id){
+    if(yesterdayDPR.machines[id].selected){
+      var m=machs.find(function(x){return x.id===id;});
+      var takenByOther=!!heldByOther('mach',id);
+      if(m&&m.active!==false&&m.status==='available'&&!takenByOther){
+        selMach[id]={selected:true,released:false,shift:'fd',status:'working',start:sh.start,finish:sh.finish,brk:sh.brk,hours:sh.hours,ot:0,fuel:'',project:(yesterdayDPR.machines[id].project||'')};
+        setInUse('mach',id,true);
+        addedMach++;
+      } else if(takenByOther) skipped++;
+    }
+  });
+  if(yesterdayDPR.labour) Object.keys(yesterdayDPR.labour).forEach(function(id){
+    if(yesterdayDPR.labour[id].status&&yesterdayDPR.labour[id].status!=='absent'){
+      var p=lab.find(function(x){return x.id===id;});
+      var takenByOther=!!heldByOther('lab',id);
+      if(p&&p.active&&!takenByOther){
+        selLab[id]={selected:true,released:false};
+        labSt[id]={status:'present',shift:'fd',start:sh.start,finish:sh.finish,brk:sh.brk,hours:sh.hours,ot:0,project:(yesterdayDPR.labour[id].project||'')};
+        setInUse('lab',id,true);
+        addedLab++;
+      } else skipped++;
+    }
+  });
+  renderSelMach(); renderSelLab();
+  alert('Selected '+addedMach+' machines and '+addedLab+' staff from yesterday. Full day is filled by default; change only exceptions.');
+  if(skipped) alert(skipped+' item(s) are already with another supervisor today and were not selected.');
+}
+window.applyYesterday=applyYesterday;
+
+// ── SELECTION SCREEN ──
+function machineType(m){
+  return String(m.type||m.owner||m.category||'TRC');
+}
+function machineTypeClass(m){
+  return machineType(m).toLowerCase().indexOf('rent')>=0?' rental':'';
+}
+function machineMeta(m){
+  var plate=m.plate||'No Plate';
+  var type=machineType(m);
+  return '<div class="machine-meta"><span class="plate-chip">'+plate+'</span><span class="type-chip'+machineTypeClass(m)+'">'+type+'</span></div>';
+}
+function renderSelMach(){
+  var q=(document.getElementById('mach-srch')?document.getElementById('mach-srch').value:'').toLowerCase();
+  var list=machs.filter(function(m){
+    if(m.active===false) return false;
+    var txt=[m.name||'',m.plate||'',machineType(m)].join(' ').toLowerCase();
+    return !q||txt.indexOf(q)>=0;
+  });
+  list.sort(function(a,b){
+    var aTaken=(heldByOther('mach',a.id)&&!(selMach[a.id]&&selMach[a.id].selected))?1:0;
+    var bTaken=(heldByOther('mach',b.id)&&!(selMach[b.id]&&selMach[b.id].selected))?1:0;
+    return aTaken-bTaken||(a.name||'').localeCompare(b.name||'');
+  });
+  var html='';
+  list.forEach(function(m){
+    var isSel=!!(selMach[m.id]&&selMach[m.id].selected);
+    var held=heldByOther('mach',m.id);
+    var takenBy=(held&&!isSel)?held:null;
+    var isBD=m.status==='breakdown';
+    var photo=m.photo?'<img src="'+m.photo+'">':machIcon(m.name);
+    var rowCls='ent-row'+(isSel?' sel':takenBy?' taken':isBD?' breakdown':'');
+    var badge=isSel?'<span class="ent-badge b-grn">Selected</span>':takenBy?'<span class="ent-badge b-red">'+takenBy.supName+'</span>':isBD?'<span class="ent-badge b-yel">Breakdown</span>':'<span class="ent-badge b-gry">Free</span>';
+    var chk='<div class="chk-circle'+(isSel?' on':'')+'"></div>';
+    html+='<div class="'+rowCls+'" onclick="togSelMach(\''+m.id+'\')" id="mr-'+m.id+'">'
+      +'<div class="ent-photo">'+photo+'</div>'
+      +'<div class="ent-info"><div class="ent-nm">'+m.name+'</div>'+machineMeta(m)+(isSel?selectionProjectPicker('mach',m.id,selMach[m.id].project):'')+'</div>'
+      +badge+chk+'</div>';
+  });
+  if(!html) html='<div class="empty">No machines found</div>';
+  document.getElementById('mach-sel-list').innerHTML=html;
+  updSelCounts();
+}
+
+function renderSelLab(){
+  var q=(document.getElementById('lab-srch')?document.getElementById('lab-srch').value:'').toLowerCase();
+  var people=lab.filter(function(p){return p.active&&(!q||p.name.toLowerCase().includes(q)||p.designation.toLowerCase().includes(q));});
+  people.sort(function(a,b){
+    var aTaken=(heldByOther('lab',a.id)&&!(selLab[a.id]&&selLab[a.id].selected))?1:0;
+    var bTaken=(heldByOther('lab',b.id)&&!(selLab[b.id]&&selLab[b.id].selected))?1:0;
+    return aTaken-bTaken||a.name.localeCompare(b.name);
+  });
+  var html='';
+  people.forEach(function(p){
+    var isSel=!!(selLab[p.id]&&selLab[p.id].selected);
+    var held=heldByOther('lab',p.id);
+    var takenBy=(held&&!isSel)?held:null;
+    var photo=p.photo?'<img src="'+p.photo+'">':labInitials(p.name);
+    var rowCls='ent-row'+(isSel?' sel':takenBy?' taken':'');
+    var badge=isSel?'<span class="ent-badge b-grn">Selected</span>':takenBy?'<span class="ent-badge b-red">'+takenBy.supName+'</span>':'';
+    var chk='<div class="chk-circle'+(isSel?' on':'')+'"></div>';
+    html+='<div class="'+rowCls+'" onclick="togSelLab(\''+p.id+'\')">'
+      +'<div class="ent-photo round">'+photo+'</div>'
+      +'<div class="ent-info"><div class="ent-nm">'+p.name+'</div><div class="ent-sub">'+p.designation+' · '+p.category+'</div>'+(isSel?selectionProjectPicker('lab',p.id,(labSt[p.id]||{}).project):'')+'</div>'
+      +badge+chk+'</div>';
+  });
+  document.getElementById('lab-sel-list').innerHTML=html||'<div class="empty">No results</div>';
+  updSelCounts();
+}
+
+function togSelMach(id){
+  var m=machs.find(function(x){return x.id===id;});
+  if(!m||m.status==='breakdown') return;
+  var held=heldByOther('mach',id);
+  if(held){ alert('This machine is currently with '+held.supName+' ('+held.project+').'); return; }
+  if(!selMach[id]) selMach[id]={selected:false};
+  selMach[id].selected=!selMach[id].selected;
+  if(selMach[id].selected&&!selMach[id].project) selMach[id].project=isMunirSupervisor()?'':curProj;
+  setInUse('mach',id,selMach[id].selected);
+  renderSelMach();
+}
+function togSelLab(id){
+  var held=heldByOther('lab',id);
+  if(held){ alert('This person is currently with '+held.supName+' ('+held.project+').'); return; }
+  if(!selLab[id]) selLab[id]={selected:false};
+  selLab[id].selected=!selLab[id].selected;
+  if(selLab[id].selected&&!labSt[id]) labSt[id]={project:isMunirSupervisor()?'':curProj};
+  if(selLab[id].selected&&labSt[id]&&!labSt[id].project) labSt[id].project=isMunirSupervisor()?'':curProj;
+  setInUse('lab',id,selLab[id].selected);
+  renderSelLab();
+}
+function setSelectionMachProject(id,project){
+  if(!selMach[id]) selMach[id]={selected:true};
+  selMach[id].selected=true;
+  selMach[id].project=project;
+  setInUse('mach',id,true);
+  renderSelMach();
+}
+function setSelectionLabProject(id,project){
+  if(!selLab[id]) selLab[id]={selected:true};
+  selLab[id].selected=true;
+  if(!labSt[id]) labSt[id]={};
+  labSt[id].project=project;
+  setInUse('lab',id,true);
+  renderSelLab();
+}
+function missingMunirProjectNames(){
+  if(!isMunirSupervisor()) return [];
+  var missing=[];
+  Object.keys(selMach).forEach(function(id){ if(selMach[id]&&selMach[id].selected&&!validProjectName(selMach[id].project)){ var m=machs.find(function(x){return x.id===id;}); missing.push(m?m.name:id); } });
+  Object.keys(selLab).forEach(function(id){ if(selLab[id]&&selLab[id].selected&&(!labSt[id]||!validProjectName(labSt[id].project))){ var p=lab.find(function(x){return x.id===id;}); missing.push(p?p.name:id); } });
+  return missing;
+}
+window.togSelMach=togSelMach; window.togSelLab=togSelLab; window.setSelectionMachProject=setSelectionMachProject; window.setSelectionLabProject=setSelectionLabProject;
+
+function updSelCounts(){
+  var mc=Object.values(selMach).filter(function(x){return x.selected;}).length;
+  var lc=Object.values(selLab).filter(function(x){return x.selected;}).length;
+  document.getElementById('mach-sel-cnt').textContent=mc+' selected';
+  document.getElementById('lab-sel-cnt').textContent=lc+' selected';
+  var btn=document.getElementById('next-btn');
+  var missing=missingMunirProjectNames();
+  btn.disabled=(mc+lc===0)||missing.length>0;
+  btn.textContent=missing.length?'Select project for '+missing.length+' item(s)':'Next — Fill Time Sheet → ('+mc+' machines, '+lc+' staff)';
+}
+
+function goToTimeEntry(){
+  var missing=missingMunirProjectNames();
+  if(missing.length){ alert('Please select project for: '+missing.slice(0,6).join(', ')+(missing.length>6?' and '+(missing.length-6)+' more':'')+'.'); return; }
+  goTo('s-time');
+  buildTimeEntry();
+}
+
+// ── LOAD EXISTING DPR ──
+function resetTimeEntryUI(){
+  document.getElementById('locked-box').style.display='none';
+  document.getElementById('sub-btn').disabled=false;
+  document.getElementById('sub-btn').textContent='Submit & Lock DPR →';
+  document.getElementById('remarks').value='';
+  materialsAnswer='';
+  buildMatRows([]);
+  updateMaterialsUI();
+}
+function loadExistingDPR(){
+  resetTimeEntryUI();
+  selMach={};
+  selLab={};
+  labSt={};
+  renderSelMach();
+  renderSelLab();
+}
+
+// ── TIME ENTRY SCREEN ──
+function buildTimeEntry(){
+  var selMachList=machs.filter(function(m){return selMach[m.id]&&selMach[m.id].selected;});
+  var selLabList=lab.filter(function(p){return selLab[p.id]&&selLab[p.id].selected;});
+  document.getElementById('time-sub').textContent=(isMunirSupervisor()?'Selected projects only':curProj)+' · '+selMachList.length+' machines · '+selLabList.length+' staff';
+
+  // machines
+  var mhtml='';
+  selMachList.forEach(function(m){
+    var sm=selMach[m.id]||{};
+    var shift=sm.shift||'';
+    var start=sm.start||''; var finish=sm.finish||''; var brk=sm.brk!==undefined?sm.brk:3;
+    var ot=sm.ot||0; var fuel=sm.fuel||'';
+    var total=calcTotal(start,finish,brk,ot);
+    var photo=m.photo?'<img src="'+m.photo+'">':machIcon(m.name);
+    var held=inUseMap['mach_'+m.id];
+    var pickedUpByOther=sm.released&&held&&held.supId!==curSup.id;
+    mhtml+='<div class="ts-card" id="tsc-m-'+m.id+'">'
+      +'<div class="ts-card-hdr">'
+        +'<div class="ts-card-icon">'+photo+'</div>'
+        +'<div style="flex:1;min-width:0"><div class="ts-card-nm">'+m.name+'</div>'+machineMeta(m)
+          +(pickedUpByOther?'<div class="picked-note">Picked up by '+held.supName+' ('+held.project+')</div>':'')
+        +'</div>'
+        +'<button class="rel-btn'+(sm.released?' released':'')+'" onclick="toggleRelease(\'mach\',\''+m.id+'\')"'+(pickedUpByOther?' disabled':'')+'>'+(sm.released?'↩ Reclaim':'🔓 Release')+'</button>'
+      +'</div>'
+      +'<div class="ts-card-body">'
+        +projectPill(sm.project)
+        +'<div class="shift-btns">'
+          +'<div class="sh-btn'+(shift==='fd'?' sh-fd':'')+'" onclick="applyMachShift(\''+m.id+'\',\'fd\')">Full Day</div>'
+          +'<div class="sh-btn'+(shift==='standby'?' sh-sb':'')+'" onclick="applyMachShift(\''+m.id+'\',\'standby\')">Standby</div>'
+          +'<div class="sh-btn'+(shift==='offhire'?' sh-sb':'')+'" onclick="applyMachShift(\''+m.id+'\',\'offhire\')">Off-hire</div>'
+          +'<div class="sh-btn'+(shift==='breakdown'?' sh-bd':'')+'" onclick="applyMachShift(\''+m.id+'\',\'breakdown\')">Breakdown</div>'
+          +'<div class="sh-btn'+(shift==='ot'?' sh-ot':'')+'" onclick="applyMachShift(\''+m.id+'\',\'ot\')">OT</div>'
+        +'</div>'
+        +(shift==='standby'?'<div class="mach-status-note note-sb">⏸ On standby — idle at site</div>':shift==='offhire'?'<div class="mach-status-note note-sb">🚫 Off-hire — not in use, returned/unavailable</div>':shift==='breakdown'?'<div class="mach-status-note note-bd">🔧 Breakdown — adjust hours below to actual downtime</div>':'')
+        +'<div class="tf-row">'
+          +'<div class="tf"><label>Start</label>'
+            +'<select onchange="setMachField(\''+m.id+'\',\'start\',this.value);updateMachTotal(\''+m.id+'\')">'
+            +[''].concat(MACH_TIME_OPTS).map(function(v){return'<option value="'+v+'"'+(start===v?' selected':'')+'>'+((v||'—'))+'</option>';}).join('')
+            +'<option value="custom"'+(start&&!MACH_TIME_OPTS.includes(start)?' selected':'')+'>Custom…</option>'
+            +'</select></div>'
+          +'<div class="tf"><label>Finish</label>'
+            +'<select onchange="setMachField(\''+m.id+'\',\'finish\',this.value);updateMachTotal(\''+m.id+'\')">'
+            +[''].concat(MACH_TIME_OPTS).map(function(v){return'<option value="'+v+'"'+(finish===v?' selected':'')+'>'+((v||'—'))+'</option>';}).join('')
+            +'<option value="custom"'+(finish&&!MACH_TIME_OPTS.includes(finish)?' selected':'')+'>Custom…</option>'
+            +'</select></div>'
+          +'<div class="tf"><label>Break (h)</label>'
+            +'<select onchange="setMachField(\''+m.id+'\',\'brk\',this.value);updateMachTotal(\''+m.id+'\')">'
+            +MACH_BREAK_OPTS.map(function(v){return'<option value="'+v+'"'+(brk==v?' selected':'')+'>'+v+'h</option>';}).join('')
+            +'</select></div>'
+        +'</div>'
+        +'<div class="ot-total-row">'
+          +'<label>Overtime (h)</label>'
+          +'<input class="ot-inp" type="number" min="0" max="12" step="0.5" value="'+ot+'" onchange="setMachField(\''+m.id+'\',\'ot\',this.value);updateMachTotal(\''+m.id+'\')">'
+          +'<div class="total-chip" id="tot-m-'+m.id+'">'+(total?total+'h':'—')+'</div>'
+        +'</div>'
+        +'<div class="fuel-bar">'
+          +'<label>⛽ Fuel</label>'
+          +'<input type="number" min="0" step="0.1" placeholder="0" value="'+fuel+'" onchange="setMachField(\''+m.id+'\',\'fuel\',this.value)">'
+          +'<span>gal</span>'
+        +'</div>'
+      +'</div></div>';
+  });
+  document.getElementById('ts-mach-list').innerHTML=mhtml||'<div class="empty">No machines selected</div>';
+  document.getElementById('ts-mach-section').style.display=selMachList.length?'block':'none';
+
+  // staff
+  var lhtml='';
+  selLabList.forEach(function(p){
+    var st=labSt[p.id]||{};
+    var status=st.status||'';
+    var shift=st.shift||'';
+    var start=st.start||''; var finish=st.finish||''; var brk=st.brk!==undefined?st.brk:3;
+    if(start==='custom') start=''; if(finish==='custom') finish=''; // heal any stale literal "custom" saved before the picker was fixed
+    var ot=st.ot||0;
+    var total=calcTotal(start,finish,brk,ot);
+    var photo=p.photo?'<img src="'+p.photo+'">':labInitials(p.name);
+    var showTimeFields=status==='present';
+    var labSel=selLab[p.id]||{};
+    var held=inUseMap['lab_'+p.id];
+    var pickedUpByOther=labSel.released&&held&&held.supId!==curSup.id;
+    lhtml+='<div class="ts-card" id="tsc-l-'+p.id+'">'
+      +'<div class="ts-card-hdr">'
+        +'<div class="ts-card-icon round">'+photo+'</div>'
+        +'<div style="flex:1;min-width:0"><div class="ts-card-nm">'+p.name+'</div><div class="ts-card-pl">'+p.designation+' · '+p.category+'</div>'
+          +(pickedUpByOther?'<div class="picked-note">Picked up by '+held.supName+' ('+held.project+')</div>':'')
+        +'</div>'
+        +'<button class="rel-btn'+(labSel.released?' released':'')+'" onclick="toggleRelease(\'lab\',\''+p.id+'\')"'+(pickedUpByOther?' disabled':'')+'>'+(labSel.released?'↩ Reclaim':'🔓 Release')+'</button>'
+      +'</div>'
+      +'<div class="ts-card-body">'
+        +projectPill(st.project)
+        +'<div class="stat-btns">'
+          +'<div class="stat-btn'+(status==='present'?' s-p':'')+'" onclick="setLabStatus(\''+p.id+'\',\'present\')">P</div>'
+          +'<div class="stat-btn'+(status==='absent'?' s-a':'')+'" onclick="setLabStatus(\''+p.id+'\',\'absent\')">A</div>'
+          +'<div class="stat-btn'+(status==='sick'?' s-s':'')+'" onclick="setLabStatus(\''+p.id+'\',\'sick\')">Sick</div>'
+          +'<div class="stat-btn'+(status==='leave'?' s-l':'')+'" onclick="setLabStatus(\''+p.id+'\',\'leave\')">LPK</div>'
+        +'</div>'
+        +(showTimeFields?
+          '<div class="shift-btns">'
+            +'<div class="sh-btn'+(shift==='fd'?' sh-fd':'')+'" onclick="applyLabShift(\''+p.id+'\',\'fd\')">Full Day</div>'
+            +'<div class="sh-btn'+(shift==='am'?' sh-am':'')+'" onclick="applyLabShift(\''+p.id+'\',\'am\')">AM</div>'
+            +'<div class="sh-btn'+(shift==='pm'?' sh-pm':'')+'" onclick="applyLabShift(\''+p.id+'\',\'pm\')">PM</div>'
+            +'<div class="sh-btn'+(shift==='ot'?' sh-ot':'')+'" onclick="applyLabShift(\''+p.id+'\',\'ot\')">OT</div>'
+          +'</div>'
+          +'<div class="tf-row">'
+            +'<div class="tf"><label>Start</label>'
+              +'<select onchange="handleLabTimeChange(\''+p.id+'\',\'start\',this)">'
+              +[''].concat(START_OPTS).map(function(v){return'<option value="'+v+'"'+(start===v?' selected':'')+'>'+((v||'—'))+'</option>';}).join('')
+              +'<option value="custom"'+(start&&!START_OPTS.includes(start)?' selected':'')+'>Custom…</option>'
+              +'</select></div>'
+            +'<div class="tf"><label>Finish</label>'
+              +'<select onchange="handleLabTimeChange(\''+p.id+'\',\'finish\',this)">'
+              +[''].concat(FINISH_OPTS).map(function(v){return'<option value="'+v+'"'+(finish===v?' selected':'')+'>'+((v||'—'))+'</option>';}).join('')
+              +'<option value="custom"'+(finish&&!FINISH_OPTS.includes(finish)?' selected':'')+'>Custom…</option>'
+              +'</select></div>'
+            +'<div class="tf"><label>Break (h)</label>'
+              +'<select onchange="setLabField(\''+p.id+'\',\'brk\',this.value);updateLabTotal(\''+p.id+'\')">'
+              +[0,1,2,3,4,5].map(function(v){return'<option value="'+v+'"'+(brk==v?' selected':'')+'>'+v+'h</option>';}).join('')
+              +'</select></div>'
+          +'</div>'
+          +'<div class="ot-total-row">'
+            +'<label>Overtime (h)</label>'
+            +'<input class="ot-inp" type="number" min="0" max="24" step="1" value="'+ot+'" onchange="setLabField(\''+p.id+'\',\'ot\',this.value);updateLabTotal(\''+p.id+'\')">'
+            +'<div class="total-chip" id="tot-l-'+p.id+'">'+(total?total+'h':'—')+'</div>'
+          +'</div>'
+        :'<div class="absent-pill">'+(status==='absent'?'Absent today':status==='sick'?'Sick Leave':status==='leave'?'Leave Pakistan':'Tap P / A / Sick / LPK above')+'</div>')
+      +'</div></div>';
+  });
+  document.getElementById('ts-lab-list').innerHTML=lhtml||'<div class="empty">No staff selected</div>';
+  document.getElementById('ts-lab-section').style.display=selLabList.length?'block':'none';
+}
+
+// ── MACHINE TIME HANDLERS ──
+function setMachField(id,f,v){ if(!selMach[id]) selMach[id]={selected:true}; selMach[id][f]=(f==='brk'||f==='ot'||f==='fuel')?parseFloat(v)||0:v; }
+function updateMachTotal(id){
+  var sm=selMach[id]||{};
+  var t=calcTotal(sm.start,sm.finish,sm.brk,sm.ot);
+  var el=document.getElementById('tot-m-'+id);
+  if(el) el.textContent=t?t+'h':'—';
+}
+function applyMachShift(id,s){
+  if(!selMach[id]) selMach[id]={selected:true};
+  if(s==='standby'||s==='breakdown'||s==='offhire'){
+    selMach[id].shift=s; selMach[id].status=s;
+    if(!selMach[id].start){ var sh=SHIFTS.fd; selMach[id].start=sh.start; selMach[id].finish=sh.finish; selMach[id].brk=sh.brk; selMach[id].hours=sh.hours; selMach[id].ot=0; }
+  } else {
+    var sh=SHIFTS[s]; selMach[id].shift=s; selMach[id].status='working'; selMach[id].start=sh.start; selMach[id].finish=sh.finish; selMach[id].brk=sh.brk; selMach[id].hours=sh.hours; selMach[id].ot=sh.ot;
+  }
+  buildTimeEntry();
+}
+window.applyMachShift=applyMachShift;
+
+// ── LABOUR TIME HANDLERS ──
+function setLabStatus(id,s){
+  if(!labSt[id]) labSt[id]={};
+  labSt[id].status=labSt[id].status===s?'':s;
+  if(s==='present'&&labSt[id].status==='present'&&!labSt[id].shift) applyLabShiftSilent(id,'fd');
+  if(s==='leave'){ var p=lab.find(function(x){return x.id===id;}); if(p) p.onLeave=true; }
+  buildTimeEntry();
+}
+function applyLabShiftSilent(id,s){ if(!labSt[id]) labSt[id]={}; var sh=SHIFTS[s]; labSt[id].shift=s; labSt[id].start=sh.start; labSt[id].finish=sh.finish; labSt[id].brk=sh.brk; labSt[id].hours=sh.hours; labSt[id].ot=sh.ot; }
+function setLabField(id,f,v){ if(!labSt[id]) labSt[id]={}; labSt[id][f]=(f==='brk'||f==='ot')?parseFloat(v)||0:v; }
+function updateLabTotal(id){
+  var st=labSt[id]||{};
+  var s=st.start==='custom'?'':st.start, fn=st.finish==='custom'?'':st.finish;
+  var t=calcTotal(s,fn,st.brk,st.ot);
+  var el=document.getElementById('tot-l-'+id);
+  if(el) el.textContent=t?t+'h':'—';
+}
+// "Custom…" needs an actual time typed in — selecting it alone left start/finish as the
+// literal string "custom", which calcTotal can't parse, so the total (and any OT added on
+// top of it) silently showed as "—" instead of the real hours.
+function handleLabTimeChange(id,field,selEl){
+  var v=selEl.value;
+  if(v==='custom'){
+    var cur=(labSt[id]&&labSt[id][field]&&labSt[id][field]!=='custom')?labSt[id][field]:'';
+    var entered=prompt('Enter exact '+(field==='start'?'start':'finish')+' time (24-hour, e.g. 06:30):',cur);
+    if(entered){ entered=entered.trim(); }
+    if(!entered || !/^([01]\d|2[0-4]):[0-5]\d$/.test(entered)){
+      buildTimeEntry(); // cancelled or invalid — re-render to restore the previous selection
+      return;
+    }
+    v=entered;
+  }
+  setLabField(id,field,v);
+  buildTimeEntry();
+}
+window.handleLabTimeChange=handleLabTimeChange;
+function applyLabShift(id,s){
+  applyLabShiftSilent(id,s); buildTimeEntry();
+}
+window.applyLabShift=applyLabShift; window.setLabStatus=setLabStatus; window.setMachField=setMachField; window.setLabField=setLabField; window.updateMachTotal=updateMachTotal; window.updateLabTotal=updateLabTotal;
+
+// ── MATERIALS ──
+var matCnt=0;
+function updateMaterialsUI(){
+  var yes=document.getElementById('mat-yes-btn');
+  var no=document.getElementById('mat-no-btn');
+  var box=document.getElementById('mat-section-box');
+  var warn=document.getElementById('mat-warning');
+  if(yes) yes.classList.toggle('on',materialsAnswer==='yes');
+  if(no) no.classList.toggle('on',materialsAnswer==='no');
+  if(box) box.style.display=materialsAnswer==='yes'?'block':'none';
+  if(warn) warn.style.display='none';
+}
+function setMaterialsAnswer(ans){
+  materialsAnswer=ans;
+  if(ans==='no') buildMatRows([]);
+  updateMaterialsUI();
+}
+window.setMaterialsAnswer=setMaterialsAnswer;
+function buildMatRows(existing){ document.getElementById('mat-rows').innerHTML=''; matCnt=0; existing.forEach(function(r){addMat(r);}); }
+function addMat(d){
+  matCnt++; var id='mr'+matCnt; d=d||{};
+  var list=allMats();
+  var isCustom=!!d.material && list.indexOf(d.material)<0;
+  var MATS_OPT=list.map(function(m){return'<option'+(d.material===m?' selected':'')+'>'+m+'</option>';}).join('');
+  var UNIT_OPT=UNITS.map(function(u){return'<option'+(d.unit===u?' selected':'')+'>'+u+'</option>';}).join('');
+  var div=document.createElement('div'); div.className='mat-row'; div.id=id;
+  div.innerHTML='<select class="mat-sel" onchange="toggleMatCustom(this)"><option value="">Material…</option>'+MATS_OPT+'<option value="__new__"'+(isCustom?' selected':'')+'>+ Add New Material…</option></select>'
+    +'<input type="text" class="mat-custom" placeholder="New material name" style="'+(isCustom?'':'display:none;')+'" value="'+(isCustom?String(d.material).replace(/"/g,'&quot;'):'')+'">'
+    +'<input type="number" class="mat-num" placeholder="Qty" min="0" step="0.01" value="'+(d.qty||'')+'">'
+    +'<select class="mat-unit">'+UNIT_OPT+'</select>'
+    +'<button class="mat-rm" onclick="document.getElementById(\''+id+'\').remove()">×</button>';
+  document.getElementById('mat-rows').appendChild(div);
+}
+window.addMat=addMat;
+function toggleMatCustom(sel){
+  var row=sel.closest('.mat-row');
+  var custom=row&&row.querySelector('.mat-custom');
+  if(!custom) return;
+  if(sel.value==='__new__'){ custom.style.display=''; custom.focus(); }
+  else { custom.style.display='none'; custom.value=''; }
+}
+window.toggleMatCustom=toggleMatCustom;
+
+// ── SUBMIT ──
+function submitDPR(){
+  var btn=document.getElementById('sub-btn');
+  if(!materialsAnswer){
+    var warn=document.getElementById('mat-warning');
+    if(warn) warn.style.display='block';
+    alert('Please select Yes or No for Materials Received before submitting.');
+    return;
+  }
+  var mats=[];
+  if(materialsAnswer==='yes'){
+    document.querySelectorAll('.mat-row').forEach(function(r){
+      var s=r.querySelector('.mat-sel'); var q=r.querySelector('.mat-num'); var u=r.querySelector('.mat-unit'); var c=r.querySelector('.mat-custom');
+      var matName = (s&&s.value==='__new__') ? (c?c.value.trim():'') : (s?s.value:'');
+      if(matName&&q&&q.value) mats.push({material:matName,qty:parseFloat(q.value),unit:u?u.value:''});
+    });
+    if(!mats.length){ alert('You selected Yes for materials. Please add at least one material row, or select No.'); return; }
+    // Any brand-new material names typed by the supervisor get saved back to the
+    // shared list so they show up as a normal dropdown option next time — for
+    // this supervisor and everyone else.
+    var newMats=mats.map(function(m){return m.material;}).filter(function(n){return allMats().indexOf(n)<0;});
+    if(newMats.length){
+      newMats.forEach(function(n){ if(customMats.indexOf(n)<0) customMats.push(n); });
+      db.collection('config').doc('materials').set({list:customMats}).catch(function(e){ console.error('Could not save new material',e); });
+    }
+  }
+  // finalise machines state
+  var machineData=JSON.parse(JSON.stringify(selMach));
+  // finalize hours for machines from current selMach
+  Object.keys(machineData).forEach(function(id){ if(machineData[id].selected){ machineData[id].project=machineData[id].project||curProj; var t=calcTotal(machineData[id].start,machineData[id].finish,machineData[id].brk,machineData[id].ot); machineData[id].hours=t; } });
+  // finalize hours for labour from labSt
+  var labData=JSON.parse(JSON.stringify(labSt));
+  Object.keys(labData).forEach(function(id){ if(selLab[id]&&selLab[id].selected){ labData[id].project=labData[id].project||curProj; if(!labData[id].status) labData[id].status='present'; } if(labData[id].status==='present'){ var t=calcTotal(labData[id].start,labData[id].finish,labData[id].brk,labData[id].ot); labData[id].hours=t; } else { labData[id].hours=0; labData[id].ot=0; } });
+  if(isMunirSupervisor()){
+    var missing=[];
+    Object.keys(machineData).forEach(function(id){ if(machineData[id].selected&&!validProjectName(machineData[id].project)){ var m=machs.find(function(x){return x.id===id;}); missing.push(m?m.name:id); } });
+    Object.keys(selLab).forEach(function(id){ if(selLab[id]&&selLab[id].selected&&(!labData[id]||!validProjectName(labData[id].project))){ var p=lab.find(function(x){return x.id===id;}); missing.push(p?p.name:id); } });
+    if(missing.length){ alert('Please select project for: '+missing.slice(0,6).join(', ')+(missing.length>6?' and '+(missing.length-6)+' more':'')+'.'); return; }
+  }
+  btn.disabled=true; btn.textContent='Saving…';
+  var sheetProject=isMunirSupervisor()?'Multiple Projects':curProj;
+  var record={
+    supId:curSup.id, supName:curSup.name, project:sheetProject, date:TODAY,
+    machines:machineData, labour:labData, materials:mats, materialsReceived:materialsAnswer,
+    remarks:document.getElementById('remarks').value,
+    locked:true, submittedAt:firebase.firestore.FieldValue.serverTimestamp()
+  };
+  db.collection('dprs').doc(getDPRKey()).set(record).then(function(){
+    var anyLeave=Object.values(labData).some(function(st){return st.status==='leave';});
+    if(anyLeave){ db.collection('config').doc('labour').set({list:lab.map(function(x){var c=Object.assign({},x);delete c.photo;return c;})}); }
+    showConfirmation(record);
+  }).catch(function(e){
+    btn.disabled=false; btn.textContent='Submit & Lock DPR →';
+    alert('❌ Failed: '+e.message);
+  });
+}
+
+// ── CONFIRMATION ──
+function showConfirmation(record){
+  document.getElementById('conf-sub').textContent=record.project+' · '+record.date;
+  var selMachList=machs.filter(function(m){return record.machines[m.id]&&record.machines[m.id].selected;});
+  var presentList=lab.filter(function(p){return record.labour[p.id]&&record.labour[p.id].status==='present';});
+  var absentList=lab.filter(function(p){return record.labour[p.id]&&record.labour[p.id].status==='absent';});
+  var staffList=lab.filter(function(p){return record.labour[p.id]&&record.labour[p.id].status;});
+  var totalManHrs=presentList.reduce(function(s,p){return s+(record.labour[p.id].hours||0);},0);
+  var matList=record.materials||[];
+
+  var html='<div class="conf-block"><div class="conf-block-hdr">Summary</div>'
+    +'<div class="conf-row"><span class="conf-key">Supervisor</span><span class="conf-val">'+record.supName+'</span></div>'
+    +'<div class="conf-row"><span class="conf-key">Date</span><span class="conf-val">'+record.date+'</span></div>'
+    +'<div class="conf-row"><span class="conf-key">Project</span><span class="conf-val">'+record.project+'</span></div>'
+    +'</div>';
+
+  if(selMachList.length){
+    html+='<div class="conf-block"><div class="conf-block-hdr">Machines ('+selMachList.length+')</div>';
+    selMachList.forEach(function(m){
+      var sm=record.machines[m.id];
+      var stTag=sm.status==='standby'?' · Standby':sm.status==='breakdown'?' · Breakdown':'';
+      var proj=sm.project?' · '+sm.project:'';
+      html+='<div class="conf-row"><span class="conf-key">'+m.name+'</span><span class="conf-val">'+(sm.hours||0)+'h · '+(sm.fuel||0)+' gal'+stTag+proj+'</span></div>';
+    });
+    html+='</div>';
+  }
+  if(staffList.length){
+    html+='<div class="conf-block"><div class="conf-block-hdr">Staff</div>'
+      +'<div class="conf-row"><span class="conf-key">Present</span><span class="conf-val">'+presentList.length+'</span></div>'
+      +'<div class="conf-row"><span class="conf-key">Total man-hours</span><span class="conf-val">'+Math.round(totalManHrs*10)/10+'h</span></div>'
+      +(absentList.length?'<div class="conf-row"><span class="conf-key">Absent</span><span class="conf-val">'+absentList.length+'</span></div>':'')
+    staffList.slice(0,12).forEach(function(p){
+      var st=record.labour[p.id]||{};
+      var statusText=st.status==='present'?(st.hours||0)+'h':st.status==='absent'?'Absent':st.status==='sick'?'Sick Leave':st.status==='leave'?'Leave Pakistan':st.status;
+      html+='<div class="conf-row"><span class="conf-key">'+p.name+'</span><span class="conf-val">'+statusText+' · '+(st.project||record.project)+'</span></div>';
+    });
+    if(staffList.length>12) html+='<div class="conf-row"><span class="conf-key">More staff</span><span class="conf-val">'+(staffList.length-12)+'</span></div>';
+    html+='</div>';
+  }
+  if(matList.length){
+    html+='<div class="conf-block"><div class="conf-block-hdr">Materials ('+matList.length+')</div>';
+    matList.forEach(function(mat){
+      html+='<div class="conf-row"><span class="conf-key">'+mat.material+'</span><span class="conf-val">'+mat.qty+' '+mat.unit+'</span></div>';
+    });
+    html+='</div>';
+  }
+  document.getElementById('conf-content').innerHTML=html;
+  goTo('s-conf');
+}
+
+// ── PROJECT MANAGER FLOW ──
+var pmPinBuf='', pmTodayDPRs=[], pmSelProject='';
+
+function startPmFlow(){
+  pmPinBuf='';
+  updPmDots(0);
+  document.getElementById('pm-pin-err').textContent='';
+  goTo('s-pm-pin');
+}
+function pmPinKey(k){
+  if(pmPinBuf.length>=4) return;
+  pmPinBuf+=k; updPmDots(pmPinBuf.length);
+  if(pmPinBuf.length===4) setTimeout(chkPmPin,120);
+}
+function pmPinDel(){ if(pmPinBuf.length){ pmPinBuf=pmPinBuf.slice(0,-1); updPmDots(pmPinBuf.length); } }
+function updPmDots(n){
+  ['pm0','pm1','pm2','pm3'].forEach(function(id,i){ document.getElementById(id).classList.toggle('on',i<n); });
+}
+function chkPmPin(){
+  if(pmPinBuf===String(pmPin)){
+    document.getElementById('pm-pin-err').textContent='';
+    loadPmProjects();
+  } else {
+    document.getElementById('pm-pin-err').textContent='Wrong PIN, try again.';
+    pmPinBuf=''; updPmDots(0);
+  }
+}
+function loadPmProjects(){
+  document.getElementById('pm-proj-list').innerHTML='<div class="empty">Loading…</div>';
+  document.getElementById('pm-projs-sub').textContent=TODAY;
+  goTo('s-pm-projs');
+  db.collection('dprs').where('date','==',TODAY).get().then(function(snap){
+    pmTodayDPRs=snap.docs.map(function(d){return d.data();});
+    var projSet={};
+    pmTodayDPRs.forEach(function(d){ projSet[d.project]=(projSet[d.project]||0)+1; });
+    var projList=Object.keys(projSet).sort();
+    if(!projList.length){
+      document.getElementById('pm-proj-list').innerHTML='<div class="empty">No DPRs submitted today</div>';
+      return;
+    }
+    document.getElementById('pm-proj-list').innerHTML='<div class="pm-list">'+projList.map(function(p){
+      var cnt=projSet[p];
+      return '<div class="pm-item" onclick="pmSelectProject(\''+p.replace(/\\/g,'\\\\').replace(/'/g,"\\'")+'\''+')">'
+        +'<div class="pm-item-left">'
+        +'<div class="pm-item-title">'+p+'</div>'
+        +'<div class="pm-item-sub" style="margin-top:5px"><span class="pm-chip slate">👤 '+cnt+' supervisor'+(cnt!==1?'s':'')+' active</span></div>'
+        +'</div>'
+        +'<div class="pm-item-arr">›</div>'
+        +'</div>';
+    }).join('')+'</div>';
+  }).catch(function(){ document.getElementById('pm-proj-list').innerHTML='<div class="empty">Error loading data</div>'; });
+}
+function pmSelectProject(proj){
+  pmSelProject=proj;
+  document.getElementById('pm-proj-title').textContent=proj.length>28?proj.substring(0,28)+'…':proj;
+  var supDprs=pmTodayDPRs.filter(function(d){return d.project===proj;});
+  document.getElementById('pm-sup-list').innerHTML='<div class="pm-list">'+supDprs.map(function(d){
+    var presCount=Object.values(d.labour||{}).filter(function(l){return l.status==='present';}).length;
+    var absCount=Object.values(d.labour||{}).filter(function(l){return l.status==='absent';}).length;
+    var machCount=Object.values(d.machines||{}).filter(function(m){return m.selected;}).length;
+    return '<div class="pm-item" onclick="pmViewSup(\''+d.supId+'\',\''+proj.replace(/\\/g,'\\\\').replace(/'/g,"\\'")+'\''+')">'
+      +'<div class="pm-item-left">'
+      +'<div class="pm-item-title">'+(d.supName||d.supId)+'</div>'
+      +'<div class="pm-item-sub" style="margin-top:6px;gap:6px">'
+      +'<span class="pm-chip green">✓ '+presCount+' present</span>'
+      +(absCount?'<span class="pm-chip red">✗ '+absCount+' absent</span>':'')
+      +'<span class="pm-chip slate">⚙ '+machCount+' machines</span>'
+      +'</div></div>'
+      +'<div class="pm-item-arr">›</div>'
+      +'</div>';
+  }).join('')+'</div>'||'<div class="empty">No supervisors found</div>';
+  goTo('s-pm-sups');
+}
+function pmViewSup(supId, proj){
+  var dpr=pmTodayDPRs.find(function(d){return d.supId===supId&&d.project===proj;});
+  if(!dpr) return;
+  document.getElementById('pm-view-title').textContent=dpr.supName||supId;
+  document.getElementById('pm-view-sub').textContent=proj.length>34?proj.substring(0,34)+'…':proj;
+  var html=buildPmDprHtml(dpr,'Today — '+TODAY);
+  html+='<div class="pm-day-hdr">Yesterday — '+getYesterday()+'</div><div id="pm-yday-body"><div class="empty" style="font-size:12px;padding:10px 0">Loading…</div></div>';
+  document.getElementById('pm-view-body').innerHTML=html;
+  goTo('s-pm-view');
+  var yKey=supId+'_'+projKey(proj)+'_'+getYesterday();
+  db.collection('dprs').doc(yKey).get().then(function(snap){
+    document.getElementById('pm-yday-body').innerHTML=snap.exists
+      ? buildPmDprHtml(snap.data(),'')
+      : '<div class="empty" style="font-size:12px;padding:8px 0;color:#374151">No DPR submitted yesterday</div>';
+  }).catch(function(){
+    document.getElementById('pm-yday-body').innerHTML='<div class="empty" style="font-size:12px;padding:8px 0;color:#374151">Could not load yesterday</div>';
+  });
+}
+function buildPmDprHtml(dpr, dayLabel){
+  var html=dayLabel?'<div class="pm-day-hdr">'+dayLabel+'</div>':'';
+  var labEntries=Object.entries(dpr.labour||{});
+  if(labEntries.length){
+    html+='<div class="pm-view-wrap">'
+      +'<div class="pm-view-hd staff">'
+      +'<span class="pm-view-hd-lbl">👷 Staff</span>'
+      +'<span class="pm-view-hd-cnt">'+labEntries.length+' total</span>'
+      +'</div>'
+      +'<table class="pm-tbl"><thead><tr><th>Name</th><th>Designation</th><th>Status</th><th>Hrs</th></tr></thead><tbody>';
+    labEntries.forEach(function(e){
+      var id=e[0],l=e[1];
+      var info=lab.find(function(x){return x.id===id;});
+      var st=l.status||'—';
+      html+='<tr>'
+        +'<td style="font-weight:700;color:#e2e8f0">'+(info?info.name:id)+'</td>'
+        +'<td style="color:#475569;font-size:11px">'+(info?info.designation:'')+'</td>'
+        +'<td><span class="pm-status '+st+'">'+st+'</span></td>'
+        +'<td style="color:#64748b;text-align:center;font-size:11px">'+(l.hours||'—')+'</td>'
+        +'</tr>';
+    });
+    html+='</tbody></table></div>';
+  }
+  var machEntries=Object.entries(dpr.machines||{}).filter(function(e){return e[1].selected;});
+  if(machEntries.length){
+    html+='<div class="pm-view-wrap">'
+      +'<div class="pm-view-hd mach">'
+      +'<span class="pm-view-hd-lbl">⚙ Machines</span>'
+      +'<span class="pm-view-hd-cnt">'+machEntries.length+' deployed</span>'
+      +'</div>'
+      +'<table class="pm-tbl mach"><thead><tr><th>Machine</th><th>Plate</th><th>Status</th><th>Hrs</th></tr></thead><tbody>';
+    machEntries.forEach(function(e){
+      var id=e[0],m=e[1];
+      var info=machs.find(function(x){return x.id===id;});
+      var st=m.status||'—';
+      html+='<tr>'
+        +'<td style="font-weight:700;color:#e2e8f0">'+(info?info.name:id)+'</td>'
+        +'<td style="color:#475569;font-size:11px">'+(info?info.plate:'')+'</td>'
+        +'<td><span class="pm-status '+st+'">'+st+'</span></td>'
+        +'<td style="color:#64748b;text-align:center;font-size:11px">'+(m.hours||'—')+'</td>'
+        +'</tr>';
+    });
+    html+='</tbody></table></div>';
+  }
+  if(!labEntries.length&&!machEntries.length){
+    html+='<div style="background:#0a1525;border:1px solid #1a3050;border-radius:12px;padding:20px;text-align:center;color:#1e3a5a;font-size:12px;font-weight:600">No data recorded</div>';
+  }
+  return html;
+}
+window.startPmFlow=startPmFlow;window.pmPinKey=pmPinKey;window.pmPinDel=pmPinDel;
+window.pmSelectProject=pmSelectProject;window.pmViewSup=pmViewSup;
+
+function goHome(){
+  unsubscribeInUse();
+  curSup=null; curProj=null; curProjects=[]; selMach={}; selLab={}; labSt={}; materialsAnswer=''; yesterdayDPR=null;
+  goTo('s-home');
+}
+window.goHome=goHome;
+</script>
+</body>
+</html>
